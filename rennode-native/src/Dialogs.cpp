@@ -9,6 +9,7 @@
 #include "Exporter.h"
 #include "Icons.h"
 #include "Js.h"
+#include "NodeDefaults.h"
 #include "Theme.h"
 #include "ProjectService.h"
 #include "Utf.h"
@@ -1226,4 +1227,490 @@ void UpdateDialog::paintBody() {
     g.fillRound(cols[1], theme::radiusInner, 0x8C101319);
   }
   gap(6);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// SearchDialog (Ctrl+F global node / asset / character / variable search)
+
+namespace {
+std::wstring LowerW(std::wstring s) {
+  if (!s.empty()) CharLowerBuffW(s.data(), static_cast<DWORD>(s.size()));
+  return s;
+}
+
+bool ContainsCI(const std::wstring& hay, const std::wstring& needleLower) {
+  if (needleLower.empty()) return true;
+  return LowerW(hay).find(needleLower) != std::wstring::npos;
+}
+
+uint32_t ParseSearchColor(const std::string& hex) {
+  if (hex.size() < 7 || hex[0] != '#') return 0;
+  unsigned r = 0, g = 0, b = 0;
+  if (sscanf_s(hex.c_str() + 1, "%02x%02x%02x", &r, &g, &b) != 3) return 0;
+  return 0xFF000000u | (r << 16) | (g << 8) | b;
+}
+
+std::wstring NodeTypeLabelW(const std::string& type) {
+  static const std::pair<const char*, const char*> kMap[] = {
+      {"start", "라벨 / 시작"},    {"scriptStart", "스크립트 시작"}, {"dialogue", "텍스트"},
+      {"choice", "선택지"},        {"input", "텍스트 입력"},         {"nvlMode", "NVL 제어"},
+      {"event", "이벤트 변수"},    {"if", "IF 조건"},                {"bgm", "BGM"},
+      {"sfx", "효과음"},           {"voice", "보이스"},              {"character", "캐릭터"},
+      {"characterAnim", "애니메이션"}, {"characterMove", "캐릭터 이동"}, {"bg", "배경 BG"},
+      {"cameraEffect", "화면 연출"}, {"video", "비디오"},            {"uiChange", "UI 변경"},
+      {"pause", "대기"},           {"notify", "알림"},               {"jump", "점프"},
+      {"call", "서브루틴"},        {"scriptSwitch", "스크립트 전환"}, {"code", "코드"},
+      {"memo", "메모"},            {"plugin", "플러그인"},           {"end", "종료"},
+  };
+  for (const auto& kv : kMap)
+    if (type == kv.first) return tx(kv.second);
+  return W(type);
+}
+}  // namespace
+
+void SearchDialog::open() {
+  listScroll_ = 0;
+  selectedIdx_ = 0;
+  wantFocus_ = true;
+  show();
+}
+
+std::wstring SearchDialog::title() const { return tx("프로젝트 검색"); }
+std::wstring SearchDialog::subtitle() const {
+  return tx("노드 종류·캐릭터·배경·오디오·변수·대사를 검색해 클릭하면 해당 노드로 바로 이동합니다.");
+}
+
+bool SearchDialog::wheel(float x, float y, float delta) {
+  if (!open_) return false;
+  if (listBox_.w > 0 && listBox_.contains(x, y)) {
+    listScroll_ = std::max(0.0f, listScroll_ - delta * 0.85f);
+    return true;
+  }
+  return ModalDialog::wheel(x, y, delta);
+}
+
+bool SearchDialog::key(UINT vk) {
+  if (!open_) return false;
+  if (vk == VK_ESCAPE) {
+    close();
+    return true;
+  }
+  auto matches = runSearch();
+  if (vk == VK_DOWN && !matches.empty()) {
+    selectedIdx_ = (selectedIdx_ + 1) % static_cast<int>(matches.size());
+    float rowTop = static_cast<float>(selectedIdx_) * 54.0f;
+    if (rowTop < listScroll_) listScroll_ = rowTop;
+    else if (rowTop + 54.0f > listScroll_ + 300.0f) listScroll_ = rowTop + 54.0f - 300.0f;
+    return true;
+  }
+  if (vk == VK_UP && !matches.empty()) {
+    selectedIdx_ = (selectedIdx_ + static_cast<int>(matches.size()) - 1) % static_cast<int>(matches.size());
+    float rowTop = static_cast<float>(selectedIdx_) * 54.0f;
+    if (rowTop < listScroll_) listScroll_ = rowTop;
+    else if (rowTop + 54.0f > listScroll_ + 300.0f) listScroll_ = rowTop + 54.0f - 300.0f;
+    return true;
+  }
+  if (vk == VK_RETURN && !matches.empty()) {
+    int idx = std::clamp(selectedIdx_, 0, static_cast<int>(matches.size()) - 1);
+    std::string targetId = matches[static_cast<size_t>(idx)].nodeId;
+    auto fn = onJumpToNode;
+    close();
+    if (fn) fn(targetId);
+    return true;
+  }
+  return ModalDialog::key(vk);
+}
+
+std::vector<SearchDialog::Match> SearchDialog::runSearch() const {
+  std::vector<Match> out;
+  if (!h_.doc || !h_.doc->isOpen()) return out;
+  const Json& proj = h_.doc->json();
+  std::wstring qLower = LowerW(TrimW(query_));
+
+  auto charName = [&](const std::string& cid) -> std::wstring {
+    for (const Json& c : proj["characters"].items())
+      if (c["id"].str() == cid) return W(c["displayName"].str());
+    return L"";
+  };
+  auto bgName = [&](const std::string& bid) -> std::wstring {
+    for (const Json& b : proj["backgrounds"].items())
+      if (b["id"].str() == bid) return W(b["name"].str());
+    return L"";
+  };
+  auto audioName = [&](const std::string& aid) -> std::wstring {
+    for (const Json& a : proj["audio"].items())
+      if (a["id"].str() == aid) return W(a["name"].str());
+    return L"";
+  };
+  auto videoName = [&](const std::string& vid) -> std::wstring {
+    for (const Json& v : proj["videos"].items())
+      if (v["id"].str() == vid) return W(v["name"].str());
+    return L"";
+  };
+  auto scriptInfo = [&](const std::string& sid, std::wstring& titleOut, uint32_t& colorOut) {
+    titleOut = tx("메인");
+    colorOut = 0;
+    for (const Json& sc : proj["scripts"].items()) {
+      if (sc["id"].str() == sid) {
+        std::string t = sc["title"].str();
+        titleOut = W(t.empty() ? sc["fileName"].str() : t);
+        colorOut = ParseSearchColor(sc["color"].str());
+        return;
+      }
+    }
+  };
+
+  for (const Json& n : proj["nodes"].items()) {
+    std::string id = n["id"].str();
+    std::string type = n["type"].str();
+    const Json& d = n["data"];
+
+    // Category filter check
+    if (cat_ == Category::NodeType) {
+      if (!filterValue_.empty() && type != filterValue_) continue;
+    } else if (cat_ == Category::Character) {
+      std::string cid = (type == "dialogue" || type == "choice") ? d["speakerId"].str()
+                      : (type == "character" || type == "characterAnim" || type == "characterMove") ? d["characterId"].str()
+                      : "";
+      if (cid.empty()) continue;
+      if (!filterValue_.empty() && cid != filterValue_) continue;
+    } else if (cat_ == Category::Bg) {
+      if (type != "bg") continue;
+      if (!filterValue_.empty() && d["bgId"].str() != filterValue_) continue;
+    } else if (cat_ == Category::Media) {
+      std::string mid = (type == "bgm" || type == "sfx" || type == "voice") ? ("a:" + d["audioId"].str())
+                      : (type == "video") ? ("v:" + d["videoId"].str())
+                      : "";
+      if (mid.empty() || mid == "a:" || mid == "v:") continue;
+      if (!filterValue_.empty() && mid != filterValue_) continue;
+    } else if (cat_ == Category::VarLabel) {
+      bool usesVarOrLabel = false;
+      bool matchesVal = filterValue_.empty();
+      if (type == "event") {
+        usesVarOrLabel = true;
+        for (const Json& op : d["operations"].items())
+          if (op["variable"].str() == filterValue_) matchesVal = true;
+      } else if (type == "if") {
+        usesVarOrLabel = true;
+        if (d["condition"]["variable"].str() == filterValue_) matchesVal = true;
+      } else if (type == "input") {
+        usesVarOrLabel = true;
+        if (d["variable"].str() == filterValue_) matchesVal = true;
+      } else if (type == "start") {
+        usesVarOrLabel = true;
+        if (d["labelName"].str() == filterValue_) matchesVal = true;
+      } else if (type == "jump" || type == "call") {
+        usesVarOrLabel = true;
+        if (d["targetLabel"].str() == filterValue_) matchesVal = true;
+      }
+      if (!usesVarOrLabel || !matchesVal) continue;
+    }
+
+    // Build searchable headline + snippet
+    std::wstring headline, snippet, blob;
+    if (type == "dialogue") {
+      std::wstring sp = charName(d["speakerId"].str());
+      headline = sp.empty() ? tx("내레이션") : sp;
+      snippet = W(d["text"].str());
+    } else if (type == "choice") {
+      headline = W(d["promptText"].str());
+      if (headline.empty()) headline = tx("선택지");
+      for (const Json& o : d["options"].items()) {
+        if (!snippet.empty()) snippet += L" / ";
+        snippet += W(o["text"].str());
+      }
+    } else if (type == "character" || type == "characterAnim" || type == "characterMove") {
+      headline = charName(d["characterId"].str());
+      if (headline.empty()) headline = tx("캐릭터 미선택");
+      snippet = type == "character" ? W(d["action"].str() + " · " + d["positionPreset"].str())
+              : type == "characterAnim" ? W(d["animation"].str())
+              : W(d["positionPreset"].str() + " · " + d["easing"].str());
+    } else if (type == "bg") {
+      headline = bgName(d["bgId"].str());
+      if (headline.empty()) headline = tx("단색 배경") + L" (" + W(d["fallbackColor"].str()) + L")";
+      snippet = W(d["transition"].str());
+    } else if (type == "bgm" || type == "sfx" || type == "voice") {
+      headline = audioName(d["audioId"].str());
+      if (headline.empty()) headline = W(d["action"].str());
+      snippet = W(d["action"].str());
+    } else if (type == "video") {
+      headline = videoName(d["videoId"].str());
+      if (headline.empty()) headline = tx("비디오 미선택");
+    } else if (type == "event") {
+      headline = d["title"].str().empty() ? tx("이벤트 변수") : W(d["title"].str());
+      for (const Json& op : d["operations"].items()) {
+        if (!snippet.empty()) snippet += L", ";
+        snippet += W(op["variable"].str() + " " + op["operator"].str());
+      }
+    } else if (type == "if") {
+      headline = d["title"].str().empty() ? tx("조건 분기") : W(d["title"].str());
+      snippet = d["condition"]["expression"].str().empty()
+                    ? W(d["condition"]["variable"].str() + " " + d["condition"]["operator"].str())
+                    : W(d["condition"]["expression"].str());
+    } else if (type == "start") {
+      headline = W(d["title"].str().empty() ? d["labelName"].str() : d["title"].str());
+      snippet = L"label " + W(d["labelName"].str());
+    } else if (type == "jump" || type == "call") {
+      headline = (type == "jump" ? L"jump " : L"call ") + W(d["targetLabel"].str());
+    } else if (type == "memo") {
+      headline = d["title"].str().empty() ? tx("메모") : W(d["title"].str());
+      snippet = W(d["content"].str());
+    } else if (type == "code") {
+      headline = d["title"].str().empty() ? tx("Ren'Py 코드") : W(d["title"].str());
+      snippet = W(d["code"].str());
+    } else if (type == "notify") {
+      headline = tx("알림 팝업");
+      snippet = W(d["message"].str());
+    } else if (type == "input") {
+      headline = W(d["variable"].str());
+      snippet = W(d["prompt"].str());
+    } else if (type == "plugin") {
+      headline = W(d["label"].str().empty() ? d["pluginNodeId"].str() : d["label"].str());
+      snippet = W(d["pluginName"].str());
+    } else if (type == "end") {
+      headline = d["endingTitle"].str().empty() ? tx("엔딩") : W(d["endingTitle"].str());
+    } else {
+      headline = NodeTypeLabelW(type);
+    }
+
+    // Flatten newlines in snippet for single-line display
+    for (wchar_t& ch : snippet)
+      if (ch == L'\r' || ch == L'\n') ch = L' ';
+
+    Match m;
+    m.nodeId = id;
+    m.scriptId = n["scriptId"].str();
+    scriptInfo(m.scriptId, m.scriptTitle, m.scriptColor);
+    m.typeLabel = NodeTypeLabelW(type);
+    m.headline = headline;
+    m.snippet = snippet;
+
+    blob = m.typeLabel + L" " + m.scriptTitle + L" " + m.headline + L" " + m.snippet + L" " + W(id);
+    if (!ContainsCI(blob, qLower)) continue;
+    out.push_back(std::move(m));
+  }
+  return out;
+}
+
+void SearchDialog::paintBody() {
+  Gfx& g = *gfx_;
+  if (!h_.doc || !h_.doc->isOpen()) return;
+  const Json& proj = h_.doc->json();
+
+  // Category filter bar (6 pills)
+  struct CatOpt {
+    Category cat;
+    const char* label;
+  };
+  static const CatOpt kCats[] = {
+      {Category::All, "전체"},
+      {Category::NodeType, "노드 종류"},
+      {Category::Character, "캐릭터"},
+      {Category::Bg, "배경 BG"},
+      {Category::Media, "오디오/비디오"},
+      {Category::VarLabel, "변수/라벨"},
+  };
+  {
+    RectF row = take(30);
+    auto cells = split(row, 6, 5);
+    for (int i = 0; i < 6; ++i) {
+      Category c = kCats[i].cat;
+      bool on = (cat_ == c);
+      button(cells[static_cast<size_t>(i)], tx(kCats[i].label), on ? Btn::Primary : Btn::Ghost, on, [this, c] {
+        if (cat_ != c) {
+          cat_ = c;
+          filterValue_.clear();
+          selectedIdx_ = 0;
+          listScroll_ = 0;
+        }
+      }, Glyph::Search, false, 12.0f);
+    }
+    gap(10);
+  }
+
+  // Secondary selector when a specific category is active + keyword input
+  if (cat_ != Category::All) {
+    std::vector<PopupItem> items{{tx("전체 보기"), L"", filterValue_.empty()}};
+    std::vector<std::string> vals{""};
+    std::wstring shown = tx("전체 보기");
+
+    if (cat_ == Category::NodeType) {
+      static const char* kTypes[] = {"dialogue", "choice", "input", "nvlMode", "event", "if", "bgm", "sfx", "voice",
+                                     "character", "characterAnim", "characterMove", "bg", "cameraEffect", "video",
+                                     "uiChange", "pause", "notify", "start", "jump", "call", "scriptSwitch", "code", "memo", "plugin", "end"};
+      for (const char* t : kTypes) {
+        std::wstring lbl = NodeTypeLabelW(t);
+        bool sel = (filterValue_ == t);
+        if (sel) shown = lbl;
+        items.push_back({lbl, L"", sel});
+        vals.push_back(t);
+      }
+    } else if (cat_ == Category::Character) {
+      for (const Json& c : proj["characters"].items()) {
+        std::string cid = c["id"].str();
+        std::wstring lbl = W(c["displayName"].str());
+        bool sel = (filterValue_ == cid);
+        if (sel) shown = lbl;
+        items.push_back({lbl, W(c["codeId"].str()), sel});
+        vals.push_back(cid);
+      }
+    } else if (cat_ == Category::Bg) {
+      for (const Json& b : proj["backgrounds"].items()) {
+        std::string bid = b["id"].str();
+        std::wstring lbl = W(b["name"].str());
+        bool sel = (filterValue_ == bid);
+        if (sel) shown = lbl;
+        items.push_back({lbl, L"", sel});
+        vals.push_back(bid);
+      }
+    } else if (cat_ == Category::Media) {
+      for (const Json& a : proj["audio"].items()) {
+        std::string key = "a:" + a["id"].str();
+        std::wstring lbl = W(a["name"].str());
+        bool sel = (filterValue_ == key);
+        if (sel) shown = lbl;
+        items.push_back({lbl, W(a["category"].str()), sel});
+        vals.push_back(key);
+      }
+      for (const Json& v : proj["videos"].items()) {
+        std::string key = "v:" + v["id"].str();
+        std::wstring lbl = W(v["name"].str());
+        bool sel = (filterValue_ == key);
+        if (sel) shown = lbl;
+        items.push_back({lbl, tx("비디오"), sel});
+        vals.push_back(key);
+      }
+    } else if (cat_ == Category::VarLabel) {
+      for (const std::string& vn : ProjectVariableNames(proj)) {
+        bool sel = (filterValue_ == vn);
+        if (sel) shown = W(vn);
+        items.push_back({W(vn), tx("변수"), sel});
+        vals.push_back(vn);
+      }
+      for (const Json& n : proj["nodes"].items()) {
+        if (n["type"].str() != "start") continue;
+        std::string ln = n["data"]["labelName"].str();
+        if (ln.empty()) continue;
+        bool sel = (filterValue_ == ln);
+        if (sel) shown = W(ln);
+        items.push_back({W(ln), tx("라벨"), sel, true});
+        vals.push_back(ln);
+      }
+    }
+
+    auto two = split(take(kInputH), 2, 8);
+    select(two[0], items, shown, [this, vals](int i) {
+      if (i >= 0 && i < static_cast<int>(vals.size())) {
+        filterValue_ = vals[static_cast<size_t>(i)];
+        selectedIdx_ = 0;
+        listScroll_ = 0;
+      }
+    });
+    textInput("srch:q", two[1], query_, [this](const std::wstring& s) {
+      query_ = s;
+      selectedIdx_ = 0;
+      listScroll_ = 0;
+    }, false, nullptr, tx("텍스트 추가 필터..."));
+    gap(10);
+  } else {
+    RectF qBox = take(kInputH);
+    textInput("srch:q", qBox, query_, [this](const std::wstring& s) {
+      query_ = s;
+      selectedIdx_ = 0;
+      listScroll_ = 0;
+    }, false, nullptr, tx("대사, 캐릭터, 배경, 변수, 라벨, 메모 내용 검색..."));
+    gap(10);
+  }
+
+  // Wire live keyboard navigation (Up/Down/Enter/Esc) on the search box and auto-focus on Ctrl+F
+  for (Field& f : fields_) {
+    if (f.spec.key == "srch:q") {
+      f.spec.onKey = [this](UINT vk) -> bool {
+        if (vk == VK_DOWN || vk == VK_UP || vk == VK_RETURN || vk == VK_ESCAPE) {
+          bool handled = key(vk);
+          if (handled && invalidate_) invalidate_();
+          return handled;
+        }
+        return false;
+      };
+      if (wantFocus_ && editor_) {
+        wantFocus_ = false;
+        editor_->begin(f.spec);
+      }
+      break;
+    }
+  }
+
+  // Search results header
+  auto matches = runSearch();
+  if (selectedIdx_ >= static_cast<int>(matches.size())) selectedIdx_ = std::max(0, static_cast<int>(matches.size()) - 1);
+  {
+    RectF hr = take(20);
+    g.text(tx("검색 결과 {0}건", {std::to_wstring(matches.size())}), hr, {12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::muted);
+    g.text(tx("클릭 또는 ↑↓ + Enter로 이동"), hr, {11.5f}, theme::faint, TextAlign::Trailing);
+    gap(6);
+  }
+
+  // Scrollable list of matches
+  const float rowH = 54.0f;
+  const float listH = 310.0f;
+  listBox_ = take(listH);
+  g.fillRound(listBox_, theme::radiusInner, theme::paper);
+  g.strokeRound({listBox_.x + 0.5f, listBox_.y + 0.5f, listBox_.w - 1, listBox_.h - 1}, theme::radiusInner, theme::rule);
+
+  if (matches.empty()) {
+    g.text(tx("일치하는 노드가 없습니다."), listBox_, {13.5f}, theme::muted, TextAlign::Center);
+  } else {
+    float fullH = static_cast<float>(matches.size()) * rowH + 12.0f;
+    listScroll_ = std::clamp(listScroll_, 0.0f, std::max(0.0f, fullH - listH));
+    RectF inner{listBox_.x + 4, listBox_.y + 4, listBox_.w - 8, listBox_.h - 8};
+    g.pushClip(inner);
+    RectF savedClip = clip_;
+    clip_ = inner;
+    for (size_t i = 0; i < matches.size(); ++i) {
+      const Match& m = matches[i];
+      RectF r{inner.x + 2, inner.y + 2 + static_cast<float>(i) * rowH - listScroll_, inner.w - 10, rowH - 4};
+      if (r.bottom() < inner.y || r.y > inner.bottom()) continue;
+      bool sel = static_cast<int>(i) == selectedIdx_;
+      bool hv = r.contains(mouseX_, mouseY_) && inner.contains(mouseX_, mouseY_);
+      if (sel) g.fillRound(r, 7, theme::accentSoft);
+      else if (hv) g.fillRound(r, 7, theme::paper3);
+
+      // Top line: [Chapter chip] [Type badge] [Headline]
+      float lx = r.x + 10;
+      float scW = std::min(120.0f, g.measure(m.scriptTitle, {11.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 14.0f);
+      RectF scChip{lx, r.y + 7, scW, 18};
+      uint32_t scBg = m.scriptColor ? ((m.scriptColor & 0x00FFFFFFu) | 0x2E000000u) : theme::paper3;
+      uint32_t scFg = m.scriptColor ? m.scriptColor : theme::ink2;
+      g.fillRound(scChip, 4, scBg);
+      g.text(m.scriptTitle, {scChip.x + 5, scChip.y, scChip.w - 10, scChip.h}, {11.0f, DWRITE_FONT_WEIGHT_MEDIUM}, scFg, TextAlign::Center);
+      lx = scChip.right() + 6;
+
+      float tyW = g.measure(m.typeLabel, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}) + 12.0f;
+      RectF tyChip{lx, r.y + 7, tyW, 18};
+      g.fillRound(tyChip, 4, theme::paper2);
+      g.text(m.typeLabel, tyChip, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accent, TextAlign::Center);
+      lx = tyChip.right() + 8;
+
+      g.text(m.headline, {lx, r.y + 6, std::max(20.0f, r.right() - lx - 10), 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+      if (!m.snippet.empty()) {
+        g.text(m.snippet, {r.x + 10, r.y + 28, r.w - 20, 18}, {12.0f}, theme::muted);
+      }
+
+      std::string targetId = m.nodeId;
+      addHit(r, [this, targetId] {
+        auto fn = onJumpToNode;
+        close();
+        if (fn) fn(targetId);
+      });
+    }
+    clip_ = savedClip;
+    g.popClip();
+    if (fullH > listH) {
+      float th = std::max(26.0f, listH * listH / fullH);
+      float ty = listBox_.y + (listH - th) * (listScroll_ / (fullH - listH));
+      g.fillRound({listBox_.right() - 6, ty + 2, 4, th - 4}, 2, theme::ruleStrong);
+    }
+  }
+  gap(10);
 }

@@ -9,6 +9,7 @@
 #include "App.h"
 #include "Js.h"
 #include "RenpyCompiler.h"
+#include "SystemMessages.h"
 #include "Utf.h"
 #include "Watermark.h"
 
@@ -369,6 +370,13 @@ bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDi
         out.filesWritten.push_back(L"game/" + Widen(name) + L"m");
       }
     }
+  }
+
+  // Localized & user-customized Ren'Py system confirmation prompts + Yes/No buttons.
+  {
+    std::string sysMsgRpy = CompileSystemMessagesRpy(project, CurrentLanguage());
+    WriteFileUtf8(gameDir + L"\\rennode_system_messages.rpy", sysMsgRpy);
+    out.filesWritten.push_back(L"game/rennode_system_messages.rpy");
   }
 
   // Embed multi-layer Free Edition watermark & forensic attribution across exported scripts & PNGs.

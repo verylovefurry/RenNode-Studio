@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "App.h"
+#include "AssetFiles.h"
 #include "Importer.h"
 #include "ProjectDefaults.h"
 #include "Theme.h"
@@ -11,6 +12,13 @@
 namespace {
 constexpr float kRowH = 46, kHeadH = 42;
 std::wstring W(const std::string& s) { return Widen(s); }
+bool ParseHexRgb(const std::string& hex, uint32_t& outRgb) {
+  if (hex.size() < 7 || hex[0] != '#') return false;
+  unsigned r = 0, g = 0, b = 0;
+  if (sscanf_s(hex.c_str() + 1, "%02x%02x%02x", &r, &g, &b) != 3) return false;
+  outRgb = (r << 16) | (g << 8) | b;
+  return true;
+}
 std::wstring TrimW(const std::wstring& s) {
   size_t a = s.find_first_not_of(L" \t\r\n　");
   if (a == std::wstring::npos) return L"";
@@ -243,13 +251,22 @@ void ChapterPanel::paint(const RectF& head, const RectF& list, float mouseX, flo
     if (row.bottom() < list.y || row.y > list.bottom()) continue;
     bool active = id == h_.graph->scriptId();
     bool hover = row.contains(mouseX, mouseY) && list.contains(mouseX, mouseY);
-    if (active) g.fillRound(row, 6, theme::accentSoft);
-    else if (hover) g.fillRound(row, 6, theme::paper3);
+    uint32_t customRgb = 0;
+    bool hasColor = ParseHexRgb(s["color"].str(), customRgb);
+    if (hasColor) {
+      uint32_t fill = active ? (0x3A000000u | customRgb) : hover ? (0x28000000u | customRgb) : (0x16000000u | customRgb);
+      g.fillRound(row, 6, fill);
+      g.fillRound({row.x + 2, row.y + 7, 3, row.h - 14}, 1.5f, 0xFF000000u | customRgb);
+    } else {
+      if (active) g.fillRound(row, 6, theme::accentSoft);
+      else if (hover) g.fillRound(row, 6, theme::paper3);
+    }
     addHit(row, [this, id] {
       editor_->end();
       if (h_.graph->scriptId() != id) h_.graph->setScript(id);
     });
-    DrawGlyph(g, Glyph::File, row.x + 15, row.y + 14, 14, active ? theme::accent : theme::muted);
+    uint32_t iconCol = hasColor ? (0xFF000000u | customRgb) : (active ? theme::accent : theme::muted);
+    DrawGlyph(g, Glyph::File, row.x + 15, row.y + 14, 14, iconCol);
     std::string title = s["title"].str(), file = s["fileName"].str();
     // pencil and bin show on the open chapter and on hover
     bool showTools = hover || active;
@@ -292,6 +309,70 @@ bool ChapterPanel::mouseDown(float x, float y, bool dblclk) {
         return true;
       }
   formMouseDown(x, y);
+  return true;
+}
+
+bool ChapterPanel::rightClick(float x, float y) {
+  if (!list_.contains(x, y) || !popup_ || !h_.doc || !h_.doc->isOpen()) return false;
+  std::string hitId;
+  for (const Row& r : rows_) {
+    if (r.rect.contains(x, y)) {
+      hitId = r.id;
+      break;
+    }
+  }
+  if (hitId.empty()) return false;
+  editor_->end();
+
+  Json* scripts = h_.doc->json().find("scripts");
+  if (!scripts || !scripts->isArray()) return false;
+  std::string curColor;
+  for (const Json& s : scripts->items())
+    if (s["id"].str() == hitId) curColor = s["color"].str();
+  bool canDelete = scripts->size() > 1;
+
+  std::vector<PopupItem> items;
+  std::vector<std::function<void()>> acts;
+
+  items.push_back({tx("스크립트 색상 변경..."), curColor.empty() ? L"" : W(curColor), false});
+  acts.push_back([this, hitId, curColor] {
+    std::string picked;
+    if (!PickColor(h_.owner, curColor.empty() ? "#87c8a7" : curColor, picked)) return;
+    h_.doc->pushHistory();
+    if (Json* scs = h_.doc->json().find("scripts"); scs && scs->isArray()) {
+      for (Json& s : scs->items())
+        if (s["id"].str() == hitId) s.set("color", Json::String(picked));
+    }
+    h_.doc->markDirty();
+    if (h_.changed) h_.changed();
+    if (invalidate_) invalidate_();
+  });
+
+  if (!curColor.empty()) {
+    items.push_back({tx("기본 색상으로 되돌리기"), L"", false});
+    acts.push_back([this, hitId] {
+      h_.doc->pushHistory();
+      if (Json* scs = h_.doc->json().find("scripts"); scs && scs->isArray()) {
+        for (Json& s : scs->items())
+          if (s["id"].str() == hitId) s.erase("color");
+      }
+      h_.doc->markDirty();
+      if (h_.changed) h_.changed();
+      if (invalidate_) invalidate_();
+    });
+  }
+
+  items.push_back({tx("이름 / 파일명 편집"), L"", false});
+  acts.push_back([this, hitId] { startEdit(hitId); });
+
+  if (canDelete) {
+    items.push_back({tx("스크립트 삭제"), L"", false});
+    acts.push_back([this, hitId] { confirmDelete(hitId); });
+  }
+
+  popup_->open({x, y, 1, 1}, items, [acts](int idx) {
+    if (idx >= 0 && idx < static_cast<int>(acts.size()) && acts[static_cast<size_t>(idx)]) acts[static_cast<size_t>(idx)]();
+  }, 210.0f);
   return true;
 }
 

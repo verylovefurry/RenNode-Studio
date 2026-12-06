@@ -12,6 +12,8 @@
 #include "Project.h"
 #include "RenpyCompiler.h"
 
+class Popup;
+
 // The node canvas of one chapter: pan/zoom, cards and curved lines, selection, dragging, connecting,
 // picking a line up from an input hole, editing commands and the shortcut panel.
 class GraphView {
@@ -37,6 +39,7 @@ class GraphView {
 
   // Mouse/keyboard in client DIPs; each returns true when the view needs repainting.
   bool mouseDown(float x, float y, int button, bool shift, bool ctrl);
+  bool rightClick(float x, float y, HWND owner, Popup& popup);
   bool mouseMove(float x, float y);
   bool mouseUp(float x, float y, int button);
   bool wheel(float x, float y, float delta, bool horizontal);
@@ -54,6 +57,7 @@ class GraphView {
   void duplicate();
   void selectAll();
   void deleteSelection();
+  void autoLayout();
   void fitView();
   bool hasViewport() const { return !needFit_; }
   void getViewport(float& panX, float& panY, float& zoom) const {
@@ -87,6 +91,7 @@ class GraphView {
   std::function<void(const std::string&, float, float, float)> onViewportSave;
   std::function<bool(const std::string&, float&, float&, float&)> onViewportLoad;
   std::function<void()> onPrefsChanged;
+  std::function<void(const std::string&)> onPlayFromNode;
 
  private:
   enum class Mode { None, Pan, Box, Drag, Connect, Rewire, MinimapPan, MinimapResize, SplitResize };

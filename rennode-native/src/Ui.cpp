@@ -194,9 +194,12 @@ LRESULT CALLBACK TextEditor::EditProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
   WNDPROC base = self ? self->baseProc_ : DefWindowProcW;
   if (!self) return CallWindowProcW(base, h, msg, wp, lp);
   bool ctrl = GetKeyState(VK_CONTROL) < 0;
-  if (msg == WM_KEYDOWN && self->spec_.onKey && self->spec_.onKey(static_cast<UINT>(wp))) {
-    self->swallowChar_ = wp == VK_RETURN || wp == VK_TAB || wp == VK_ESCAPE;
-    return 0;
+  if (msg == WM_KEYDOWN && self->spec_.onKey) {
+    auto onKey = self->spec_.onKey;
+    if (onKey(static_cast<UINT>(wp))) {
+      self->swallowChar_ = wp == VK_RETURN || wp == VK_TAB || wp == VK_ESCAPE;
+      return 0;
+    }
   }
   if (msg == WM_CHAR && self->swallowChar_) {
     self->swallowChar_ = false;
@@ -230,11 +233,16 @@ LRESULT CALLBACK TextEditor::EditProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
       if (self->onSave) self->onSave();
       return 0;
     }
+    if (ctrl && wp == 'F' && self->onFind) {
+      auto fn = self->onFind;
+      fn();
+      return 0;
+    }
   }
   if (msg == WM_CHAR) {
     // Swallow the characters of keys handled above so the EDIT does not beep or insert them.
     if (wp == VK_TAB || wp == VK_ESCAPE || (wp == VK_RETURN && !self->spec_.multiline)) return 0;
-    if (ctrl && (wp == 1 || wp == 19)) return 0;  // Ctrl+A, Ctrl+S
+    if (ctrl && (wp == 1 || wp == 6 || wp == 19)) return 0;  // Ctrl+A, Ctrl+F, Ctrl+S
   }
   return CallWindowProcW(base, h, msg, wp, lp);
 }

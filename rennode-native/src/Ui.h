@@ -49,6 +49,7 @@ class TextEditor {
 
   std::function<void(bool backwards)> onTab;  // Tab / Shift+Tab: move to the next field
   std::function<void()> onSave;               // Ctrl+S while typing
+  std::function<void()> onFind;               // Ctrl+F while typing
 
  private:
   static LRESULT CALLBACK EditProc(HWND, UINT, WPARAM, LPARAM);

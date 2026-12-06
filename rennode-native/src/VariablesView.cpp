@@ -6,6 +6,7 @@
 #include "App.h"
 #include "Js.h"
 #include "PluginManifest.h"
+#include "SystemMessages.h"
 #include "Theme.h"
 #include "Utf.h"
 
@@ -233,6 +234,81 @@ void VariablesView::paint(const RectF& bounds, float mouseX, float mouseY) {
         items.erase(std::remove_if(items.begin(), items.end(), [&](const Json& x2) { return x2["name"].str() == name; }), items.end());
         touched();
       });
+    }
+  }
+
+  // ---- Ren'Py System Messages (auto-localized + user customizable)
+  {
+    const auto& defs = AllSystemMessageDefs();
+    const std::string lang = CurrentLanguage();
+    const Json* smObj = st.find("systemMessages");
+    int customCnt = 0;
+    if (smObj && smObj->isObject()) {
+      for (const auto& d : defs)
+        if (!(*smObj)[d.key].str().empty()) ++customCnt;
+    }
+
+    float headerRowH = 34.0f;
+    // When expanded: 2-col row for Yes/No + 11 single-row entries (each 18 label + 5 gap + 34 input + 10 gap = 67)
+    float expandedH = sysMsgOpen_ ? (12.0f + 67.0f + static_cast<float>(defs.size() - 2) * 67.0f + 6.0f) : 0.0f;
+    std::wstring aside = customCnt > 0
+                             ? tx("앱 언어({0}) 기본 자동 적용 · 사용자 지정 {1}개", {W(lang), std::to_wstring(customCnt)})
+                             : tx("앱 언어({0}) 기본 자동 적용 · 비워두면 자동 번역 사용", {W(lang)});
+    RectF in = section(headerRowH + expandedH, Glyph::Languages, theme::sky,
+                       tx("Ren'Py 시스템 확인 메시지 (종료·저장·불러오기 · 예/아니요)"), aside);
+
+    std::wstring togLbl = sysMsgOpen_ ? tx("메시지 편집 접기") : tx("시스템 메시지 직접 편집 펼치기");
+    float tw = g.measure(togLbl, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 42.0f;
+    button({in.x, in.y, tw, 32.0f}, togLbl, Btn::Ghost, false, [this] { sysMsgOpen_ = !sysMsgOpen_; },
+           sysMsgOpen_ ? Glyph::ChevronUp : Glyph::ChevronDown, true, 13.0f);
+    if (customCnt > 0) {
+      std::wstring rstLbl = tx("기본값으로 초기화");
+      float rw = g.measure(rstLbl, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 36.0f;
+      button({in.x + tw + 8.0f, in.y, rw, 32.0f}, rstLbl, Btn::Ghost, false, [this] {
+        settings().erase("systemMessages");
+        touched();
+        if (h_.toast) h_.toast(tx("시스템 확인 메시지를 앱 언어 기본값으로 초기화했습니다."));
+      }, Glyph::RotateCcw, true, 13.0f);
+    }
+
+    if (sysMsgOpen_) {
+      auto setSysMsg = [this](const std::string& k, const std::wstring& s) {
+        Json& sObj = settings();
+        Json* m = sObj.find("systemMessages");
+        if (!m || !m->isObject()) m = &sObj.set("systemMessages", Json::Object());
+        std::string u8 = N(s);
+        if (u8.empty()) m->erase(k);
+        else m->set(k, Json::String(u8));
+        touched();
+      };
+      float sy = in.y + headerRowH + 12.0f;
+      // Row 0: Yes & No buttons side-by-side
+      {
+        auto cols = split({in.x, sy, in.w, 60.0f}, 2, 14);
+        for (size_t i = 0; i < 2 && i < defs.size(); ++i) {
+          const auto& d = defs[i];
+          std::string keyStr = d.key;
+          std::wstring cur = (smObj && smObj->isObject()) ? W((*smObj)[d.key].str()) : L"";
+          std::wstring ph = W(DefaultSystemMessage(keyStr, lang));
+          std::wstring lbl = tx(d.labelKo) + L"  |  " + W(d.originalEn);
+          label({cols[i].x, sy, cols[i].w, 18.0f}, lbl);
+          textInput("vars:sm:" + keyStr, {cols[i].x, sy + 23.0f, cols[i].w, kInputH}, cur,
+                    [setSysMsg, keyStr](const std::wstring& s) { setSysMsg(keyStr, s); }, false, nullptr, ph);
+        }
+        sy += 67.0f;
+      }
+      // Rows 2..N: Each confirmation prompt ("게임 종료 안내 | Are you sure you want to quit?")
+      for (size_t i = 2; i < defs.size(); ++i) {
+        const auto& d = defs[i];
+        std::string keyStr = d.key;
+        std::wstring cur = (smObj && smObj->isObject()) ? W((*smObj)[d.key].str()) : L"";
+        std::wstring ph = W(DefaultSystemMessage(keyStr, lang));
+        std::wstring lbl = tx(d.labelKo) + L"  |  " + W(d.originalEn);
+        label({in.x, sy, in.w, 18.0f}, lbl);
+        textInput("vars:sm:" + keyStr, {in.x, sy + 23.0f, in.w, kInputH}, cur,
+                  [setSysMsg, keyStr](const std::wstring& s) { setSysMsg(keyStr, s); }, false, nullptr, ph);
+        sy += 67.0f;
+      }
     }
   }
 

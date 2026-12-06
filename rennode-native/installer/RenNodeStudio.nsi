@@ -4,7 +4,7 @@
 
 Unicode True
 !define APP_NAME "RenNode Studio"
-!define APP_VERSION "1.0.0"
+!define APP_VERSION "1.0.1"
 !define APP_PUBLISHER "RenNode Studio"
 !define APP_EXE "RenNodeStudio.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RenNodeStudio"

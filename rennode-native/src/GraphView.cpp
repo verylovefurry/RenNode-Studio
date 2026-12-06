@@ -4,12 +4,14 @@
 #include <cmath>
 
 #include "App.h"
+#include "AssetFiles.h"
 #include "Icons.h"
 #include "Js.h"
 #include "NodeDefaults.h"
 #include "PluginManifest.h"
 #include "Shortcuts.h"
 #include "Theme.h"
+#include "Ui.h"
 #include "Utf.h"
 
 namespace {
@@ -53,6 +55,27 @@ uint32_t MinimapNodeColor(const std::string& type, bool selected) {
   if (type == "end" || type == "cameraEffect" || type == "notify") return theme::rose;
   if (type == "memo") return 0xB08F949D;
   return theme::ink2;
+}
+
+bool ParseNodeHexRgb(const std::string& hex, uint32_t& outRgb) {
+  if (hex.size() < 7 || hex[0] != '#') return false;
+  unsigned r = 0, g = 0, b = 0;
+  if (sscanf_s(hex.c_str() + 1, "%02x%02x%02x", &r, &g, &b) != 3) return false;
+  outRgb = (r << 16) | (g << 8) | b;
+  return true;
+}
+
+// Partial-overlap marquee rule (Figma/Unreal/Blender/ReactFlow-Partial standard):
+// selects a card when at least 20% of the card's area is covered by the drag box (or fully contained).
+bool BoxSelectsCard(const RectF& box, const RectF& card) {
+  float ix0 = std::max(box.x, card.x);
+  float iy0 = std::max(box.y, card.y);
+  float ix1 = std::min(box.right(), card.right());
+  float iy1 = std::min(box.bottom(), card.bottom());
+  if (ix1 <= ix0 || iy1 <= iy0) return false;
+  float interArea = (ix1 - ix0) * (iy1 - iy0);
+  float cardArea = std::max(1.0f, card.w * card.h);
+  return interArea >= cardArea * 0.20f;
 }
 
 bool CopyUtf16ToClipboard(const std::wstring& text) {
@@ -503,7 +526,10 @@ void GraphView::drawMinimap() {
     float nw = std::max(4.0f, it.rect.w * map.scale);
     float nh = std::max(3.0f, it.rect.h * map.scale);
     RectF nr{nx, ny, nw, nh};
-    uint32_t col = MinimapNodeColor(Str(*it.node, "type"), sel);
+    uint32_t customRgb = 0;
+    uint32_t col = (!sel && ParseNodeHexRgb((*it.node)["customColor"].str(), customRgb))
+                       ? (0xFF000000u | customRgb)
+                       : MinimapNodeColor(Str(*it.node, "type"), sel);
     g.fillRound(nr, std::min(2.0f, nh * 0.35f), col);
     if (sel) g.strokeRound(nr, std::min(2.0f, nh * 0.35f), theme::ink, 1.0f);
   }
@@ -691,10 +717,17 @@ void GraphView::paint() {
         drawEdge(a, b, selected ? theme::ink : EdgeColor(handle), selected ? 3.0f : 2.0f, true);
       }
     }
-    // cards (selected ones on top)
+    // cards (selected ones on top; also preview partial marquee hits while Shift-dragging)
+    RectF boxWorld{};
+    bool boxPreview = (mode_ == Mode::Box);
+    if (boxPreview) {
+      float bx0 = toWorldX(std::min(downX_, curX_)), by0 = toWorldY(std::min(downY_, curY_));
+      float bx1 = toWorldX(std::max(downX_, curX_)), by1 = toWorldY(std::max(downY_, curY_));
+      boxWorld = {bx0, by0, bx1 - bx0, by1 - by0};
+    }
     for (int pass = 0; pass < 2; ++pass)
       for (const Item& it : items_) {
-        bool selected = isSelected(Str(*it.node, "id"));
+        bool selected = isSelected(Str(*it.node, "id")) || (boxPreview && BoxSelectsCard(boxWorld, it.rect));
         if ((pass == 0) == selected || !it.rect.intersects(world)) continue;
         DrawCard(g, *it.node, doc_->json(), *it.layout, it.rect.x, it.rect.y, selected);
       }
@@ -1077,9 +1110,15 @@ bool GraphView::mouseUp(float x, float y, int button) {
     case Mode::Box: {
       float x0 = toWorldX(std::min(downX_, x)), y0 = toWorldY(std::min(downY_, y));
       float x1 = toWorldX(std::max(downX_, x)), y1 = toWorldY(std::max(downY_, y));
+      RectF box{x0, y0, x1 - x0, y1 - y0};
       if (!boxAdditive_) sel_.clear();
-      for (const Item& it : items_)  // fully inside, like xyflow's default selection mode
-        if (it.rect.x >= x0 && it.rect.y >= y0 && it.rect.right() <= x1 && it.rect.bottom() <= y1) sel_.insert(Str(*it.node, "id"));
+      for (const Item& it : items_) {
+        if (BoxSelectsCard(box, it.rect)) {
+          std::string id = Str(*it.node, "id");
+          sel_.insert(id);
+          primary_ = id;
+        }
+      }
       selEdge_.clear();
       return true;
     }
@@ -1138,6 +1177,7 @@ bool GraphView::key(UINT vk, bool ctrl, bool shift) {
       case 'V': paste(); return true;
       case 'D': duplicate(); return true;
       case 'A': selectAll(); return true;
+      case 'L': if (shift) { autoLayout(); return true; } return false;
       case 'S': if (onSave) onSave(); return true;
       default: return false;
     }
@@ -1356,6 +1396,300 @@ void GraphView::duplicate() {
 
 void GraphView::selectAll() {
   for (const Item& it : items_) sel_.insert(Str(*it.node, "id"));
+}
+
+bool GraphView::rightClick(float x, float y, HWND owner, Popup& popup) {
+  if (!bounds_.contains(x, y) || !doc_ || !doc_->isOpen()) return false;
+  computeRegions();
+  collect();
+  if (viewMode_ == ViewMode::Code || (viewMode_ == ViewMode::Split && codeRect_.contains(x, y))) return false;
+  if (minimapRect_.w > 0.0f && minimapRect_.contains(x, y)) return false;
+
+  float wx = toWorldX(x), wy = toWorldY(y);
+  Hit h = hitTest(wx, wy);
+  std::vector<PopupItem> items;
+  std::vector<std::function<void()>> acts;
+
+  if (h.kind == Hit::Node && h.node) {
+    std::string id = Str(*h.node, "id");
+    if (!isSelected(id)) selectOnly(id);
+    else primary_ = id;
+    selEdge_.clear();
+
+    std::vector<std::string> ids = selectedIds();
+    if (ids.empty()) ids.push_back(id);
+    bool anyUnlocked = false;
+    bool hasCustomColor = false;
+    std::string seedColor;
+    for (const auto& sid : ids) {
+      if (Json* n = nodeById(sid)) {
+        if (!IsLockedNode(*n)) anyUnlocked = true;
+        std::string cc = (*n)["customColor"].str();
+        if (!cc.empty()) {
+          hasCustomColor = true;
+          if (seedColor.empty()) seedColor = cc;
+        }
+      }
+    }
+    std::string nodeType = Str(*h.node, "type");
+
+    items.push_back({tx("복사"), L"Ctrl+C", false});
+    acts.push_back([this] { copy(); });
+
+    if (anyUnlocked) {
+      items.push_back({tx("잘라내기"), L"Ctrl+X", false});
+      acts.push_back([this] { cut(); });
+
+      items.push_back({tx("복제"), L"Ctrl+D", false});
+      acts.push_back([this] { duplicate(); });
+    }
+
+    items.push_back({tx("노드 색상 변경..."), seedColor.empty() ? L"" : Widen(seedColor), false});
+    acts.push_back([this, owner, ids, seedColor] {
+      std::string picked;
+      if (!PickColor(owner, seedColor.empty() ? "#87c8a7" : seedColor, picked)) return;
+      doc_->pushHistory();
+      for (const auto& sid : ids) {
+        if (Json* n = nodeById(sid)) n->set("customColor", Json::String(picked));
+      }
+      changed(false);
+    });
+
+    if (hasCustomColor) {
+      items.push_back({tx("기본 색상으로 되돌리기"), L"", false});
+      acts.push_back([this, ids] {
+        doc_->pushHistory();
+        for (const auto& sid : ids) {
+          if (Json* n = nodeById(sid)) n->erase("customColor");
+        }
+        changed(false);
+      });
+    }
+
+    if (onPlayFromNode && nodeType != "memo") {
+      items.push_back({tx("이 노드부터 플레이테스트"), L"", false});
+      acts.push_back([this, id] { onPlayFromNode(id); });
+    }
+
+    if (anyUnlocked) {
+      items.push_back({tx("삭제"), L"Delete", false});
+      acts.push_back([this] { deleteSelection(); });
+    }
+  } else if (h.kind == Hit::Edge && h.edge) {
+    selEdge_ = Str(*h.edge, "id");
+    sel_.clear();
+    primary_.clear();
+    items.push_back({tx("연결선 삭제"), L"Delete", false});
+    acts.push_back([this] { deleteSelection(); });
+  } else {
+    if (g_clipNodes.size() > 0) {
+      items.push_back({tx("붙여넣기"), L"Ctrl+V", false});
+      acts.push_back([this] { paste(); });
+    }
+    items.push_back({tx("노드 자동 정렬"), L"Ctrl+Shift+L", false});
+    acts.push_back([this] { autoLayout(); });
+    items.push_back({tx("전체 선택"), L"Ctrl+A", false});
+    acts.push_back([this] { selectAll(); });
+    items.push_back({tx("화면에 맞추기"), L"", false});
+    acts.push_back([this] { fitView(); });
+  }
+
+  if (items.empty()) return false;
+  popup.open({x, y, 1, 1}, items, [acts](int idx) {
+    if (idx >= 0 && idx < static_cast<int>(acts.size()) && acts[static_cast<size_t>(idx)]) acts[static_cast<size_t>(idx)]();
+  }, 228.0f);
+  return true;
+}
+
+void GraphView::autoLayout() {
+  if (!doc_ || !doc_->isOpen()) return;
+  collect();
+  if (items_.empty()) return;
+
+  // When 2+ nodes are selected, lay out just the selected set anchored at its current top-left;
+  // otherwise lay out all nodes in the current chapter.
+  bool subsetMode = (sel_.size() >= 2);
+  std::vector<const Item*> flowItems;
+  std::vector<const Item*> memoItems;
+  std::unordered_set<std::string> targetSet;
+  float anchorX = 128.0f, anchorY = 128.0f;
+  if (subsetMode) {
+    anchorX = 1e9f;
+    anchorY = 1e9f;
+  }
+  for (const Item& it : items_) {
+    std::string id = Str(*it.node, "id");
+    if (subsetMode && !isSelected(id)) continue;
+    if (subsetMode) {
+      anchorX = std::min(anchorX, it.rect.x);
+      anchorY = std::min(anchorY, it.rect.y);
+    }
+    if (Str(*it.node, "type") == "memo") memoItems.push_back(&it);
+    else {
+      flowItems.push_back(&it);
+      targetSet.insert(id);
+    }
+  }
+  if (flowItems.empty() && memoItems.empty()) return;
+
+  // Build adjacency & handle ordering for outgoing edges within targetSet
+  struct OutEdge {
+    std::string target;
+    float handleY;
+  };
+  std::unordered_map<std::string, std::vector<OutEdge>> outAdj;
+  std::unordered_map<std::string, std::vector<std::string>> inAdj;
+  if (Json* edges = doc_->edges()) {
+    for (Json& e : edges->items()) {
+      std::string s = Str(e, "source"), t = Str(e, "target");
+      if (!targetSet.count(s) || !targetSet.count(t) || s == t) continue;
+      float hy = 0.0f;
+      if (const Item* si = itemById(s)) {
+        std::string hdl = e["sourceHandle"].str();
+        for (const auto& o : si->layout->outputs)
+          if (o.handle == hdl) {
+            hy = o.y;
+            break;
+          }
+      }
+      outAdj[s].push_back({t, hy});
+      inAdj[t].push_back(s);
+    }
+  }
+  for (auto& kv : outAdj) {
+    std::sort(kv.second.begin(), kv.second.end(), [](const OutEdge& a, const OutEdge& b) { return a.handleY < b.handleY; });
+  }
+
+  // Pick ordered roots: entry/start/scriptStart first, then in-degree 0 nodes, then remaining components
+  std::vector<std::string> roots;
+  auto pushRoot = [&](const std::string& id) {
+    if (std::find(roots.begin(), roots.end(), id) == roots.end()) roots.push_back(id);
+  };
+  for (const Item* it : flowItems) {
+    std::string t = Str(*it->node, "type");
+    if (t == "start" || t == "scriptStart") pushRoot(Str(*it->node, "id"));
+  }
+  for (const Item* it : flowItems) {
+    std::string id = Str(*it->node, "id");
+    if (inAdj[id].empty()) pushRoot(id);
+  }
+  // Sort remaining nodes left-to-right for deterministic component seeding
+  std::vector<const Item*> sortedFlow = flowItems;
+  std::sort(sortedFlow.begin(), sortedFlow.end(), [](const Item* a, const Item* b) {
+    return (a->rect.x != b->rect.x) ? (a->rect.x < b->rect.x) : (a->rect.y < b->rect.y);
+  });
+  for (const Item* it : sortedFlow) pushRoot(Str(*it->node, "id"));
+
+  // Cycle-safe DFS to break back-edges and assign longest-path layer columns
+  std::unordered_map<std::string, int> color;  // 0 unvisited, 1 on-stack, 2 done
+  std::unordered_map<std::string, std::vector<std::string>> dagOut;
+  std::unordered_map<std::string, std::vector<std::string>> dagIn;
+  std::vector<std::string> topoRev;
+  std::function<void(const std::string&)> dfs = [&](const std::string& u) {
+    color[u] = 1;
+    for (const auto& oe : outAdj[u]) {
+      if (color[oe.target] == 1) continue;  // break cycle back-edge
+      dagOut[u].push_back(oe.target);
+      dagIn[oe.target].push_back(u);
+      if (color[oe.target] == 0) dfs(oe.target);
+    }
+    color[u] = 2;
+    topoRev.push_back(u);
+  };
+  for (const std::string& r : roots)
+    if (color[r] == 0) dfs(r);
+  std::reverse(topoRev.begin(), topoRev.end());
+
+  std::unordered_map<std::string, int> layer;
+  int maxLayer = 0;
+  for (const std::string& u : topoRev) {
+    int lv = 0;
+    for (const std::string& p : dagIn[u]) lv = std::max(lv, layer[p] + 1);
+    layer[u] = lv;
+    maxLayer = std::max(maxLayer, lv);
+  }
+
+  std::vector<std::vector<std::string>> cols(static_cast<size_t>(maxLayer + 1));
+  for (const std::string& u : topoRev) cols[static_cast<size_t>(layer[u])].push_back(u);
+
+  // Order each column by barycenter of parents' vertical order + outgoing handle slot
+  std::unordered_map<std::string, float> orderRank;
+  for (size_t i = 0; i < cols[0].size(); ++i) orderRank[cols[0][i]] = static_cast<float>(i);
+  for (size_t c = 1; c < cols.size(); ++c) {
+    std::unordered_map<std::string, float> score;
+    for (const std::string& u : cols[c]) {
+      float sum = 0.0f;
+      int cnt = 0;
+      for (const std::string& p : dagIn[u]) {
+        float base = orderRank.count(p) ? orderRank[p] : 0.0f;
+        // Tie-break siblings by their parent's outgoing handle order
+        int slot = 0;
+        const auto& outs = outAdj[p];
+        for (size_t k = 0; k < outs.size(); ++k)
+          if (outs[k].target == u) {
+            slot = static_cast<int>(k);
+            break;
+          }
+        sum += base + slot * 0.08f;
+        ++cnt;
+      }
+      score[u] = cnt > 0 ? (sum / static_cast<float>(cnt)) : 9999.0f;
+    }
+    std::stable_sort(cols[c].begin(), cols[c].end(), [&](const std::string& a, const std::string& b) {
+      return score[a] < score[b];
+    });
+    for (size_t i = 0; i < cols[c].size(); ++i) orderRank[cols[c][i]] = static_cast<float>(i);
+  }
+
+  const float colGap = 96.0f;
+  const float rowGap = 36.0f;
+  float curX = std::round(anchorX / kSnap) * kSnap;
+  float flowTopY = std::round(anchorY / kSnap) * kSnap;
+
+  doc_->pushHistory();
+  size_t movedCount = 0;
+
+  // Lay out memo nodes cleanly in a row above the flow if arranging the full chapter
+  if (!memoItems.empty()) {
+    float mx = curX;
+    float maxMemoH = 0.0f;
+    for (const Item* mi : memoItems) maxMemoH = std::max(maxMemoH, mi->rect.h);
+    float memoY = std::round(anchorY / kSnap) * kSnap;
+    for (const Item* mi : memoItems) {
+      if (Json* n = nodeById(Str(*mi->node, "id"))) {
+        if (Json* pos = n->find("position")) {
+          pos->set("x", Json::Number(std::round(mx / kSnap) * kSnap));
+          pos->set("y", Json::Number(memoY));
+          ++movedCount;
+        }
+      }
+      mx += mi->rect.w + 28.0f;
+    }
+    flowTopY = std::round((memoY + maxMemoH + 48.0f) / kSnap) * kSnap;
+  }
+
+  for (size_t c = 0; c < cols.size(); ++c) {
+    float maxW = 240.0f;
+    float cy = flowTopY;
+    for (const std::string& id : cols[c]) {
+      const Item* it = itemById(id);
+      if (!it) continue;
+      maxW = std::max(maxW, it->rect.w);
+      if (Json* n = nodeById(id)) {
+        if (Json* pos = n->find("position")) {
+          pos->set("x", Json::Number(std::round(curX / kSnap) * kSnap));
+          pos->set("y", Json::Number(std::round(cy / kSnap) * kSnap));
+          ++movedCount;
+        }
+      }
+      cy += it->rect.h + rowGap;
+    }
+    curX += maxW + colGap;
+  }
+
+  changed(false);
+  if (!subsetMode) fitView();
+  if (onToast) onToast(tx("노드 {0}개를 자동 정렬했습니다.", {std::to_wstring(movedCount)}));
 }
 
 void GraphView::undo() {

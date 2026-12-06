@@ -7,6 +7,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Done! Setup executable: %~dp0rennode-native\dist\RenNodeStudio-Setup-1.0.0.exe
+echo Done! Setup executable: %~dp0rennode-native\dist\RenNodeStudio-Setup-1.0.1.exe
 pause
 exit /b 0

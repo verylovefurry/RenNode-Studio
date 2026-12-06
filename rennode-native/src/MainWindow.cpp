@@ -102,6 +102,13 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     invalidate();
   };
   editor_.onSave = [this] { saveNow(); };
+  editor_.onFind = [this] {
+    if (!doc_.isOpen() || modal() || stage_.expanded()) return;
+    editor_.end();
+    popup_.close();
+    searchDlg_.open();
+    invalidate();
+  };
   graph_.attach(&doc_, &gfx_);
   // Sprite and background thumbnails on the node cards come from the open project's files.
   SetCardImageSource([this](const std::string& rel) {
@@ -137,6 +144,10 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     return true;
   };
   graph_.onPrefsChanged = [this] { saveUiPrefs(); };
+  graph_.onPlayFromNode = [this](const std::string& nid) {
+    stage_.playFromNode(nid);
+    invalidate();
+  };
   Inspector::Host host;
   host.gfx = &gfx_;
   host.editor = &editor_;
@@ -244,6 +255,12 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   fontPicker_.attach(dh);
   updateDlg_.attach(dh);
   updateDlg_.launchAndExit = [this](const std::wstring& installerPath) { launchUpdaterAndExit(installerPath); };
+  searchDlg_.attach(dh);
+  searchDlg_.onJumpToNode = [this](const std::string& nid) {
+    tab_ = Tab::Graph;
+    graph_.focusNode(nid);
+    invalidate();
+  };
   newDlg_.created = [this](ImportReport report, const std::wstring& message, bool notice) { openCreated(std::move(report), message, notice); };
   newDlg_.failed = [this](const std::wstring& title, const std::wstring& message) { notice_.open(title, message, {}, false); };
   ChapterPanel::Host ch;
@@ -1011,6 +1028,14 @@ LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
     case WM_LBUTTONDBLCLK:
       mouseDown(px2dip(GET_X_LPARAM(lp)), px2dip(GET_Y_LPARAM(lp)), msg != WM_MBUTTONDOWN, wp, msg == WM_LBUTTONDBLCLK);
       return 0;
+    case WM_RBUTTONDOWN: {
+      float x = px2dip(GET_X_LPARAM(lp)), y = px2dip(GET_Y_LPARAM(lp));
+      popup_.close();
+      if (!modal() && !stage_.expanded() && tab_ == Tab::Graph && doc_.isOpen()) {
+        if (chapters_.rightClick(x, y) || graph_.rightClick(x, y, hwnd_, popup_)) invalidate();
+      }
+      return 0;
+    }
     case WM_LBUTTONUP:
     case WM_MBUTTONUP: {
       float x = px2dip(GET_X_LPARAM(lp)), y = px2dip(GET_Y_LPARAM(lp));
@@ -1125,6 +1150,13 @@ LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
       }
       if (ctrl && wp == 'S') {
         saveNow();
+        return 0;
+      }
+      if (ctrl && wp == 'F' && doc_.isOpen() && !modal() && !stage_.expanded()) {
+        editor_.end();
+        popup_.close();
+        searchDlg_.open();
+        invalidate();
         return 0;
       }
       if (ModalDialog* m = modal()) {
@@ -1513,8 +1545,8 @@ void MainWindow::paintGraphTab() {
       chapterFile = Widen(s["fileName"].str());
     }
 
-  bool showCounts = bar.w >= 310.0f;
-  bool doctorIconOnly = bar.w < 460.0f;
+  bool showCounts = bar.w >= 370.0f;
+  bool doctorIconOnly = bar.w < 520.0f;
 
   // right cluster first, so the title knows how much room it has
   float rx = bar.right() - 10.0f;
@@ -1536,8 +1568,14 @@ void MainWindow::paintGraphTab() {
     bool enabled;
     const char* tip;
     std::function<void()> act;
-  } tools[] = {{Glyph::Redo, doc_.canRedo(), "다시 실행", [this] { graph_.redo(); }},
-               {Glyph::Undo, doc_.canUndo(), "실행 취소", [this] { graph_.undo(); }}};
+  } tools[] = {{Glyph::Redo, doc_.canRedo(), "다시 실행 (Ctrl+Y)", [this] { graph_.redo(); }},
+               {Glyph::Undo, doc_.canUndo(), "실행 취소 (Ctrl+Z)", [this] { graph_.undo(); }},
+               {Glyph::Layout, true, "노드 자동 정렬 (Ctrl+Shift+L)", [this] { graph_.autoLayout(); }},
+               {Glyph::Search, true, "프로젝트 검색 (Ctrl+F)", [this] {
+                  editor_.end();
+                  popup_.close();
+                  searchDlg_.open();
+                }}};
   for (const Tool& t : tools) {
     RectF r{rx - 28.0f, bar.y + 6.0f, 28.0f, 28.0f};
     bool hover = t.enabled && r.contains(mouseX_, mouseY_);

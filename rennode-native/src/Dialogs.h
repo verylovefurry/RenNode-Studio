@@ -207,3 +207,41 @@ class UpdateDialog : public ModalDialog {
   float notesScroll_ = 0;
   RectF notesBox_;
 };
+
+// Ctrl+F global project search modal: filter by category (All / Node Type / Character / BG / Media / Variable-Label)
+// + live keyword query, showing matching nodes across all chapters and jumping directly to any clicked result.
+class SearchDialog : public ModalDialog {
+ public:
+  SearchDialog() { prefix_ = "srch:"; }
+  void open();
+  bool wheel(float x, float y, float delta) override;
+  bool key(UINT vk) override;
+  std::function<void(const std::string& nodeId)> onJumpToNode;
+
+ private:
+  enum class Category { All, NodeType, Character, Bg, Media, VarLabel };
+  struct Match {
+    std::string nodeId;
+    std::string scriptId;
+    std::wstring scriptTitle;
+    uint32_t scriptColor = 0;
+    std::wstring typeLabel;
+    std::wstring headline;
+    std::wstring snippet;
+  };
+  float panelWidth() const override { return 620; }
+  std::wstring title() const override;
+  std::wstring subtitle() const override;
+  Glyph titleGlyph() const override { return Glyph::Search; }
+  uint32_t titleGlyphColor() const override { return theme::accent; }
+  void paintBody() override;
+  std::vector<Match> runSearch() const;
+
+  Category cat_ = Category::All;
+  std::string filterValue_;  // node type, character id, bg id, audio/video id, or variable/label name
+  std::wstring query_;
+  bool wantFocus_ = false;
+  int selectedIdx_ = 0;
+  float listScroll_ = 0;
+  RectF listBox_;
+};

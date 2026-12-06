@@ -102,10 +102,11 @@ class MainWindow {
   FontChangeDialog fontDlg_;
   FontPickerDialog fontPicker_;
   UpdateDialog updateDlg_;
+  SearchDialog searchDlg_;
   ModalDialog* modal() {
-    for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&fontPicker_),
-                           static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_), static_cast<ModalDialog*>(&exportDlg_),
-                           static_cast<ModalDialog*>(&settingsDlg_)})
+    for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&searchDlg_),
+                           static_cast<ModalDialog*>(&fontPicker_), static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_),
+                           static_cast<ModalDialog*>(&exportDlg_), static_cast<ModalDialog*>(&settingsDlg_)})
       if (m->isOpen()) return m;
     return nullptr;
   }

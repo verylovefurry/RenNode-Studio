@@ -442,6 +442,20 @@ Spec BuildSpec(const Json& node, const Json& projectJson) {
 struct MemoColors {
   uint32_t bg, border, header, accent;
 };
+bool ParseCardHexRgb(const std::string& hex, uint32_t& outRgb) {
+  if (hex.size() < 7 || hex[0] != '#') return false;
+  unsigned r = 0, g = 0, b = 0;
+  if (sscanf_s(hex.c_str() + 1, "%02x%02x%02x", &r, &g, &b) != 3) return false;
+  outRgb = (r << 16) | (g << 8) | b;
+  return true;
+}
+uint32_t BlendArgb(uint32_t base, uint32_t tint, float t) {
+  auto ch = [](uint32_t c, int sh) { return static_cast<float>((c >> sh) & 0xFFu); };
+  uint32_t r = static_cast<uint32_t>(std::clamp(ch(base, 16) * (1.0f - t) + ch(tint, 16) * t, 0.0f, 255.0f));
+  uint32_t g = static_cast<uint32_t>(std::clamp(ch(base, 8) * (1.0f - t) + ch(tint, 8) * t, 0.0f, 255.0f));
+  uint32_t b = static_cast<uint32_t>(std::clamp(ch(base, 0) * (1.0f - t) + ch(tint, 0) * t, 0.0f, 255.0f));
+  return 0xFF000000u | (r << 16) | (g << 8) | b;
+}
 MemoColors MemoColorsOf(const std::string& c) {
   if (c == "sage") return {0xFF0B1F16, 0xFF3D765C, 0xFF0E2A1E, theme::accent};
   if (c == "sky") return {0xFF071D28, 0xFF387795, 0xFF092836, kSky};
@@ -510,9 +524,15 @@ CardLayout LayoutCard(Gfx& g, const Json& node, const Json& project) {
 void DrawCard(Gfx& g, const Json& node, const Json& project, const CardLayout& L, float x, float y, bool selected) {
   JV n(node), d = n["data"];
   RectF card{x, y, L.w, L.h};
+  uint32_t customRgb = 0;
+  bool hasCustomColor = ParseCardHexRgb(n["customColor"].str(), customRgb);
   if (n["type"].is("memo")) {
     MemoColors mc = MemoColorsOf(d["color"].str());
-    if (selected) g.fillRound({x - 2, y - 2, L.w + 4, L.h + 4}, 14, theme::accent2Soft);
+    if (hasCustomColor) {
+      uint32_t cFull = 0xFF000000u | customRgb;
+      mc = {BlendArgb(0xFF0D1016, cFull, 0.16f), BlendArgb(0xFF2A2E36, cFull, 0.65f), BlendArgb(0xFF101319, cFull, 0.28f), cFull};
+    }
+    if (selected) g.fillRound({x - 2, y - 2, L.w + 4, L.h + 4}, 14, hasCustomColor ? (0x33000000u | customRgb) : theme::accent2Soft);
     g.fillRound(card, theme::radiusCard, mc.bg);
     g.pushClip({x, y, L.w, 35});
     g.fillRound(card, theme::radiusCard, mc.header);
@@ -528,14 +548,28 @@ void DrawCard(Gfx& g, const Json& node, const Json& project, const CardLayout& L
 
   Spec s = BuildSpec(node, project);
   Tone tone = ToneOf(s.tone);
-  if (selected) g.fillRound({x - 2, y - 2, L.w + 4, L.h + 4}, 14, theme::accentSoft);
-  g.fillRound(card, theme::radiusCard, theme::paper2);
+  uint32_t bodyFill = theme::paper2;
+  uint32_t headFill = theme::paper3;
+  uint32_t borderCol = selected ? theme::accent : theme::rule;
+  uint32_t dividerCol = theme::rule;
+  if (hasCustomColor) {
+    uint32_t cFull = 0xFF000000u | customRgb;
+    tone.fg = cFull;
+    tone.bg = 0x28000000u | customRgb;
+    bodyFill = BlendArgb(theme::paper2, cFull, 0.10f);
+    headFill = BlendArgb(theme::paper3, cFull, 0.24f);
+    dividerCol = BlendArgb(theme::rule, cFull, 0.45f);
+    borderCol = selected ? theme::ink : BlendArgb(theme::rule, cFull, 0.65f);
+  }
+  if (selected) g.fillRound({x - 2, y - 2, L.w + 4, L.h + 4}, 14, hasCustomColor ? (0x30000000u | customRgb) : theme::accentSoft);
+  g.fillRound(card, theme::radiusCard, bodyFill);
   // header
   g.pushClip({x, y, L.w, kHeaderH});
-  g.fillRound(card, theme::radiusCard, theme::paper3);
+  g.fillRound(card, theme::radiusCard, headFill);
+  if (hasCustomColor) g.fillRect({x, y, L.w, 3.0f}, 0xFF000000u | customRgb);
   g.popClip();
-  g.line(x, y + kHeaderH - 0.5f, x + L.w, y + kHeaderH - 0.5f, theme::rule, 1);
-  g.strokeRound(card, theme::radiusCard, selected ? theme::accent : theme::rule, 1);
+  g.line(x, y + kHeaderH - 0.5f, x + L.w, y + kHeaderH - 0.5f, dividerCol, 1);
+  g.strokeRound(card, theme::radiusCard, borderCol, selected ? 1.5f : 1.0f);
 
   RectF icon{x + kPadX, y + 8.5f, 20, 20};
   g.fillRound(icon, 6, tone.bg);

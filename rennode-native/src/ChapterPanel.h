@@ -32,6 +32,7 @@ class ChapterPanel : public Form {
   // `head` is the title row, `list` the scrolling rows under it.
   void paint(const RectF& head, const RectF& list, float mouseX, float mouseY);
   bool mouseDown(float x, float y, bool dblclk);
+  bool rightClick(float x, float y);
   bool mouseMove(float x, float y) { return formMouseMove(x, y); }
   bool mouseUp(float, float) { return formMouseUp(); }
   bool wheel(float x, float y, float delta);

@@ -45,4 +45,5 @@ class VariablesView : public Form {
   std::wstring varName_, varDefault_ = L"false", plugName_, plugDesc_, plugCode_;
   std::string varType_ = "boolean";
   bool varPersistent_ = false;
+  bool sysMsgOpen_ = false;
 };

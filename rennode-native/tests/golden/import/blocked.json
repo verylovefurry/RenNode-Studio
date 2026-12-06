@@ -1,0 +1,115 @@
+{
+  "folders": [
+    {
+      "name": "archive",
+      "files": {
+        "game/script.rpy": "label start:\n    \"hi\"\n",
+        "game/archive.rpa": "x",
+        "game/images.rpa": "x",
+        "game/a.rpi": "x",
+        "game/b.rpak": "x"
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 빌드된 게임 아카이브 발견: game/a.rpi, game/archive.rpa, game/b.rpak 외",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 빌드된 게임 아카이브 발견: game/a.rpi, game/archive.rpa, game/b.rpak 외"
+    },
+    {
+      "name": "exe",
+      "files": {
+        "game/script.rpy": "label start:\n    \"hi\"\n",
+        "Game.exe": "x"
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 실행 파일(.exe) 발견: Game.exe — 배포용 빌드 결과물은 불러올 수 없습니다.",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 실행 파일(.exe) 발견: Game.exe — 배포용 빌드 결과물은 불러올 수 없습니다."
+    },
+    {
+      "name": "engine",
+      "files": {
+        "game/script.rpy": "label start:\n",
+        "renpy/__init__.py": "",
+        "lib/py3-windows-x86_64/python.exe.txt": ""
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- Ren'Py 실행 엔진 폴더(renpy/, lib/)가 포함된 배포본입니다.",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- Ren'Py 실행 엔진 폴더(renpy/, lib/)가 포함된 배포본입니다."
+    },
+    {
+      "name": "orphan",
+      "files": {
+        "game/script.rpyc": "x",
+        "game/options.rpy": "define config.name = \"x\"\n",
+        "game/options.rpyc": "x"
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 원본 .rpy 없이 컴파일된 스크립트만 있습니다: game/script.rpyc",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- 원본 .rpy 없이 컴파일된 스크립트만 있습니다: game/script.rpyc"
+    },
+    {
+      "name": "decompiled",
+      "files": {
+        "game/script.rpy": "# Decompiled by unrpyc: https://example.invalid\nlabel start:\n"
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- game/script.rpy: 외부 디컴파일 도구(\"Decompiled by\" 표기)의 흔적이 있습니다.",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- game/script.rpy: 외부 디컴파일 도구(\"Decompiled by\" 표기)의 흔적이 있습니다."
+    },
+    {
+      "name": "decompiled2",
+      "files": {
+        "game/a.rpy": "label start:\n",
+        "game/b.rpy": "# made with   un.rpyc v2\nlabel b:\n"
+      },
+      "assert": "저작권 보호를 위해 불러오기를 차단했습니다.\n- game/b.rpy: 외부 디컴파일 도구(un.rpyc)의 흔적이 있습니다.",
+      "import": "저작권 보호를 위해 불러오기를 차단했습니다.\n- game/b.rpy: 외부 디컴파일 도구(un.rpyc)의 흔적이 있습니다."
+    },
+    {
+      "name": "norpy",
+      "files": {
+        "game/readme.txt": "nothing"
+      },
+      "assert": "불러올 .rpy 소스 파일이 없습니다.",
+      "import": "불러올 .rpy 소스 파일이 없습니다."
+    },
+    {
+      "name": "nolabel",
+      "files": {
+        "game/screens.rpy": "screen x():\n    pass\n"
+      },
+      "assert": "",
+      "import": "라벨(label)이 있는 .rpy 스크립트를 찾지 못했습니다."
+    },
+    {
+      "name": "ok",
+      "files": {
+        "game/script.rpy": "label start:\n    \"hi\"\n",
+        "game/cache/x.rpa": "x",
+        "game/saves/1.save": "x"
+      },
+      "assert": "",
+      "import": ""
+    }
+  ],
+  "scripts": [
+    {
+      "label": "C:\\x\\notes.txt",
+      "content": "label start:\n",
+      "error": "notes.txt: 빌드 전 평문 .rpy 소스만 불러올 수 있습니다."
+    },
+    {
+      "label": "C:\\x\\ok.rpy",
+      "content": "label start:\n",
+      "error": ""
+    },
+    {
+      "label": "C:\\x\\dec.rpy",
+      "content": "\n\n# Decompiled  by\tsomething\n",
+      "error": "dec.rpy: 외부 디컴파일 도구(\"Decompiled by\" 표기)로 복원된 소스로 판단되어 불러오기를 차단했습니다."
+    },
+    {
+      "label": "C:\\x\\tool.rpy",
+      "content": "# RPATool extracted\n",
+      "error": "tool.rpy: 외부 디컴파일 도구(rpatool)로 복원된 소스로 판단되어 불러오기를 차단했습니다."
+    },
+    {
+      "label": "C:\\x\\word.rpy",
+      "content": "# unrpycx is not the tool\n",
+      "error": ""
+    }
+  ]
+}

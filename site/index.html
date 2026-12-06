@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="ko" data-type="software" data-radius="sharp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RenNode Studio - 네이티브 비주얼 노벨 제작 에디터</title>
+    <meta
+      name="description"
+      content="노드로 시나리오를 구성하고 순정 Ren’Py 스크립트로 내보내는 Windows 네이티브 비주얼 노벨 에디터."
+    />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#f5f3ef" />
+    <meta property="og:title" content="RenNode Studio - 네이티브 비주얼 노벨 제작 에디터" />
+    <meta
+      property="og:description"
+      content="노드로 시나리오를 구성하고 순정 Ren’Py 스크립트로 내보내는 Windows 네이티브 비주얼 노벨 에디터."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main" data-i18n="skipToContent">본문으로 건너뛰기</a>
+
+    <header class="slab-nav">
+      <div class="container slab-nav__inner">
+        <a
+          class="brand"
+          href="#top"
+          aria-label="RenNode Studio 홈"
+          data-i18n-aria="homeAriaLabel"
+        >
+          <svg
+            class="brand__mark"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <path d="M10 6.5h4.5v11H14" />
+          </svg>
+          <span>RenNode Studio</span>
+        </a>
+
+        <div class="slab-nav__controls">
+          <select
+            class="lang-select"
+            id="lang-select"
+            aria-label="언어 선택"
+            data-i18n-aria="langSelectAria"
+          >
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+          </select>
+
+          <button
+            type="button"
+            class="nav-toggle"
+            id="nav-toggle"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="메뉴 열기"
+            data-i18n-aria="menuToggleAria"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <path d="M3 5h14M3 10h14M3 15h14" />
+            </svg>
+          </button>
+        </div>
+
+        <nav
+          class="slab-nav__links"
+          id="primary-nav"
+          aria-label="주요 메뉴"
+          data-i18n-aria="navAriaLabel"
+        >
+          <a class="slab-nav__link" href="#product" data-i18n="navProduct">제품 설명</a>
+          <button
+            type="button"
+            class="slab-nav__soon"
+            aria-disabled="true"
+            aria-describedby="cases-tip"
+          >
+            <span data-i18n="navCases">사용 사례</span>
+            <span class="soon-tag" data-i18n="navCasesBadge">준비 중</span>
+            <span class="slab-nav__tooltip" role="tooltip" id="cases-tip" data-i18n="navCasesTip">
+              사용 사례는 아직 등록되지 않았습니다
+            </span>
+          </button>
+          <a class="slab-nav__link" href="#download" data-i18n="navDownload">다운로드</a>
+          <a class="slab-nav__link" href="#pricing" data-i18n="navPricing">요금</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 1. Hero (Stage) -->
+      <section class="hero" data-enter aria-labelledby="hero-title">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <h1 id="hero-title" class="hero-enter-item" style="--enter-i: 0" data-i18n="heroTitle">
+              순정 렌파이로 내보내는 노드 에디터.
+            </h1>
+            <p class="lead hero__lead hero-enter-item" style="--enter-i: 1" data-i18n="heroLead">
+              C++20 네이티브 Windows 에디터에서 대사, 스테이지 배치, GUI를 시각적으로 편집합니다.
+            </p>
+            <div class="hero__actions hero-enter-item" style="--enter-i: 2">
+              <a
+                class="btn btn--ink"
+                href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
+                download="RenNodeStudio-Setup-1.0.0.exe"
+                data-i18n="heroDownloadBtn"
+              >
+                Windows 설치파일 다운로드
+              </a>
+              <a class="btn btn--quiet" href="#product" data-i18n="heroExploreBtn">
+                구현 기능 보기
+              </a>
+            </div>
+            <p class="hero__meta hero-enter-item" style="--enter-i: 3" data-i18n="heroMeta">
+              Windows 10/11 (64-bit), 2.17 MB, 무료 V1.0 (설치 시 GitHub Ren’Py SDK 연결)
+            </p>
+          </div>
+
+          <div
+            class="hero__stage"
+            data-slot="hero"
+            data-kind="product"
+            data-alt="RenNode Studio interactive node graph compiling to Ren’Py script"
+          >
+            <div
+              class="stage-graph"
+              role="group"
+              aria-label="노드 그래프 예시"
+              data-i18n-aria="heroGraphAria"
+            >
+              <div class="stage-graph__head">
+                <span data-i18n="heroGraphLabel">챕터 1 노드 흐름</span>
+                <span data-i18n="heroGraphCount">4개 노드</span>
+              </div>
+
+              <div class="stage-graph__nodes">
+                <button
+                  type="button"
+                  class="node-item"
+                  data-node="scene"
+                  aria-pressed="true"
+                >
+                  <span class="node-item__title" data-i18n="nodeSceneTitle">배경 전환: 방과 후 교실</span>
+                  <span class="node-item__kind">Scene</span>
+                </button>
+                <button
+                  type="button"
+                  class="node-item"
+                  data-node="show"
+                  aria-pressed="false"
+                >
+                  <span class="node-item__title" data-i18n="nodeShowTitle">캐릭터 배치: 중앙 위치</span>
+                  <span class="node-item__kind">Show</span>
+                </button>
+                <button
+                  type="button"
+                  class="node-item"
+                  data-node="dialogue"
+                  aria-pressed="false"
+                >
+                  <span class="node-item__title" data-i18n="nodeDialogueTitle">대사 및 태그 자동완성</span>
+                  <span class="node-item__kind">Say</span>
+                </button>
+                <button
+                  type="button"
+                  class="node-item"
+                  data-node="choice"
+                  aria-pressed="false"
+                >
+                  <span class="node-item__title" data-i18n="nodeChoiceTitle">분기 선택지 연결</span>
+                  <span class="node-item__kind">Menu</span>
+                </button>
+              </div>
+
+              <div class="stage-graph__foot" id="hero-stage-readout" aria-live="polite">
+                스테이지: dissolve 전환 적용 | 코드 닥터 경고 0건
+              </div>
+            </div>
+
+            <div class="stage-code">
+              <div class="stage-code__head">
+                <span class="stage-code__file">chapter_01.rpy</span>
+                <span data-i18n="heroCodeLabel">실시간 역변환 출력</span>
+              </div>
+              <ol class="stage-code__lines">
+                <li class="code-line is-active" data-line="scene" aria-current="true">
+                  <span class="code-line__num" aria-hidden="true">01</span>
+                  <code>scene bg classroom with dissolve</code>
+                </li>
+                <li class="code-line" data-line="show">
+                  <span class="code-line__num" aria-hidden="true">02</span>
+                  <code>show eileen happy at center</code>
+                </li>
+                <li class="code-line" data-line="dialogue">
+                  <span class="code-line__num" aria-hidden="true">03</span>
+                  <code data-i18n="heroCodeDialogue">e "방과 후 {b}시간{/b} 있어?"</code>
+                </li>
+                <li class="code-line" data-line="choice">
+                  <span class="code-line__num" aria-hidden="true">04</span>
+                  <code data-i18n="heroCodeChoice">menu:
+  "함께 남는다":
+    jump rooftop</code>
+                </li>
+              </ol>
+              <div class="stage-code__status mono" data-i18n="heroCodeHint">
+                UTF-8 | Ren’Py 8.3~8.6 | 노드 24종 지원 | 저장됨
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. App Screenshot Showcase -->
+      <section class="section section--paper" id="screens" aria-labelledby="screens-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="screens-title" data-i18n="screensTitle">실제 작업 화면 미리보기</h2>
+            <p class="lead section-head__lead" data-i18n="screensLead">
+              노드 그래프, 캐릭터 배치, 코드 닥터, GUI 프리셋 에디터를 하나의 네이티브 창에서 다룹니다.
+            </p>
+            <p class="screens-notice" data-i18n="screensDisclaimer">
+              개발 중인 이미지입니다. 실제 정식 출시에서는 달라질 수 있습니다.
+            </p>
+          </div>
+
+          <div class="switcher" data-switch>
+            <div
+              class="seg"
+              role="tablist"
+              aria-label="앱 화면 선택"
+              data-i18n-aria="screensTablistAria"
+            >
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-screen-nodes"
+                aria-controls="panel-screen-nodes"
+                aria-selected="true"
+                data-i18n="screenTabNodes"
+              >
+                노드 에디터
+              </button>
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-screen-stage"
+                aria-controls="panel-screen-stage"
+                aria-selected="false"
+                tabindex="-1"
+                data-i18n="screenTabStage"
+              >
+                캐릭터 배치
+              </button>
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-screen-doctor"
+                aria-controls="panel-screen-doctor"
+                aria-selected="false"
+                tabindex="-1"
+                data-i18n="screenTabDoctor"
+              >
+                코드 닥터
+              </button>
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-screen-gui"
+                aria-controls="panel-screen-gui"
+                aria-selected="false"
+                tabindex="-1"
+                data-i18n="screenTabGui"
+              >
+                GUI 프리셋
+              </button>
+            </div>
+
+            <div role="tabpanel" id="panel-screen-nodes" aria-labelledby="tab-screen-nodes">
+              <figure class="screen-frame" data-kind="product">
+                <img
+                  src="./screens/node-editor.png"
+                  width="2560"
+                  height="1440"
+                  loading="lazy"
+                  decoding="async"
+                  alt="RenNode Studio 노드 에디터 화면"
+                  data-i18n-alt="screenAltNodes"
+                />
+              </figure>
+            </div>
+
+            <div role="tabpanel" id="panel-screen-stage" aria-labelledby="tab-screen-stage" hidden>
+              <figure class="screen-frame" data-kind="product">
+                <img
+                  src="./screens/stage-placement.png"
+                  width="2560"
+                  height="1440"
+                  loading="lazy"
+                  decoding="async"
+                  alt="RenNode Studio 캐릭터 스테이지 드래그 배치 화면"
+                  data-i18n-alt="screenAltStage"
+                />
+              </figure>
+            </div>
+
+            <div role="tabpanel" id="panel-screen-doctor" aria-labelledby="tab-screen-doctor" hidden>
+              <figure class="screen-frame" data-kind="product">
+                <img
+                  src="./screens/code-doctor.png"
+                  width="2560"
+                  height="1440"
+                  loading="lazy"
+                  decoding="async"
+                  alt="RenNode Studio 코드 닥터 진단 패널 화면"
+                  data-i18n-alt="screenAltDoctor"
+                />
+              </figure>
+            </div>
+
+            <div role="tabpanel" id="panel-screen-gui" aria-labelledby="tab-screen-gui" hidden>
+              <figure class="screen-frame" data-kind="product">
+                <img
+                  src="./screens/gui-preset.png"
+                  width="2560"
+                  height="1440"
+                  loading="lazy"
+                  decoding="async"
+                  alt="RenNode Studio 타이틀 GUI 프리셋 편집기 화면"
+                  data-i18n-alt="screenAltGui"
+                />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Before / After Workflow Switcher -->
+      <section class="section section--band" id="workflow" aria-labelledby="workflow-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="workflow-title" data-i18n="workflowTitle">
+              직접 스크립트 작성과 노드 작업의 차이
+            </h2>
+            <p class="lead section-head__lead" data-i18n="workflowLead">
+              텍스트 에디터로 일일이 좌표를 맞추던 작업을 시각적 노드와 실시간 스테이지로 대체합니다.
+            </p>
+          </div>
+
+          <div class="switcher" data-switch>
+            <div
+              class="seg"
+              role="tablist"
+              aria-label="작업 방식 비교"
+              data-i18n-aria="workflowTablistAria"
+            >
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-studio"
+                aria-controls="panel-studio"
+                aria-selected="true"
+                data-i18n="workflowTabRenNode"
+              >
+                RenNode Studio
+              </button>
+              <button
+                type="button"
+                class="seg__tab"
+                role="tab"
+                id="tab-manual"
+                aria-controls="panel-manual"
+                aria-selected="false"
+                tabindex="-1"
+                data-i18n="workflowTabManual"
+              >
+                직접 .rpy 작성
+              </button>
+            </div>
+
+            <div class="compare-panel" role="tabpanel" id="panel-studio" aria-labelledby="tab-studio">
+              <div class="compare-grid">
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowStudioCol1Title">노드와 코드 양방향 동기화</h3>
+                  <p data-i18n="workflowStudioCol1Body">
+                    24종 노드를 챕터별 .rpy로 내보내고, 직접 고친 코드도 노드로 다시 불러옵니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowStudioCol2Title">스테이지 드래그 및 휠 크기 조절</h3>
+                  <p data-i18n="workflowStudioCol2Body">
+                    미리보기 화면에서 캐릭터를 마우스로 끌어 위치를 잡고 우상단 핸들과 휠로 배율을 맞춥니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowStudioCol3Title">인라인 태그와 코드 닥터</h3>
+                  <p data-i18n="workflowStudioCol3Body">
+                    @ 또는 # 입력 시 태그 목록을 띄우고, 코드 닥터가 문법과 이름 오타 노드를 강조합니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowStudioCol4Title">노코드 GUI 프리셋 에디터</h3>
+                  <p data-i18n="workflowStudioCol4Body">
+                    가이드선 정렬, 시스템 폰트 지정, 슬롯 구성, 프리셋(.zip) 내보내기를 코드 없이 편집합니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="compare-panel"
+              role="tabpanel"
+              id="panel-manual"
+              aria-labelledby="tab-manual"
+              hidden
+            >
+              <div class="compare-grid">
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowManualCol1Title">수동 들여쓰기와 라벨 추적</h3>
+                  <p data-i18n="workflowManualCol1Body">
+                    줄 맞춤 실수나 끊어진 jump 대상은 게임 실행 전까지 찾기 어렵습니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowManualCol2Title">좌표와 배율 수치 추측</h3>
+                  <p data-i18n="workflowManualCol2Body">
+                    xpos, ypos, zoom 숫자를 고치고 매번 게임을 다시 켜서 위치를 확인해야 합니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowManualCol3Title">문법 태그 수동 입력</h3>
+                  <p data-i18n="workflowManualCol3Body">
+                    중괄호 태그 짝이 어긋나거나 변수 이름을 잘못 써도 대사 입력 중에는 알 수 없습니다.
+                  </p>
+                </div>
+                <div class="compare-cell">
+                  <h3 data-i18n="workflowManualCol4Title">스크린 코드 직접 편집</h3>
+                  <p data-i18n="workflowManualCol4Body">
+                    타이틀, 저장 슬롯, 퀵 메뉴 배치를 screens.rpy 코드로 직접 계산해 고쳐야 합니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Product Description (Implemented vs Planned separated) -->
+      <section class="section section--paper" id="product" aria-labelledby="product-title">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div>
+              <h2 id="product-title" data-i18n="productTitle">현재 구현된 기능과 앞으로 만들 기능</h2>
+              <p class="lead section-head__lead" data-i18n="productLead">
+                기획안 체크리스트 기준으로 현재 구현된 V1.0 기능과 향후 로드맵을 구분했습니다.
+              </p>
+            </div>
+            <div
+              class="filter-bar"
+              role="group"
+              aria-label="기능 상태 필터"
+              data-i18n-aria="featureFilterAria"
+            >
+              <button
+                type="button"
+                class="filter-btn"
+                data-feature-filter="all"
+                aria-pressed="true"
+                data-i18n="filterAll"
+              >
+                전체 보기
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-feature-filter="done"
+                aria-pressed="false"
+                data-i18n="filterDone"
+              >
+                구현 완료
+              </button>
+              <button
+                type="button"
+                class="filter-btn"
+                data-feature-filter="planned"
+                aria-pressed="false"
+                data-i18n="filterPlanned"
+              >
+                구현 예정
+              </button>
+            </div>
+          </div>
+
+          <div class="feature-groups">
+            <div class="feature-group" id="feature-group-done">
+              <div class="feature-group__head">
+                <h3 data-i18n="groupDoneHeading">현재 구현 완료 (V1.0 코어 에디터)</h3>
+                <p data-i18n="groupDoneNote">설치파일에서 바로 실행하고 검증할 수 있는 기능입니다.</p>
+              </div>
+              <ul class="feature-rows">
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat1Title">노드와 순정 .rpy 양방향 자동 변환</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat1Desc">
+                    24종 노드를 챕터별 .rpy로 컴파일하고 수동 수정 코드도 노드로 역변환하며 고급 파이썬 블록을 보존합니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat2Title">실시간 프리뷰와 드래그 배치</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat2Desc">
+                    스테이지에서 캐릭터 위치와 배율을 드래그·휠로 조절하고 다중 오디오, 영상, GIF/WebP/APNG를 재생합니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat3Title">인라인 태그 자동완성과 코드 닥터</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat3Desc">
+                    대사창 @/# 태그 자동완성과 함께 문법·대사·이름 오타 노드를 검출해 수정, 보류, 실수 아님으로 관리합니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat4Title">노코드 GUI 프리셋 에디터</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat4Desc">
+                    타이틀·대화·메뉴·저장·설정 화면을 가이드선으로 정렬하고 시스템 폰트와 프리셋(.zip) 내보내기를 지원합니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat5Title">순정 .rpy 무료 임포트와 역변환 차단</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat5Desc">
+                    평문 .rpy 프로젝트를 무료 임포트하되 .exe, .rpa, 원본 없는 .rpyc, 디컴파일 흔적은 차단합니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                    <strong data-i18n="feat6Title">Ren’Py SDK 비내장 연동과 로컬 빌드</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="feat6Desc">
+                    공식 GitHub SDK를 SHA-256 검증 후 연결해 Win/Mac/Linux/Web/Android 로컬 빌드와 5개 언어 튜토리얼을 제공합니다.
+                  </p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-group feature-group--planned" id="feature-group-planned">
+              <div class="feature-group__head">
+                <h3 data-i18n="groupPlannedHeading">앞으로 구현할 기능 (V1.0 잔여, V2.0, V3.0)</h3>
+                <p data-i18n="groupPlannedNote">기획안 로드맵에 포함된 향후 업데이트 항목입니다.</p>
+              </div>
+              <ul class="feature-rows">
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
+                    <strong data-i18n="plan1Title">Creator Edition 실무 도구</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="plan1Desc">
+                    고유명사 용어집 기반 다국어 .csv/.xlsx 매니저, 체험판/DLC 멀티 패키저, Steam 도전과제 노드를 구현할 예정입니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
+                    <strong data-i18n="plan2Title">클라우드 저장과 실시간 팀 협업 (V2.0)</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="plan2Desc">
+                    Yjs CRDT 동시 편집, 팀원 커서 및 Soft Lock 공유, 클라우드 자동 저장과 서버 자동 빌드를 구축할 예정입니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
+                    <strong data-i18n="plan3Title">프라이버시 기반 로컬 AI 조수 (V2.0)</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="plan3Desc">
+                    원문을 외부 전송하지 않는 Zero-Text 통계와 경량 로컬 모델 기반 오타 QA, 연출 추천을 추가할 예정입니다.
+                  </p>
+                </li>
+                <li class="feature-row">
+                  <div class="feature-row__name">
+                    <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
+                    <strong data-i18n="plan4Title">아카이브 암호화, 워크숍 및 유통 런처 (V3.0)</strong>
+                  </div>
+                  <p class="feature-row__desc" data-i18n="plan4Desc">
+                    자체 스트림 암호화(Pro 이상), 8:2 에셋 워크숍, 분산 워터마킹과 오프라인 인증 전용 런처를 구현할 예정입니다.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Download (Dark Ink Board band with Cotton spec sheet) -->
+      <section class="section section--board" id="download" aria-labelledby="download-title">
+        <div class="container download-band">
+          <div class="download-band__copy">
+            <h2 id="download-title" data-i18n="downloadTitle">
+              Windows 설치파일을 지금 내려받으세요
+            </h2>
+            <p class="lead download-band__lead" data-i18n="downloadLead">
+              RenNode Studio는 Ren’Py SDK를 내장하지 않습니다. 설치 중 또는 앱 설정에서 GitHub 공식 릴리스를 SHA-256 검증 후 연결합니다.
+            </p>
+            <div class="download-band__action">
+              <a
+                class="btn btn--on-board"
+                href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
+                download="RenNodeStudio-Setup-1.0.0.exe"
+                data-i18n="downloadBtn"
+              >
+                RenNodeStudio-Setup-1.0.0.exe 다운로드
+              </a>
+            </div>
+          </div>
+
+          <div class="spec-sheet">
+            <h3 data-i18n="specHeading">빌드 배포 사양</h3>
+            <dl class="spec-dl">
+              <div class="spec-dl__row">
+                <dt data-i18n="specLabelFile">설치 파일</dt>
+                <dd class="mono">RenNodeStudio-Setup-1.0.0.exe</dd>
+              </div>
+              <div class="spec-dl__row">
+                <dt data-i18n="specLabelVersion">버전 및 용량</dt>
+                <dd class="mono num" data-i18n="specValueVersion">1.0.0 (2.17 MB)</dd>
+              </div>
+              <div class="spec-dl__row">
+                <dt data-i18n="specLabelOs">지원 운영체제</dt>
+                <dd data-i18n="specValueOs">Windows 10 / 11 (64-bit)</dd>
+              </div>
+              <div class="spec-dl__row">
+                <dt data-i18n="specLabelEngine">네이티브 엔진</dt>
+                <dd data-i18n="specValueEngine">C++20, Win32, Direct2D (외부 의존성 0)</dd>
+              </div>
+              <div class="spec-dl__row">
+                <dt data-i18n="specLabelLangs">지원 언어</dt>
+                <dd data-i18n="specValueLangs">한국어, English, 日本語, 简体中文, 繁體中文</dd>
+              </div>
+              <div class="spec-dl__row spec-dl__row--sha">
+                <dt data-i18n="specLabelSha">SHA-256</dt>
+                <dd class="sha-box">
+                  <code class="sha-code">47D67F6EDCC0D7B2224984D42EFF9BCFB4EC85B37C6017B92BAC4365F57AC328</code>
+                  <button
+                    type="button"
+                    class="btn-inline"
+                    id="copy-sha"
+                  >
+                    <svg
+                      class="copy-icon copy-icon--copy"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      aria-hidden="true"
+                    >
+                      <rect x="5" y="5" width="8" height="8" />
+                      <path d="M3 11V3h8" />
+                    </svg>
+                    <svg
+                      class="copy-icon copy-icon--check"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 8.5l3.5 3.5L13 4.5" />
+                    </svg>
+                    <span data-i18n="copyShaBtn">복사</span>
+                  </button>
+                </dd>
+              </div>
+            </dl>
+            <p class="copy-status" id="copy-sha-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Pricing (Free base + Lifetime one-time paid + upcoming subscription notice) -->
+      <section class="section section--paper" id="pricing" aria-labelledby="pricing-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="pricing-title" data-i18n="pricingTitle">
+              기본 무료, 유료 플랜은 1회 결제 영구 적용
+            </h2>
+            <p class="lead section-head__lead" data-i18n="pricingLead">
+              코어 에디터는 무료이며 유료 에디션은 1회 결제로 영구 적용됩니다. 추후 팀 협업용 선택형 클라우드 구독 서비스가 추가될 예정입니다.
+            </p>
+            <p class="pricing-notice" data-i18n="pricingNotice">
+              현재 프로토타입 단계에서는 결제를 받지 않습니다. 무료 버전은 비상업 전용(타이틀 워터마크 삽입)이며, 상업 이용은 유료 플랜에서 지원됩니다.
+            </p>
+          </div>
+
+          <div class="tier-grid">
+            <article class="tier-plate tier-plate--featured">
+              <div class="tier-plate__top">
+                <h3 data-i18n="tierFreeName">Free</h3>
+                <p class="tier-plate__price num" data-i18n="tierFreePrice">₩0</p>
+                <p class="tier-plate__cycle" data-i18n="tierFreeCycle">무료 영구 사용, 상업 이용 불가 (비상업 전용)</p>
+              </div>
+              <ul class="tier-list">
+                <li>
+                  <span data-i18n="tierFreeItem1">V1.0 코어 에디터 및 노드/GUI 편집 전체</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                </li>
+                <li>
+                  <span data-i18n="tierFreeItem2">순정 .rpy 무료 임포트 및 로컬 플랫폼 빌드</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                </li>
+                <li>
+                  <span data-i18n="tierFreeItem3">5개 언어 UI 및 공식 튜토리얼 프로젝트</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                </li>
+                <li>
+                  <span data-i18n="tierFreeItem4">타이틀 화면 워터마크 삽입 및 상업 이용 불가</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+              </ul>
+              <div class="tier-plate__foot">
+                <a
+                  class="btn btn--ink"
+                  href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
+                  download="RenNodeStudio-Setup-1.0.0.exe"
+                  data-i18n="tierFreeCta"
+                >
+                  무료 다운로드
+                </a>
+              </div>
+            </article>
+
+            <article class="tier-plate">
+              <div class="tier-plate__top">
+                <h3 data-i18n="tierProName">Pro</h3>
+                <p class="tier-plate__price num" data-i18n="tierProPrice">₩15,000 ~ ₩19,000</p>
+                <p class="tier-plate__cycle" data-i18n="tierProCycle">1회 결제 영구 적용, 상업 이용 가능</p>
+              </div>
+              <ul class="tier-list">
+                <li>
+                  <span data-i18n="tierProItem1">Free의 모든 V1.0 코어 에디터 기능 포함</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
+                </li>
+                <li>
+                  <span data-i18n="tierProItem2">워터마크 완전 제거 및 상업 이용 가능</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+                <li>
+                  <span data-i18n="tierProItem3">자체 아카이브 스트림 암호화 (On/Off)</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+                <li>
+                  <span data-i18n="tierProItem4">추후 클라우드, 실시간 팀 협업 구독 자격</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+              </ul>
+              <div class="tier-plate__foot">
+                <button
+                  type="button"
+                  class="btn btn--quiet"
+                  disabled
+                  aria-disabled="true"
+                  data-i18n="tierProCta"
+                >
+                  결제 기능 구현 전 (결제 불가)
+                </button>
+              </div>
+            </article>
+
+            <article class="tier-plate">
+              <div class="tier-plate__top">
+                <h3 data-i18n="tierCreatorName">Creator Edition</h3>
+                <p class="tier-plate__price num" data-i18n="tierCreatorPrice">₩29,000 ~ ₩35,000</p>
+                <p class="tier-plate__cycle" data-i18n="tierCreatorCycle">1회 결제 영구 적용, 상업 이용 가능</p>
+              </div>
+              <ul class="tier-list">
+                <li>
+                  <span data-i18n="tierCreatorItem1">Pro 전체 기능 포함 (워터마크 제거, 상업 이용 가능)</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+                <li>
+                  <span data-i18n="tierCreatorItem2">다국어 로컬라이징 매니저 (.csv/.xlsx)</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+                <li>
+                  <span data-i18n="tierCreatorItem3">원클릭 멀티 빌드 및 체험판/DLC 패키저</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+                <li>
+                  <span data-i18n="tierCreatorItem4">Steam SDK 도전과제 및 V2.0 로컬 AI 조수</span>
+                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                </li>
+              </ul>
+              <div class="tier-plate__foot">
+                <button
+                  type="button"
+                  class="btn btn--quiet"
+                  disabled
+                  aria-disabled="true"
+                  data-i18n="tierCreatorCta"
+                >
+                  결제 기능 구현 전 (결제 불가)
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="cloud-addon">
+            <div class="cloud-addon__head">
+              <h3 data-i18n="cloudSubHeading">
+                추후 추가 예정: 선택형 클라우드 구독 서비스 (Pro / Creator 전용)
+              </h3>
+              <p data-i18n="cloudSubLead">
+                에디터 영구 라이선스와 별개로, 팀 협업과 클라우드 서버 빌드가 필요한 사용자만 선택해 구독하는 월간 애드온으로 제공될 예정입니다.
+              </p>
+            </div>
+
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="추후 추가 예정인 클라우드 구독 플랜 표"
+              data-i18n-aria="cloudTableWrapAria"
+            >
+              <table class="cloud-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="cloudColPlan">구독 플랜</th>
+                    <th scope="col" data-i18n="cloudColPrice">예정 요금 (연 결제 시 2개월 무료)</th>
+                    <th scope="col" data-i18n="cloudColStorage">클라우드 용량</th>
+                    <th scope="col" data-i18n="cloudColSeats">동시 작업 인원</th>
+                    <th scope="col" data-i18n="cloudColBuild">클라우드 빌드</th>
+                    <th scope="col" data-i18n="cloudColState">개발 상태</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cloud-table__name">Cloud Basic</td>
+                    <td class="num" data-i18n="cloudBasicPrice">월 ₩5,900 ($4.99)</td>
+                    <td class="num" data-i18n="cloudBasicStorage">20 GB</td>
+                    <td data-i18n="cloudBasicSeats">최대 2명</td>
+                    <td data-i18n="cloudBasicBuild">월 20회 (로컬 무제한)</td>
+                    <td><span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cloud-table__name">Cloud Team</td>
+                    <td class="num" data-i18n="cloudTeamPrice">월 ₩12,900 ($9.99)</td>
+                    <td class="num" data-i18n="cloudTeamStorage">60 GB</td>
+                    <td data-i18n="cloudTeamSeats">최대 5명 (방장 1명 구독)</td>
+                    <td data-i18n="cloudTeamBuild">월 60회 (로컬 무제한)</td>
+                    <td><span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mast Footer -->
+    <footer class="mast-footer">
+      <div class="container">
+        <div class="mast-footer__top">
+          <p class="mast-footer__mark">RenNode Studio</p>
+          <div class="mast-footer__links">
+            <a href="#product" data-i18n="navProduct">제품 설명</a>
+            <a href="#download" data-i18n="navDownload">다운로드</a>
+            <a href="#pricing" data-i18n="navPricing">요금</a>
+          </div>
+        </div>
+
+        <nav
+          class="mast-footer__langs"
+          aria-label="지원 언어 바로가기"
+          data-i18n-aria="footerLangsAria"
+        >
+          <a href="?lang=ko" data-lang-link="ko" aria-current="true">한국어</a>
+          <a href="?lang=en" data-lang-link="en" aria-current="false">English</a>
+          <a href="?lang=ja" data-lang-link="ja" aria-current="false">日本語</a>
+          <a href="?lang=zh-Hans" data-lang-link="zh-Hans" aria-current="false">简体中文</a>
+          <a href="?lang=zh-Hant" data-lang-link="zh-Hant" aria-current="false">繁體中文</a>
+        </nav>
+
+        <div class="mast-footer__colophon">
+          <p data-i18n="footerNote">
+            RenNode Studio 프로토타입 안내 페이지. 현재 무료 V1.0 네이티브 코어 에디터 설치파일만 배포하며, 유료 결제는 아직 열려 있지 않습니다.
+          </p>
+          <p data-i18n="footerSdkNote">
+            Ren’Py SDK는 앱에 포함되지 않으며 사용자 선택에 따라 공식 GitHub 릴리스에서 내려받습니다.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

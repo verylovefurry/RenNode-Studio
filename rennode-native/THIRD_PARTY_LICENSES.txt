@@ -1,0 +1,23 @@
+RenNode Studio — Third-Party & Open-Source Software Notices
+===========================================================
+
+RenNode Studio (Native Windows Edition) is built directly with C++20 and the
+Microsoft Windows SDK (Win32, Direct2D, DirectWrite, Windows Imaging Component,
+Windows Media Foundation, WinMM, WinHTTP, and Windows Cryptography API: Next
+Generation).
+
+Third-Party Runtime Libraries Bundled in RenNodeStudio.exe:
+  None (0 third-party libraries).
+
+All JSON parsing/serialization, ZIP reading/writing (Deflate/Inflate),
+APNG/WebP container parsing, OpenType font table scanning, Ren'Py script
+compilation/parsing, Code Doctor analysis, and UI rendering are implemented
+natively within RenNode Studio without third-party open-source packages.
+
+Separately Downloaded Components (Optional, User-Initiated):
+  - Ren'Py SDK (https://github.com/renpy/renpy)
+    If you choose to install or link the Ren'Py SDK inside RenNode Studio or
+    during installation, Ren'Py and its bundled components are downloaded
+    directly from the official Ren'Py GitHub releases and remain subject to
+    the Ren'Py license (MIT / LGPL-2.1 and respective component licenses; see
+    LICENSE.txt inside the installed Ren'Py SDK directory).

@@ -1,0 +1,27 @@
+{
+  "normalizeChanged": true,
+  "scriptFiles": [
+    "script.rpy",
+    "tutorial_01.rpy",
+    "tutorial_02.rpy",
+    "tutorial_03.rpy",
+    "dir/Cov Chapter.RPY"
+  ],
+  "fontPatch": {
+    "textFont": "1@assets/fonts/asset_u1n0a9n5.ttf",
+    "nameFont": "fonts/SourceHanSansLite.ttf"
+  },
+  "varNameMap": {
+    "affection": "v_affection",
+    "met_eileen": "v_met_eileen",
+    "tries": "v_tries",
+    "player_name": "v_player_name",
+    "tutorial_clears": "persistent.v_tutorial_clears",
+    "호감도": "v_1exgk6",
+    "flag x": "persistent.v_flag_x",
+    "이름": "v_1wh5aa",
+    "3d": "v_3d",
+    "new var": "persistent.v_new_var",
+    "플레이어 이름": "v_njwwr"
+  }
+}

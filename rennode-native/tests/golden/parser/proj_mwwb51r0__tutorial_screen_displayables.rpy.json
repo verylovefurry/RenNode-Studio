@@ -1,0 +1,4254 @@
+{
+  "input": "out/proj_mwwb51r0/scripts/tutorial_screen_displayables.rpy",
+  "project": "out/proj_mwwb51r0/normalized.json",
+  "scriptId": "script_15",
+  "stripped": "\nlabel chapter_tutorial_screen_displayables:\n    return\n\nlabel screen_displayables:\n    e \"There are quite a few screen displayables. Here, I'll tell you about some of the most important ones.\"\n    jump screen_displayables_menu\n\nlabel screen_displayables_menu:\n    $ reset_example()\n    menu:\n        e \"What would you like to know about?\"\n        \"Common properties all displayables share.\":\n            call screen_displayable_properties\n            jump _rn_c15_16\n        \"Adding images and other displayables.\":\n            call add_displayable\n            jump _rn_c15_16\n        \"Text.\":\n            call text_displayable\n            jump _rn_c15_16\n        \"Boxes and other layouts.\":\n            call layout_displayables\n            jump _rn_c15_16\n        \"Windows and frames.\":\n            call window_displayables\n            jump _rn_c15_16\n        \"Buttons.\":\n            call button_displayables\n            jump _rn_c15_16\n        \"Bars.\":\n            call bar_displayables\n            jump _rn_c15_16\n        \"Viewports.\":\n            call viewport_displayables\n            jump _rn_c15_16\n        \"Imagemaps.\":\n            call imagemap_displayables\n            jump _rn_c15_16\n        \"That's all for now.\":\n            return\n\nlabel _rn_c15_16:\n    jump screen_displayables_menu\n\nlabel screen_displayable_properties:\n    e \"There are a few properties that every screen language displayable shares. Here, I'll demonstrate them for you.\"\n    example large:\n        screen pos_example():\n            frame:\n                xalign 0.5 ypos 50\n                text _(\"This uses position properties.\")\n    e \"First off, every screen language displayable supports the position properties. When the container a displayable is in supports it, you can use properties like align, anchor, pos, and so so on.\"\n    example:\n        screen at_example():\n            frame:\n                xalign 0.5 ypos 50\n                text _(\"And the world turned upside down...\"):\n                    at rotated\n\n        transform rotated:\n            rotate 180 rotate_pad False\n    e \"The at property applies a transform to the displayable, the same way the at clause in the show statement does.\"\n    #     example large:\n    #         screen event_example():\n    #             frame:\n    #                 at inout\n    #                 xalign 0.5 ypos 50\n    #                 text _(\"This is an event.\") at textform\n    #\n    #\n    #         transform inout:\n    #             on show:\n    #                 zoom 1.5 alpha 0.0\n    #                 linear .5 zoom 1.0 alpha 1.0\n    #\n    #             on hide:\n    #                 linear .5 zoom 1.5 alpha 0.0\n    #\n    #     example:\n    #         screen default_example():\n    #             frame:\n    #                 xalign 0.5 ypos 50\n    #\n    #                 vbox:\n    #\n    #                     textbutton \"Choice 1\" action Return(1)\n    #                     textbutton \"Choice 2\" action Return(1) default True\n    #                     textbutton \"Choice 3\" action Return(1)\n    hide screen at_example\n    with dissolve\n    show example say_screen\n    e \"The id property is mostly used with the say screen, which is used to show dialogue. Outside of the say screen, it isn't used much.\"\n    e \"It tells Ren'Py which displayables are the background window, 'who' is speaking, and 'what' is being said. This used to apply per-Character styles, and help with auto-forward mode.\"\n    example:\n        screen style_example():\n            frame:\n                xalign 0.5 ypos 50\n                vbox:\n                    text _(\"Flight pressure in tanks.\") style \"green_text\"\n                    text _(\"On internal power.\")\n                    text _(\"Launch enabled.\")\n                    text _(\"Liftoff!\")\n    style green_text:\n        color \"#c8ffc8\"\n    e \"The style property lets you specify the style of a single displayable.\"\n    example:\n        screen style_prefix_example():\n            frame:\n                xalign 0.5 ypos 50\n                vbox:\n                    vbox:\n                        style_prefix \"green\"\n                        text _(\"Flight pressure in tanks.\")\n                        text _(\"On internal power.\")\n\n                    vbox:\n                        style_prefix \"yellow\"\n                        text _(\"Launch enabled.\")\n                        text _(\"Liftoff!\")\n    style yellow_text:\n        color \"#ffffc8\"\n    e \"The style_prefix property sets the prefix of the style that's used for a displayable and its children.\"\n    e \"For example, when the style_prefix property is 'green', the vbox has the 'green_vbox' style, and the text in it has the 'green_text' style.\"\n    hide example\n    e \"There are a few more properties than these, and you can find the rest in the documentation. But these are the ones you can expect to see in your game, in the default screens.\"\n    return\n\nlabel add_displayable:\n    e \"Sometimes you'll have a displayable, like an image, that you want to add to a screen.\"\n    example large:\n\n        screen add_image_example():\n            frame:\n                xalign 0.5 ypos 50\n                add \"logo base\"\n    e \"This can be done using the add statement, which adds an image or other displayable to the screen.\"\n    e \"There are a few ways to refer to the image. If it's in the images directory or defined with the image statement, you can just put the name inside a quoted string.\"\n    example large:\n\n        screen add_filename_example():\n            frame:\n                xalign 0.5 ypos 50\n                add \"images/logo base.png\"\n    e \"An image can also be referred to by its filename, relative to the game directory.\" id add_displayable_8ba81c26\n    example large:\n\n        screen add_displayable_example():\n            frame:\n                xalign 0.5 ypos 50\n                add Solid(\"#0000ff\", xsize=234, ysize=360)\n    e \"Other displayables can also be added using the add statement. Here, we add the Solid displayable, showing a solid block of color.\"\n    example large:\n\n        screen add_transform_example():\n            frame:\n                xalign 0.5 ypos 50\n                add \"logo base\" zoom 0.7 rotate 43.21\n    e \"In addition to the displayable, the add statement can be given transform properties. These can place or otherwise transform the displayable being added.\"\n    example:\n\n        screen add_at_transform_example():\n            frame:\n                xalign 0.5 ypos 50\n                add \"logo base\" at unrotate\n\n        transform unrotate:\n            zoom 0.7 rotate 43.21\n            linear 1.0 rotate 0\n    e \"Of course, the add statement can also take the at property, letting you give it a more complex transform.\"\n    hide example\n    return\n\nlabel text_displayable:\n    example large:\n        screen text_example():\n            frame:\n                xalign 0.5 ypos 50\n                text _(\"This is a text displayable.\"):\n                    size 30\n    e \"The screen language text statement adds a text displayable to the screen. It takes one argument, the text to be displayed.\"\n    e \"In addition to the common properties that all displayables take, text takes the text style properties. For example, size sets the size of the text.\"\n    example large:\n        screen text_interpolation_example():\n            $ answer = 42\n\n            frame:\n                xalign 0.5 ypos 50\n                text _(\"The answer is [answer].\")\n    e \"The text displayable can also interpolate values enclosed in square brackets.\"\n    e \"When text is displayed in a screen using the text statement, variables defined in the screen take precedence over those defined outside it.\" id text_displayable_32d76ccb\n    e \"Those variables may be parameters given to the screen, defined with the default or python statements, or set using the SetScreenVariable action.\"\n    example large:\n        screen text_tax_example():\n            frame:\n                xalign 0.5 ypos 50\n                text _(\"Text tags {color=#c8ffc8}work{/color} in screens.\")\n    e \"There's not much more to say about text in screens, as it works the same way as all other text in Ren'Py.\"\n    hide example\n    return\n\nlabel layout_displayables:\n    e \"The layout displayables take other displayables and lay them out on the screen.\"\n    example large:\n        screen hbox_example():\n            frame:\n                xalign 0.5 ypos 50\n                hbox:\n                    spacing 10\n                    text \"1\"\n                    text \"2\"\n                    text \"3\"\n                    text \"4\"\n                    text \"5\"\n    e \"For example, the hbox displayable takes its children and lays them out horizontally.\"\n    example:\n        screen vbox_example():\n            frame:\n                xalign 0.5 ypos 50\n                vbox:\n                    spacing 10\n                    text \"1\"\n                    text \"2\"\n                    text \"3\"\n                    text \"4\"\n                    text \"5\"\n    e \"The vbox displayable is similar, except it takes its children and arranges them vertically.\"\n    e \"Both of the boxes take the box style properties, the most useful of which is spacing, the amount of space to leave between children.\"\n    example:\n        screen grid_example():\n            frame:\n                xalign 0.5 ypos 50\n                grid 3 2:\n                    spacing 10\n                    text \"1\"\n                    text \"2\"\n                    text \"3\"\n                    text \"4\"\n                    text \"5\"\n                    null\n    e \"The grid displayable displays its children in a grid of equally-sized cells. It takes two arguments, the number of columns and the number of rows.\"\n    e \"The grid has to be full, or Ren'Py will produce an error. Notice how in this example, the empty cell is filled with a null.\"\n    e \"Like the boxes, grid uses the spacing property to specify the space between cells.\"\n    example:\n        screen grid_transpose_example():\n            frame:\n                xalign 0.5 ypos 50\n                grid 3 2:\n                    spacing 10\n                    transpose True\n                    text \"1\"\n                    text \"2\"\n                    text \"3\"\n                    text \"4\"\n                    text \"5\"\n                    null\n    e \"Grid also takes the transpose property, to make it fill top-to-bottom before it fills left-to-right.\"\n    example:\n        screen grid_bigger_example():\n            frame:\n                xalign 0.5 ypos 50\n                grid 3 2:\n                    spacing 10\n                    transpose True\n                    text \"1\"\n                    text \"2\"\n                    text \"3\"\n                    text \"4\"\n                    text \"5\"\n                    text _(\"Bigger\")\n    e \"And just to demonstrate that all cells are equally-sized, here's what happens when once child is bigger than the others.\"\n    example:\n        screen fixed_example():\n            frame:\n                xalign 0.5 ypos 50\n                fixed:\n                    xsize 400 ysize 300\n                    text \"1\" xpos 41 ypos 184\n                    text \"2\" xpos 135 ypos 177\n                    text \"3\" xpos 92 ypos 3\n                    text \"4\" xpos 359 ypos 184\n                    text \"5\" xpos 151 ypos 25\n    e \"The fixed displayable displays the children using Ren'Py's normal placement algorithm. This lets you place displayables anywhere in the screen.\"\n    e \"By default, the layout expands to fill all the space available to it. To prevent that, we use the xsize and ysize properties to set its size in advance.\"\n    example:\n        screen implicit_fixed_example():\n            frame:\n                xalign 0.5 ypos 50\n                xsize 440 ysize 316\n\n                text \"1\" xpos 41 ypos 184\n                text \"2\" xpos 135 ypos 177\n                text \"3\" xpos 92 ypos 3\n                text \"4\" xpos 359 ypos 184\n                text \"5\" xpos 151 ypos 25\n    e \"When a non-layout displayable is given two or more children, it's not necessary to create a fixed. A fixed is automatically added, and the children are added to it.\"\n    example large:\n        screen hbox_example():\n            frame:\n                xalign 0.5 ypos 50\n\n                has hbox spacing 10\n\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\"\n    e \"Finally, there's one convenience to save space. When many displayables are nested, adding a layout to each could cause crazy indent levels.\"\n    e \"The has statement creates a layout, and then adds all further children of its parent to that layout. It's just a convenience to make screens more readable.\"\n    hide example\n    return\n\nlabel window_displayables:\n    e \"In the default GUI that Ren'Py creates for a game, most user interface elements expect some sort of background.\"\n    example large:\n        screen noframe_example():\n            vbox:\n                xalign 0.5 ypos 50\n                text _(\"This is a screen.\")\n                textbutton _(\"Okay\"):\n                    action Return(True)\n    e \"Without the background, text can be hard to read. While a frame isn't strictly required, many screens have one or more of them.\"\n    example large:\n        screen frame_example():\n            frame:\n                xalign 0.5 ypos 50\n                vbox:\n                    text _(\"This is a screen.\")\n                    textbutton _(\"Okay\"):\n                        action Return(True)\n    e \"But when I add a background, it's much easier. That's why there are two displayables that are intended to give backgrounds to user interface elements.\"\n    e \"The two displayables are frame and window. Frame is the one we use above, and it's designed to provide a background for arbitrary parts of the user interface.\"\n    show example say_screen\n    e \"On the other hand, the window displayable is very specific. It's used to provide the text window. If you're reading what I'm saying, you're looking at the text window right now.\"\n    e \"Both frames and windows can be given window style properties, allowing you to change things like the background, margins, and padding around the window.\"\n    hide example\n    return\n\nlabel button_displayables:\n    e \"One of the most flexible displayables is the button displayable, and its textbutton and imagebutton variants.\"\n    example large:\n        screen button_example():\n            frame:\n                xalign 0.5 ypos 50\n                button:\n                    action Notify(_(\"You clicked the button.\"))\n                    text _(\"Click me.\") style \"button_text\"\n    e \"A button is a displayable that when selected runs an action. Buttons can be selected by clicking with the mouse, by touch, or with the keyboard and controller.\"\n    e \"Actions can do many things, like setting variables, showing screens, jumping to a label, or returning a value. There are many {a=https://www.renpy.org/doc/html/screen_actions.html}actions in the Ren'Py documentation{/a}, and you can also write your own.\"\n    example large:\n        screen button_hover_example():\n            frame:\n                xalign 0.5 ypos 50\n                button:\n                    action Notify(_(\"You clicked the button.\"))\n                    hovered Notify(_(\"You hovered the button.\"))\n                    unhovered Notify(_(\"You unhovered the button.\"))\n                    text _(\"Click me.\") style \"button_text\"\n    e \"It's also possible to run actions when a button gains and loses focus.\"\n    example large:\n        screen button_heal_example():\n            default health = 42\n\n            frame:\n                xalign 0.5 ypos 50\n                button:\n                    action SetScreenVariable(\"health\", 100)\n                    hbox:\n                        spacing 10\n                        text _(\"Heal\") style \"button_text\" yalign 0.5\n                        bar value AnimatedValue(health, 100, 1.0) yalign 0.5 xsize 200\n    e \"A button takes another displayable as a child. Since that child can be a layout, it can take as many children as you want.\" id button_displayables_47af4bb9\n    example large:\n        screen textbutton_example():\n            frame:\n                xalign 0.5 ypos 50\n                textbutton _(\"This is a textbutton.\"):\n                    action Notify(_(\"You clicked the button.\"))\n    e \"In many cases, buttons will be given text. To make that easier, there's the textbutton displayable that takes the text as an argument.\"\n    e \"Since the textbutton displayable manages the style of the button text for you, it's the kind of button that's used most often in the default GUI.\"\n    example large:\n        screen imagebutton_example():\n            frame:\n                xalign 0.5 ypos 50\n                imagebutton:\n                    idle \"logo bw\"\n                    hover \"logo base\"\n\n                    action Notify(_(\"You clicked the button.\"))\n    e \"There's also the imagebutton, which takes displayables, one for each state the button can be in, and displays them as the button.\"\n    e \"An imagebutton gives you the most control over what a button looks like, but is harder to translate and won't look as good if the game window is resized.\"\n    example large:\n        screen button_inline_style_example():\n            frame:\n                xalign 0.5 ypos 50\n                textbutton _(\"Click me.\"):\n                    idle_background Frame(\"button glossy idle\", 12, 12)\n                    hover_background Frame(\"button glossy hover\", 12, 12)\n                    xpadding 20\n                    ypadding 10\n                    xmargin 5\n                    ymargin 5\n\n                    hover_sound \"pong_beep.opus\"\n\n                    text_idle_color \"#c0c0c0\"\n                    text_hover_color \"#ffffff\"\n\n                    action Notify(_(\"You clicked the button.\"))\n    e \"Buttons take Window style properties, that are used to specify the background, margins, and padding. They also take Button-specific properties, like a sound to play on hover.\"\n    e \"When used with a button, style properties can be given prefixes like idle and hover to make the property change with the button state.\"\n    e \"A text button also takes Text style properties, prefixed with text. These are applied to the text displayable it creates internally.\"\n    example large:\n        screen button_style_example():\n            frame:\n                xalign 0.5 ypos 50\n\n                has vbox\n\n                textbutton _(\"Click me.\"):\n                    style \"custom_button\"\n                    action Notify(_(\"You clicked the button.\"))\n\n                textbutton _(\"Or me.\"):\n                    style \"custom_button\"\n                    action Notify(_(\"You clicked the other button.\"))\n\n        style custom_button:\n            idle_background Frame(\"button glossy idle\", 12, 12)\n            hover_background Frame(\"button glossy hover\", 12, 12)\n            xpadding 20\n            ypadding 10\n            xmargin 5\n            ymargin 5\n            size_group \"custom_button\"\n\n            hover_sound \"pong_beep.opus\"\n\n        style custom_button_text:\n            idle_color \"#c0c0c0\"\n            hover_color \"#ffffff\"\n    e \"Of course, it's pretty rare we'd ever customize a button in a screen like that. Instead, we'd create custom styles and tell Ren'Py to use them.\"\n    hide example\n    return\n\nlabel bar_displayables:\n    example large:\n        screen bar_example():\n            frame:\n                xalign 0.5 ypos 50\n                xsize 500\n                bar:\n                    value StaticValue(66, 100)\n    e \"The bar and vbar displayables are flexible displayables that show bars representing a value. The value can be static, animated, or adjustable by the player.\"\n    e \"The value property gives a BarValue, which is an object that determines the bar's value and range. Here, a StaticValue sets the range to 100 and the value to 66, making a bar that's two thirds full.\"\n    e \"A list of all the BarValues that can be used is found {a=https://www.renpy.org/doc/html/screen_actions.html#bar-values}in the Ren'Py documentation{/a}.\"\n    e \"In this example, we give the frame the xsize property. If we didn't do that, the bar would expand to fill all available horizontal space.\"\n    example large:\n        screen bars_example():\n            default n = 66\n\n            frame:\n                xalign 0.5 ypos 50\n                xsize 500\n\n                vbox:\n                    spacing 10\n\n                    bar value AnimatedValue(n, 100, 0.5) style \"bar\"\n                    bar value ScreenVariableValue(\"n\", 100) style \"slider\"\n                    bar value ScreenVariableValue(\"n\", 100) style \"scrollbar\"\n    e \"There are a few different bar styles that are defined in the default GUI. The styles are selected by the style property, with the default selected by the value.\"\n    e \"The top style is the 'bar' style. It's used to display values that the player can't adjust, like a life or progress bar.\"\n    e \"The middle style is the 'slider' value. It's used for values the player is expected to adjust, like a volume preference.\" id bar_displayables_c2aa4725\n    e \"Finally, the bottom style is the 'scrollbar' style, which is used for horizontal scrollbars. When used as a scrollbar, the thumb in the center changes size to reflect the visible area of a viewport.\"\n    example large:\n        screen vbars_example():\n            default n = 66\n\n            frame:\n                xalign 0.5 ypos 50\n                ysize 300\n\n                hbox:\n                    spacing 10\n\n                    vbar value AnimatedValue(n, 100, 0.5)\n                    vbar value ScreenVariableValue(\"n\", 100) style \"vslider\"\n                    vbar value ScreenVariableValue(\"n\", 100) style \"vscrollbar\"\n    e \"The vbar displayable is similar to the bar displayable, except it uses vertical styles - 'vbar', 'vslider', and 'vscrollbar' - by default.\"\n    e \"Bars take the Bar style properties, which can customize the look and feel greatly. Just look at the difference between the bar, slider, and scrollbar styles.\"\n    hide example\n    return\n\nlabel imagemap_displayables:\n    e \"Imagemaps use two or more images to show buttons and bars. Let me start by showing you an example of an imagemap in action.\"\n    window hide None\n    example imagemap hide noshow:\n        screen imagemap_example():\n            imagemap:\n                idle \"imagemap ground\"\n                hover \"imagemap hover\"\n\n                hotspot (44, 238, 93, 93) action Jump(\"swimming\") alt \"Swimming\"\n                hotspot (360, 62, 93, 93) action Jump(\"science\") alt \"Science\"\n                hotspot (726, 106, 93, 93) action Jump(\"art\") alt \"Art\"\n                hotspot (934, 461, 93, 93) action Jump(\"home\") alt \"Home\"\n\n        label imagemap_example:\n\n            # Call the imagemap_example screen.\n            call screen imagemap_example\n\n        label swimming:\n\n            e \"You chose swimming.\"\n\n            e \"Swimming seems like a lot of fun, but I didn't bring my bathing suit with me.\"\n\n            jump imagemap_done\n\n        label science:\n\n            e \"You chose science.\"\n\n            e \"I've heard that some schools have a competitive science team, but to me research is something that can't be rushed.\"\n\n            jump imagemap_done\n\n        label art:\n            e \"You chose art.\"\n\n            e \"Really good background art is hard to make, which is why so many games use filtered photographs. Maybe you can change that.\"\n\n            jump imagemap_done\n\n        label home:\n\n            e \"You chose to go home.\"\n\n            jump imagemap_done\n\n        label imagemap_done:\n\n            e \"Anyway...\"\n    window show None\n    window auto\n    e \"To demonstrate how imagemaps are put together, I'll show you the five images that make up a smaller imagemap.\"\n    show imagemap volume idle:\n        xalign 0.5 ypos 50\n    with dissolve\n    e \"The idle image is used for the background of the imagemap, for hotspot buttons that aren't focused or selected, and for the empty part of an unfocused bar.\"\n    show imagemap volume hover:\n        xalign 0.5 ypos 50\n    with dissolve\n    e \"The hover image is used for hotspots that are focused but not selected, and for the empty part of a focused bar.\"\n    e \"Notice how both the bar and button are highlighted in this image. When we display them as part of a screen, only one of them will show up as focused.\"\n    show imagemap volume selected_idle:\n        xalign 0.5 ypos 50\n    with dissolve\n    e \"Selected images like this selected_idle image are used for parts of the bar that are filled, and for selected buttons, like the current screen and a checked checkbox.\"\n    show imagemap volume selected_hover:\n        xalign 0.5 ypos 50\n    with dissolve\n    e \"Here's the selected_hover image. The button here will never be shown, since it will never be marked as selected.\"\n    show imagemap volume insensitive:\n        xalign 0.5 ypos 50\n    with dissolve\n    e \"Finally, an insensitive image can be given, which is used when a hotspot can't be interacted with.\"\n    hide imagemap\n    with dissolve\n    e \"Imagemaps aren't limited to just images. Any displayable can be used where an image is expected.\"\n    example large:\n        screen volume_imagemap_example():\n            imagemap:\n                xalign 0.5 ypos 50\n                idle \"imagemap volume idle\"\n                hover \"imagemap volume hover\"\n                selected_idle \"imagemap volume selected_idle\"\n                selected_hover \"imagemap volume selected_hover\"\n                insensitive \"imagemap volume insensitive\"\n\n                hotspot (237, 171, 126, 50) action Return(True)\n                hotbar (51, 96, 498, 52) value Preference(\"music volume\")\n    e \"Here's an imagemap built using those five images. Now that it's an imagemap, you can interact with it if you want to.\"\n    example large:\n        screen volume_imagemap_auto_example():\n            imagemap:\n                xalign 0.5 ypos 50\n                auto \"imagemap volume %s\"\n\n                hotspot (237, 171, 126, 50) action Return(True)\n                hotbar (51, 96, 498, 52) value Preference(\"music volume\")\n    e \"To make this a little more concise, we can replace the five images with the auto property, which replaces '%%s' with 'idle', 'hover', 'selected_idle', 'selected_hover', or 'insensitive' as appropriate.\"\n    e \"Feel free to omit the selected and insensitive images if your game doesn't need them. Ren'Py will use the idle or hover images to replace them.\"\n    e \"The hotspot and hotbar statements describe areas of the imagemap that should act as buttons or bars, respectively.\"\n    e \"Both take the coordinates of the area, in (x, y, width, height) format.\"\n    e \"A hotspot takes an action that is run when the hotspot is activated. It can also take actions that are run when it's hovered and unhovered, just like a button can.\"\n    e \"A hotbar takes a BarValue object that describes how full the bar is, and the range of values the bar should display, just like a bar and vbar does.\"\n    hide screen volume_imagemap_auto_example\n    show example imagemap\n    with dissolve\n    e \"A useful pattern is to define a screen with an imagemap that has hotspots that jump to labels, and call that using the call screen statement.\"\n    e \"That's what we did in the school example I showed before. Here's the script for it. It's long, but the imagemap itself is fairly simple.\"\n    hide example\n    e \"Imagemaps have pluses and minuses. On one hand, they are easy for a designer to create, and can look very good. At the same time, they can be hard to translate, and text baked into images may be blurry when the window is scaled.\"\n    e \"It's up to you and your team to decide if imagemaps are right for your project.\"\n    return\n\nlabel viewport_displayables:\n    e \"Sometimes, you'll want to display something bigger than the screen. That's what the viewport displayable is for.\"\n    example large:\n        screen viewport_screen():\n\n            viewport:\n                xalign 0.5 ypos 50 xysize (700, 300)\n\n                draggable True\n                mousewheel True\n                arrowkeys True\n\n                add \"bg band\"\n    with dissolve\n    e \"Here's an example of a simple viewport, used to display a single image that's far bigger than the screen. Since the viewport will expand to the size of the screen, we use the xysize property to make it smaller.\"\n    e \"By default the viewport can't be moved, so we give the draggable, mousewheel, and arrowkeys properties to allow it to be moved in multiple ways.\"\n    example large:\n        screen edgescroll_viewport_screen():\n\n            viewport:\n                xalign 0.5 ypos 50 xysize (700, 300)\n\n                edgescroll (150, 500)\n                mousewheel True\n                arrowkeys True\n\n                add \"bg band\"\n    e \"When I give the viewport the edgescroll property, the viewport automatically scrolls when the mouse is near its edges. The two numbers are the size of the edges, and the speed in pixels per second.\"\n    example large:\n        screen scrollbar_viewport_screen():\n\n            viewport:\n                xalign 0.5 ypos 50 xysize (700, 300)\n\n                scrollbars \"both\"\n                spacing 5\n\n                draggable True\n                mousewheel True\n                arrowkeys True\n\n                add \"bg band\"\n    with dissolve\n    e \"Giving the viewport the scrollbars property surrounds it with scrollbars. The scrollbars property can take 'both', 'horizontal', and 'vertical' as values.\"\n    e \"The spacing property controls the space between the viewport and its scrollbars, in pixels.\"\n    example large:\n        screen initial_viewport_screen():\n\n            viewport:\n                xalign 0.5 ypos 50 xysize (700, 300)\n\n                xinitial 0.5\n                yinitial 1.0\n\n                scrollbars \"both\"\n                spacing 5\n\n                draggable True\n                mousewheel True\n                arrowkeys True\n\n                add \"bg band\"\n    with dissolve\n    e \"The xinitial and yinitial properties set the initial amount of scrolling, as a fraction of the amount that can be scrolled.\"\n    example large:\n        screen vpgrid_screen():\n\n            vpgrid:\n                cols 6\n                rows 4\n\n                xalign 0.5 ypos 50 xysize (700, 300)\n\n                child_size (1000, None)\n\n                scrollbars \"both\"\n                side_spacing 5\n\n                draggable True\n                mousewheel True\n                arrowkeys True\n\n                for i in range(6 * 4):\n                    add \"logo base\"\n    with dissolve\n    e \"Finally, there's the vpgrid displayable. It combines a viewport and a grid into a single displayable, except it's more efficient than either, since it doesn't have to draw every child.\"\n    e \"It takes the cols and rows properties, which give the number of rows and columns of children. If one is omitted, Ren'Py figures it out from the other and the number of children.\"\n    hide example\n    return\n\nlabel _rn_c15_125:\n    return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_tutorial_screen_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_2",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "screen_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are quite a few screen displayables. Here, I'll tell you about some of the most important ones.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_5",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "targetLabel": "screen_displayables_menu"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_6",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 710
+        },
+        "data": {
+          "labelName": "screen_displayables_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_7",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 710
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_8",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 710
+        },
+        "data": {
+          "promptText": "What would you like to know about?",
+          "speakerId": "char_9",
+          "options": [
+            {
+              "id": "cv_8_o1",
+              "text": "Common properties all displayables share."
+            },
+            {
+              "id": "cv_8_o2",
+              "text": "Adding images and other displayables."
+            },
+            {
+              "id": "cv_8_o3",
+              "text": "Text."
+            },
+            {
+              "id": "cv_8_o4",
+              "text": "Boxes and other layouts."
+            },
+            {
+              "id": "cv_8_o5",
+              "text": "Windows and frames."
+            },
+            {
+              "id": "cv_8_o6",
+              "text": "Buttons."
+            },
+            {
+              "id": "cv_8_o7",
+              "text": "Bars."
+            },
+            {
+              "id": "cv_8_o8",
+              "text": "Viewports."
+            },
+            {
+              "id": "cv_8_o9",
+              "text": "Imagemaps."
+            },
+            {
+              "id": "cv_8_o10",
+              "text": "That's all for now."
+            }
+          ]
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_9",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 710
+        },
+        "data": {
+          "targetLabel": "screen_displayable_properties"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_10",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 710
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_11",
+        "type": "call",
+        "position": {
+          "x": 1580,
+          "y": 710
+        },
+        "data": {
+          "targetLabel": "add_displayable"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_12",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 710
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_13",
+        "type": "call",
+        "position": {
+          "x": 80,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "text_displayable"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_14",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_15",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "layout_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_16",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_17",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "window_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_18",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_19",
+        "type": "call",
+        "position": {
+          "x": 1880,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "button_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_20",
+        "type": "jump",
+        "position": {
+          "x": 80,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_21",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "bar_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_22",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_23",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "viewport_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_24",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_25",
+        "type": "call",
+        "position": {
+          "x": 1580,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "imagemap_displayables"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_26",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "_rn_c15_16"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_27",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 1235
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_28",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1550
+        },
+        "data": {
+          "labelName": "_rn_c15_16",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_29",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 1550
+        },
+        "data": {
+          "targetLabel": "screen_displayables_menu"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_30",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1865
+        },
+        "data": {
+          "labelName": "screen_displayable_properties",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_31",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1865
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are a few properties that every screen language displayable shares. Here, I'll demonstrate them for you.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_32",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1865
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen pos_example():\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"This uses position properties.\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_33",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1865
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "First off, every screen language displayable supports the position properties. When the container a displayable is in supports it, you can use properties like align, anchor, pos, and so so on.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_34",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1865
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen at_example():\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"And the world turned upside down...\"):\n                at rotated\n\n    transform rotated:\n        rotate 180 rotate_pad False"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_35",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1865
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The at property applies a transform to the displayable, the same way the at clause in the show statement does.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_36",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1865
+        },
+        "data": {
+          "title": "hide screen at_example",
+          "code": "hide screen at_example"
+        },
+        "scriptId": "script_15",
+        "comments": [
+          "#     example large:",
+          "#         screen event_example():",
+          "#             frame:",
+          "#                 at inout",
+          "#                 xalign 0.5 ypos 50",
+          "#                 text _(\"This is an event.\") at textform",
+          "#",
+          "#",
+          "#         transform inout:",
+          "#             on show:",
+          "#                 zoom 1.5 alpha 0.0",
+          "#                 linear .5 zoom 1.0 alpha 1.0",
+          "#",
+          "#             on hide:",
+          "#                 linear .5 zoom 1.5 alpha 0.0",
+          "#",
+          "#     example:",
+          "#         screen default_example():",
+          "#             frame:",
+          "#                 xalign 0.5 ypos 50",
+          "#",
+          "#                 vbox:",
+          "#",
+          "#                     textbutton \"Choice 1\" action Return(1)",
+          "#                     textbutton \"Choice 2\" action Return(1) default True",
+          "#                     textbutton \"Choice 3\" action Return(1)"
+        ]
+      },
+      {
+        "id": "cv_37",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2040
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_38",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2040
+        },
+        "data": {
+          "title": "show example say_screen",
+          "code": "show example say_screen"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_39",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2040
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The id property is mostly used with the say screen, which is used to show dialogue. Outside of the say screen, it isn't used much.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_40",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2040
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It tells Ren'Py which displayables are the background window, 'who' is speaking, and 'what' is being said. This used to apply per-Character styles, and help with auto-forward mode.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_41",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2040
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen style_example():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text _(\"Flight pressure in tanks.\") style \"green_text\"\n                text _(\"On internal power.\")\n                text _(\"Launch enabled.\")\n                text _(\"Liftoff!\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_42",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2040
+        },
+        "data": {
+          "title": "style green_text:",
+          "code": "style green_text:\n    color \"#c8ffc8\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_43",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2040
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The style property lets you specify the style of a single displayable.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_44",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2215
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen style_prefix_example():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                vbox:\n                    style_prefix \"green\"\n                    text _(\"Flight pressure in tanks.\")\n                    text _(\"On internal power.\")\n\n                vbox:\n                    style_prefix \"yellow\"\n                    text _(\"Launch enabled.\")\n                    text _(\"Liftoff!\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_45",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2215
+        },
+        "data": {
+          "title": "style yellow_text:",
+          "code": "style yellow_text:\n    color \"#ffffc8\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_46",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2215
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The style_prefix property sets the prefix of the style that's used for a displayable and its children.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_47",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2215
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "For example, when the style_prefix property is 'green', the vbox has the 'green_vbox' style, and the text in it has the 'green_text' style.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_48",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2215
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_49",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2215
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are a few more properties than these, and you can find the rest in the documentation. But these are the ones you can expect to see in your game, in the default screens.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_50",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 2215
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_51",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2705
+        },
+        "data": {
+          "labelName": "add_displayable",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_52",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2705
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Sometimes you'll have a displayable, like an image, that you want to add to a screen.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_53",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2705
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen add_image_example():\n        frame:\n            xalign 0.5 ypos 50\n            add \"logo base\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_54",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2705
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "This can be done using the add statement, which adds an image or other displayable to the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_55",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2705
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are a few ways to refer to the image. If it's in the images directory or defined with the image statement, you can just put the name inside a quoted string.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_56",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2705
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen add_filename_example():\n        frame:\n            xalign 0.5 ypos 50\n            add \"images/logo base.png\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_57",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2705
+        },
+        "data": {
+          "title": "e \"An image can also be referred to by its file…",
+          "code": "e \"An image can also be referred to by its filename, relative to the game directory.\" id add_displayable_8ba81c26"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_58",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2880
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen add_displayable_example():\n        frame:\n            xalign 0.5 ypos 50\n            add Solid(\"#0000ff\", xsize=234, ysize=360)"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_59",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2880
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Other displayables can also be added using the add statement. Here, we add the Solid displayable, showing a solid block of color.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_60",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2880
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen add_transform_example():\n        frame:\n            xalign 0.5 ypos 50\n            add \"logo base\" zoom 0.7 rotate 43.21"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_61",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2880
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In addition to the displayable, the add statement can be given transform properties. These can place or otherwise transform the displayable being added.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_62",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2880
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    screen add_at_transform_example():\n        frame:\n            xalign 0.5 ypos 50\n            add \"logo base\" at unrotate\n\n    transform unrotate:\n        zoom 0.7 rotate 43.21\n        linear 1.0 rotate 0"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_63",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2880
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Of course, the add statement can also take the at property, letting you give it a more complex transform.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_64",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2880
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_65",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 3055
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_66",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3370
+        },
+        "data": {
+          "labelName": "text_displayable",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_67",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3370
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen text_example():\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"This is a text displayable.\"):\n                size 30"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_68",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3370
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The screen language text statement adds a text displayable to the screen. It takes one argument, the text to be displayed.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_69",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3370
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In addition to the common properties that all displayables take, text takes the text style properties. For example, size sets the size of the text.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_70",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3370
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen text_interpolation_example():\n        $ answer = 42\n\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"The answer is [answer].\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_71",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3370
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The text displayable can also interpolate values enclosed in square brackets.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_72",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3370
+        },
+        "data": {
+          "title": "e \"When text is displayed in a screen using the…",
+          "code": "e \"When text is displayed in a screen using the text statement, variables defined in the screen take precedence over those defined outside it.\" id text_displayable_32d76ccb"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_73",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3545
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Those variables may be parameters given to the screen, defined with the default or python statements, or set using the SetScreenVariable action.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_74",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3545
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen text_tax_example():\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"Text tags {color=#c8ffc8}work{/color} in screens.\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_75",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3545
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There's not much more to say about text in screens, as it works the same way as all other text in Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_76",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3545
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_77",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 3545
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_78",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3860
+        },
+        "data": {
+          "labelName": "layout_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_79",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3860
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The layout displayables take other displayables and lay them out on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_80",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3860
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen hbox_example():\n        frame:\n            xalign 0.5 ypos 50\n            hbox:\n                spacing 10\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_81",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3860
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "For example, the hbox displayable takes its children and lays them out horizontally.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_82",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3860
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen vbox_example():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                spacing 10\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_83",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3860
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The vbox displayable is similar, except it takes its children and arranges them vertically.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_84",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3860
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Both of the boxes take the box style properties, the most useful of which is spacing, the amount of space to leave between children.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_85",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4035
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen grid_example():\n        frame:\n            xalign 0.5 ypos 50\n            grid 3 2:\n                spacing 10\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\"\n                null"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_86",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4035
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The grid displayable displays its children in a grid of equally-sized cells. It takes two arguments, the number of columns and the number of rows.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_87",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4035
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The grid has to be full, or Ren'Py will produce an error. Notice how in this example, the empty cell is filled with a null.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_88",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4035
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Like the boxes, grid uses the spacing property to specify the space between cells.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_89",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4035
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen grid_transpose_example():\n        frame:\n            xalign 0.5 ypos 50\n            grid 3 2:\n                spacing 10\n                transpose True\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\"\n                null"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_90",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4035
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Grid also takes the transpose property, to make it fill top-to-bottom before it fills left-to-right.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_91",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4035
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen grid_bigger_example():\n        frame:\n            xalign 0.5 ypos 50\n            grid 3 2:\n                spacing 10\n                transpose True\n                text \"1\"\n                text \"2\"\n                text \"3\"\n                text \"4\"\n                text \"5\"\n                text _(\"Bigger\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_92",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4210
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "And just to demonstrate that all cells are equally-sized, here's what happens when once child is bigger than the others.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_93",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4210
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen fixed_example():\n        frame:\n            xalign 0.5 ypos 50\n            fixed:\n                xsize 400 ysize 300\n                text \"1\" xpos 41 ypos 184\n                text \"2\" xpos 135 ypos 177\n                text \"3\" xpos 92 ypos 3\n                text \"4\" xpos 359 ypos 184\n                text \"5\" xpos 151 ypos 25"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_94",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4210
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The fixed displayable displays the children using Ren'Py's normal placement algorithm. This lets you place displayables anywhere in the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_95",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4210
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By default, the layout expands to fill all the space available to it. To prevent that, we use the xsize and ysize properties to set its size in advance.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_96",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4210
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen implicit_fixed_example():\n        frame:\n            xalign 0.5 ypos 50\n            xsize 440 ysize 316\n\n            text \"1\" xpos 41 ypos 184\n            text \"2\" xpos 135 ypos 177\n            text \"3\" xpos 92 ypos 3\n            text \"4\" xpos 359 ypos 184\n            text \"5\" xpos 151 ypos 25"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_97",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4210
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When a non-layout displayable is given two or more children, it's not necessary to create a fixed. A fixed is automatically added, and the children are added to it.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_98",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4210
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen hbox_example():\n        frame:\n            xalign 0.5 ypos 50\n\n            has hbox spacing 10\n\n            text \"1\"\n            text \"2\"\n            text \"3\"\n            text \"4\"\n            text \"5\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_99",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4385
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, there's one convenience to save space. When many displayables are nested, adding a layout to each could cause crazy indent levels.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_100",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4385
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The has statement creates a layout, and then adds all further children of its parent to that layout. It's just a convenience to make screens more readable.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_101",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4385
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_102",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 4385
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_103",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 4700
+        },
+        "data": {
+          "labelName": "window_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_104",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4700
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In the default GUI that Ren'Py creates for a game, most user interface elements expect some sort of background.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_105",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4700
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen noframe_example():\n        vbox:\n            xalign 0.5 ypos 50\n            text _(\"This is a screen.\")\n            textbutton _(\"Okay\"):\n                action Return(True)"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_106",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4700
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Without the background, text can be hard to read. While a frame isn't strictly required, many screens have one or more of them.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_107",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4700
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen frame_example():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text _(\"This is a screen.\")\n                textbutton _(\"Okay\"):\n                    action Return(True)"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_108",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4700
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "But when I add a background, it's much easier. That's why there are two displayables that are intended to give backgrounds to user interface elements.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_109",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4700
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The two displayables are frame and window. Frame is the one we use above, and it's designed to provide a background for arbitrary parts of the user interface.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_110",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4875
+        },
+        "data": {
+          "title": "show example say_screen",
+          "code": "show example say_screen"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_111",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4875
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "On the other hand, the window displayable is very specific. It's used to provide the text window. If you're reading what I'm saying, you're looking at the text window right now.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_112",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4875
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Both frames and windows can be given window style properties, allowing you to change things like the background, margins, and padding around the window.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_113",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4875
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_114",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 4875
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_115",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 5190
+        },
+        "data": {
+          "labelName": "button_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_116",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5190
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "One of the most flexible displayables is the button displayable, and its textbutton and imagebutton variants.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_117",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5190
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen button_example():\n        frame:\n            xalign 0.5 ypos 50\n            button:\n                action Notify(_(\"You clicked the button.\"))\n                text _(\"Click me.\") style \"button_text\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_118",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5190
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A button is a displayable that when selected runs an action. Buttons can be selected by clicking with the mouse, by touch, or with the keyboard and controller.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_119",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5190
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Actions can do many things, like setting variables, showing screens, jumping to a label, or returning a value. There are many {a=https://www.renpy.org/doc/html/screen_actions.html}actions in the Ren'Py documentation{/a}, and you can also write your own.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_120",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5190
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen button_hover_example():\n        frame:\n            xalign 0.5 ypos 50\n            button:\n                action Notify(_(\"You clicked the button.\"))\n                hovered Notify(_(\"You hovered the button.\"))\n                unhovered Notify(_(\"You unhovered the button.\"))\n                text _(\"Click me.\") style \"button_text\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_121",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5190
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It's also possible to run actions when a button gains and loses focus.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_122",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5365
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen button_heal_example():\n        default health = 42\n\n        frame:\n            xalign 0.5 ypos 50\n            button:\n                action SetScreenVariable(\"health\", 100)\n                hbox:\n                    spacing 10\n                    text _(\"Heal\") style \"button_text\" yalign 0.5\n                    bar value AnimatedValue(health, 100, 1.0) yalign 0.5 xsize 200"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_123",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5365
+        },
+        "data": {
+          "title": "e \"A button takes another displayable as a chil…",
+          "code": "e \"A button takes another displayable as a child. Since that child can be a layout, it can take as many children as you want.\" id button_displayables_47af4bb9"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_124",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5365
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen textbutton_example():\n        frame:\n            xalign 0.5 ypos 50\n            textbutton _(\"This is a textbutton.\"):\n                action Notify(_(\"You clicked the button.\"))"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_125",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5365
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In many cases, buttons will be given text. To make that easier, there's the textbutton displayable that takes the text as an argument.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_126",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5365
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Since the textbutton displayable manages the style of the button text for you, it's the kind of button that's used most often in the default GUI.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_127",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5365
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen imagebutton_example():\n        frame:\n            xalign 0.5 ypos 50\n            imagebutton:\n                idle \"logo bw\"\n                hover \"logo base\"\n\n                action Notify(_(\"You clicked the button.\"))"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_128",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5365
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There's also the imagebutton, which takes displayables, one for each state the button can be in, and displays them as the button.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_129",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5540
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "An imagebutton gives you the most control over what a button looks like, but is harder to translate and won't look as good if the game window is resized.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_130",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5540
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen button_inline_style_example():\n        frame:\n            xalign 0.5 ypos 50\n            textbutton _(\"Click me.\"):\n                idle_background Frame(\"button glossy idle\", 12, 12)\n                hover_background Frame(\"button glossy hover\", 12, 12)\n                xpadding 20\n                ypadding 10\n                xmargin 5\n                ymargin 5\n\n                hover_sound \"pong_beep.opus\"\n\n                text_idle_color \"#c0c0c0\"\n                text_hover_color \"#ffffff\"\n\n                action Notify(_(\"You clicked the button.\"))"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_131",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5540
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Buttons take Window style properties, that are used to specify the background, margins, and padding. They also take Button-specific properties, like a sound to play on hover.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_132",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5540
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When used with a button, style properties can be given prefixes like idle and hover to make the property change with the button state.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_133",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5540
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A text button also takes Text style properties, prefixed with text. These are applied to the text displayable it creates internally.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_134",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5540
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen button_style_example():\n        frame:\n            xalign 0.5 ypos 50\n\n            has vbox\n\n            textbutton _(\"Click me.\"):\n                style \"custom_button\"\n                action Notify(_(\"You clicked the button.\"))\n\n            textbutton _(\"Or me.\"):\n                style \"custom_button\"\n                action Notify(_(\"You clicked the other button.\"))\n\n    style custom_button:\n        idle_background Frame(\"button glossy idle\", 12, 12)\n        hover_background Frame(\"button glossy hover\", 12, 12)\n        xpadding 20\n        ypadding 10\n        xmargin 5\n        ymargin 5\n        size_group \"custom_button\"\n\n        hover_sound \"pong_beep.opus\"\n\n    style custom_button_text:\n        idle_color \"#c0c0c0\"\n        hover_color \"#ffffff\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_135",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5540
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Of course, it's pretty rare we'd ever customize a button in a screen like that. Instead, we'd create custom styles and tell Ren'Py to use them.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_136",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5715
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_137",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 5715
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_138",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6030
+        },
+        "data": {
+          "labelName": "bar_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_139",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 6030
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen bar_example():\n        frame:\n            xalign 0.5 ypos 50\n            xsize 500\n            bar:\n                value StaticValue(66, 100)"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_140",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6030
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The bar and vbar displayables are flexible displayables that show bars representing a value. The value can be static, animated, or adjustable by the player.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_141",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 6030
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The value property gives a BarValue, which is an object that determines the bar's value and range. Here, a StaticValue sets the range to 100 and the value to 66, making a bar that's two thirds full.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_142",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6030
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A list of all the BarValues that can be used is found {a=https://www.renpy.org/doc/html/screen_actions.html#bar-values}in the Ren'Py documentation{/a}.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_143",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6030
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In this example, we give the frame the xsize property. If we didn't do that, the bar would expand to fill all available horizontal space.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_144",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6030
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen bars_example():\n        default n = 66\n\n        frame:\n            xalign 0.5 ypos 50\n            xsize 500\n\n            vbox:\n                spacing 10\n\n                bar value AnimatedValue(n, 100, 0.5) style \"bar\"\n                bar value ScreenVariableValue(\"n\", 100) style \"slider\"\n                bar value ScreenVariableValue(\"n\", 100) style \"scrollbar\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_145",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6205
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are a few different bar styles that are defined in the default GUI. The styles are selected by the style property, with the default selected by the value.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_146",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6205
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The top style is the 'bar' style. It's used to display values that the player can't adjust, like a life or progress bar.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_147",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6205
+        },
+        "data": {
+          "title": "e \"The middle style is the 'slider' value. It's…",
+          "code": "e \"The middle style is the 'slider' value. It's used for values the player is expected to adjust, like a volume preference.\" id bar_displayables_c2aa4725"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_148",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 6205
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, the bottom style is the 'scrollbar' style, which is used for horizontal scrollbars. When used as a scrollbar, the thumb in the center changes size to reflect the visible area of a viewport.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_149",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6205
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen vbars_example():\n        default n = 66\n\n        frame:\n            xalign 0.5 ypos 50\n            ysize 300\n\n            hbox:\n                spacing 10\n\n                vbar value AnimatedValue(n, 100, 0.5)\n                vbar value ScreenVariableValue(\"n\", 100) style \"vslider\"\n                vbar value ScreenVariableValue(\"n\", 100) style \"vscrollbar\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_150",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6205
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The vbar displayable is similar to the bar displayable, except it uses vertical styles - 'vbar', 'vslider', and 'vscrollbar' - by default.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_151",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 6205
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Bars take the Bar style properties, which can customize the look and feel greatly. Just look at the difference between the bar, slider, and scrollbar styles.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_152",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6380
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_153",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 6380
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_154",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6695
+        },
+        "data": {
+          "labelName": "imagemap_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_155",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6695
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Imagemaps use two or more images to show buttons and bars. Let me start by showing you an example of an imagemap in action.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_156",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6695
+        },
+        "data": {
+          "title": "window hide None",
+          "code": "window hide None"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_157",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6695
+        },
+        "data": {
+          "title": "example imagemap hide noshow:",
+          "code": "example imagemap hide noshow:\n    screen imagemap_example():\n        imagemap:\n            idle \"imagemap ground\"\n            hover \"imagemap hover\"\n\n            hotspot (44, 238, 93, 93) action Jump(\"swimming\") alt \"Swimming\"\n            hotspot (360, 62, 93, 93) action Jump(\"science\") alt \"Science\"\n            hotspot (726, 106, 93, 93) action Jump(\"art\") alt \"Art\"\n            hotspot (934, 461, 93, 93) action Jump(\"home\") alt \"Home\"\n\n    label imagemap_example:\n\n        # Call the imagemap_example screen.\n        call screen imagemap_example\n\n    label swimming:\n\n        e \"You chose swimming.\"\n\n        e \"Swimming seems like a lot of fun, but I didn't bring my bathing suit with me.\"\n\n        jump imagemap_done\n\n    label science:\n\n        e \"You chose science.\"\n\n        e \"I've heard that some schools have a competitive science team, but to me research is something that can't be rushed.\"\n\n        jump imagemap_done\n\n    label art:\n        e \"You chose art.\"\n\n        e \"Really good background art is hard to make, which is why so many games use filtered photographs. Maybe you can change that.\"\n\n        jump imagemap_done\n\n    label home:\n\n        e \"You chose to go home.\"\n\n        jump imagemap_done\n\n    label imagemap_done:\n\n        e \"Anyway...\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_158",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6695
+        },
+        "data": {
+          "title": "window show None",
+          "code": "window show None"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_159",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6695
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "To demonstrate how imagemaps are put together, I'll show you the five images that make up a smaller imagemap.",
+          "nvl": false,
+          "windowAction": "auto"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_160",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6695
+        },
+        "data": {
+          "title": "show imagemap volume idle:",
+          "code": "show imagemap volume idle:\n    xalign 0.5 ypos 50"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_161",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6870
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_162",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6870
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The idle image is used for the background of the imagemap, for hotspot buttons that aren't focused or selected, and for the empty part of an unfocused bar.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_163",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6870
+        },
+        "data": {
+          "title": "show imagemap volume hover:",
+          "code": "show imagemap volume hover:\n    xalign 0.5 ypos 50"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_164",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6870
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_165",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6870
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The hover image is used for hotspots that are focused but not selected, and for the empty part of a focused bar.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_166",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6870
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Notice how both the bar and button are highlighted in this image. When we display them as part of a screen, only one of them will show up as focused.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_167",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6870
+        },
+        "data": {
+          "title": "show imagemap volume selected_idle:",
+          "code": "show imagemap volume selected_idle:\n    xalign 0.5 ypos 50"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_168",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7045
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_169",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7045
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Selected images like this selected_idle image are used for parts of the bar that are filled, and for selected buttons, like the current screen and a checked checkbox.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_170",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7045
+        },
+        "data": {
+          "title": "show imagemap volume selected_hover:",
+          "code": "show imagemap volume selected_hover:\n    xalign 0.5 ypos 50"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_171",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7045
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_172",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7045
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here's the selected_hover image. The button here will never be shown, since it will never be marked as selected.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_173",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7045
+        },
+        "data": {
+          "title": "show imagemap volume insensitive:",
+          "code": "show imagemap volume insensitive:\n    xalign 0.5 ypos 50"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_174",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7045
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_175",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7220
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, an insensitive image can be given, which is used when a hotspot can't be interacted with.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_176",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7220
+        },
+        "data": {
+          "title": "hide imagemap",
+          "code": "hide imagemap"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_177",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7220
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_178",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7220
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Imagemaps aren't limited to just images. Any displayable can be used where an image is expected.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_179",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7220
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen volume_imagemap_example():\n        imagemap:\n            xalign 0.5 ypos 50\n            idle \"imagemap volume idle\"\n            hover \"imagemap volume hover\"\n            selected_idle \"imagemap volume selected_idle\"\n            selected_hover \"imagemap volume selected_hover\"\n            insensitive \"imagemap volume insensitive\"\n\n            hotspot (237, 171, 126, 50) action Return(True)\n            hotbar (51, 96, 498, 52) value Preference(\"music volume\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_180",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 7220
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here's an imagemap built using those five images. Now that it's an imagemap, you can interact with it if you want to.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_181",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7220
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen volume_imagemap_auto_example():\n        imagemap:\n            xalign 0.5 ypos 50\n            auto \"imagemap volume %s\"\n\n            hotspot (237, 171, 126, 50) action Return(True)\n            hotbar (51, 96, 498, 52) value Preference(\"music volume\")"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_182",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "To make this a little more concise, we can replace the five images with the auto property, which replaces '%%s' with 'idle', 'hover', 'selected_idle', 'selected_hover', or 'insensitive' as appropriate.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_183",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Feel free to omit the selected and insensitive images if your game doesn't need them. Ren'Py will use the idle or hover images to replace them.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_184",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The hotspot and hotbar statements describe areas of the imagemap that should act as buttons or bars, respectively.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_185",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Both take the coordinates of the area, in (x, y, width, height) format.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_186",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A hotspot takes an action that is run when the hotspot is activated. It can also take actions that are run when it's hovered and unhovered, just like a button can.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_187",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 7395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A hotbar takes a BarValue object that describes how full the bar is, and the range of values the bar should display, just like a bar and vbar does.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_188",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7395
+        },
+        "data": {
+          "title": "hide screen volume_imagemap_auto_example",
+          "code": "hide screen volume_imagemap_auto_example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_189",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7570
+        },
+        "data": {
+          "title": "show example imagemap",
+          "code": "show example imagemap"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_190",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7570
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_191",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A useful pattern is to define a screen with an imagemap that has hotspots that jump to labels, and call that using the call screen statement.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_192",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "That's what we did in the school example I showed before. Here's the script for it. It's long, but the imagemap itself is fairly simple.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_193",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7570
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_194",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 7570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Imagemaps have pluses and minuses. On one hand, they are easy for a designer to create, and can look very good. At the same time, they can be hard to translate, and text baked into images may be blurry when the window is scaled.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_195",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 7570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It's up to you and your team to decide if imagemaps are right for your project.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_196",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 7745
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_197",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 8060
+        },
+        "data": {
+          "labelName": "viewport_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_198",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 8060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Sometimes, you'll want to display something bigger than the screen. That's what the viewport displayable is for.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_199",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8060
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen viewport_screen():\n\n        viewport:\n            xalign 0.5 ypos 50 xysize (700, 300)\n\n            draggable True\n            mousewheel True\n            arrowkeys True\n\n            add \"bg band\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_200",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 8060
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_201",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 8060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here's an example of a simple viewport, used to display a single image that's far bigger than the screen. Since the viewport will expand to the size of the screen, we use the xysize property to make it smaller.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_202",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 8060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By default the viewport can't be moved, so we give the draggable, mousewheel, and arrowkeys properties to allow it to be moved in multiple ways.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_203",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 8060
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen edgescroll_viewport_screen():\n\n        viewport:\n            xalign 0.5 ypos 50 xysize (700, 300)\n\n            edgescroll (150, 500)\n            mousewheel True\n            arrowkeys True\n\n            add \"bg band\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_204",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 8235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When I give the viewport the edgescroll property, the viewport automatically scrolls when the mouse is near its edges. The two numbers are the size of the edges, and the speed in pixels per second.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_205",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8235
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen scrollbar_viewport_screen():\n\n        viewport:\n            xalign 0.5 ypos 50 xysize (700, 300)\n\n            scrollbars \"both\"\n            spacing 5\n\n            draggable True\n            mousewheel True\n            arrowkeys True\n\n            add \"bg band\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_206",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8235
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_207",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Giving the viewport the scrollbars property surrounds it with scrollbars. The scrollbars property can take 'both', 'horizontal', and 'vertical' as values.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_208",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 8235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The spacing property controls the space between the viewport and its scrollbars, in pixels.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_209",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8235
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen initial_viewport_screen():\n\n        viewport:\n            xalign 0.5 ypos 50 xysize (700, 300)\n\n            xinitial 0.5\n            yinitial 1.0\n\n            scrollbars \"both\"\n            spacing 5\n\n            draggable True\n            mousewheel True\n            arrowkeys True\n\n            add \"bg band\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_210",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 8235
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_211",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 8410
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The xinitial and yinitial properties set the initial amount of scrolling, as a fraction of the amount that can be scrolled.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_212",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8410
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen vpgrid_screen():\n\n        vpgrid:\n            cols 6\n            rows 4\n\n            xalign 0.5 ypos 50 xysize (700, 300)\n\n            child_size (1000, None)\n\n            scrollbars \"both\"\n            side_spacing 5\n\n            draggable True\n            mousewheel True\n            arrowkeys True\n\n            for i in range(6 * 4):\n                add \"logo base\""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_213",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8410
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_214",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8410
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, there's the vpgrid displayable. It combines a viewport and a grid into a single displayable, except it's more efficient than either, since it doesn't have to draw every child.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_215",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 8410
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It takes the cols and rows properties, which give the number of rows and columns of children. If one is omitted, Ren'Py figures it out from the other and the number of children.",
+          "nvl": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_216",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8410
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_217",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 8410
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_218",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 8900
+        },
+        "data": {
+          "labelName": "_rn_c15_125",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_15"
+      },
+      {
+        "id": "cv_219",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 8900
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_15"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o1",
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o2",
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o3",
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o4",
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o5",
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o6",
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o7",
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o8",
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o9",
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o10",
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_34",
+        "sourceHandle": null,
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_37",
+        "sourceHandle": null,
+        "target": "cv_38"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_48",
+        "sourceHandle": null,
+        "target": "cv_49"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_49",
+        "sourceHandle": null,
+        "target": "cv_50"
+      },
+      {
+        "id": "cv_e45",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e46",
+        "source": "cv_52",
+        "sourceHandle": null,
+        "target": "cv_53"
+      },
+      {
+        "id": "cv_e47",
+        "source": "cv_53",
+        "sourceHandle": null,
+        "target": "cv_54"
+      },
+      {
+        "id": "cv_e48",
+        "source": "cv_54",
+        "sourceHandle": null,
+        "target": "cv_55"
+      },
+      {
+        "id": "cv_e49",
+        "source": "cv_55",
+        "sourceHandle": null,
+        "target": "cv_56"
+      },
+      {
+        "id": "cv_e50",
+        "source": "cv_56",
+        "sourceHandle": null,
+        "target": "cv_57"
+      },
+      {
+        "id": "cv_e51",
+        "source": "cv_57",
+        "sourceHandle": null,
+        "target": "cv_58"
+      },
+      {
+        "id": "cv_e52",
+        "source": "cv_58",
+        "sourceHandle": null,
+        "target": "cv_59"
+      },
+      {
+        "id": "cv_e53",
+        "source": "cv_59",
+        "sourceHandle": null,
+        "target": "cv_60"
+      },
+      {
+        "id": "cv_e54",
+        "source": "cv_60",
+        "sourceHandle": null,
+        "target": "cv_61"
+      },
+      {
+        "id": "cv_e55",
+        "source": "cv_61",
+        "sourceHandle": null,
+        "target": "cv_62"
+      },
+      {
+        "id": "cv_e56",
+        "source": "cv_62",
+        "sourceHandle": null,
+        "target": "cv_63"
+      },
+      {
+        "id": "cv_e57",
+        "source": "cv_63",
+        "sourceHandle": null,
+        "target": "cv_64"
+      },
+      {
+        "id": "cv_e58",
+        "source": "cv_64",
+        "sourceHandle": null,
+        "target": "cv_65"
+      },
+      {
+        "id": "cv_e59",
+        "source": "cv_51",
+        "sourceHandle": null,
+        "target": "cv_52"
+      },
+      {
+        "id": "cv_e60",
+        "source": "cv_67",
+        "sourceHandle": null,
+        "target": "cv_68"
+      },
+      {
+        "id": "cv_e61",
+        "source": "cv_68",
+        "sourceHandle": null,
+        "target": "cv_69"
+      },
+      {
+        "id": "cv_e62",
+        "source": "cv_69",
+        "sourceHandle": null,
+        "target": "cv_70"
+      },
+      {
+        "id": "cv_e63",
+        "source": "cv_70",
+        "sourceHandle": null,
+        "target": "cv_71"
+      },
+      {
+        "id": "cv_e64",
+        "source": "cv_71",
+        "sourceHandle": null,
+        "target": "cv_72"
+      },
+      {
+        "id": "cv_e65",
+        "source": "cv_72",
+        "sourceHandle": null,
+        "target": "cv_73"
+      },
+      {
+        "id": "cv_e66",
+        "source": "cv_73",
+        "sourceHandle": null,
+        "target": "cv_74"
+      },
+      {
+        "id": "cv_e67",
+        "source": "cv_74",
+        "sourceHandle": null,
+        "target": "cv_75"
+      },
+      {
+        "id": "cv_e68",
+        "source": "cv_75",
+        "sourceHandle": null,
+        "target": "cv_76"
+      },
+      {
+        "id": "cv_e69",
+        "source": "cv_76",
+        "sourceHandle": null,
+        "target": "cv_77"
+      },
+      {
+        "id": "cv_e70",
+        "source": "cv_66",
+        "sourceHandle": null,
+        "target": "cv_67"
+      },
+      {
+        "id": "cv_e71",
+        "source": "cv_79",
+        "sourceHandle": null,
+        "target": "cv_80"
+      },
+      {
+        "id": "cv_e72",
+        "source": "cv_80",
+        "sourceHandle": null,
+        "target": "cv_81"
+      },
+      {
+        "id": "cv_e73",
+        "source": "cv_81",
+        "sourceHandle": null,
+        "target": "cv_82"
+      },
+      {
+        "id": "cv_e74",
+        "source": "cv_82",
+        "sourceHandle": null,
+        "target": "cv_83"
+      },
+      {
+        "id": "cv_e75",
+        "source": "cv_83",
+        "sourceHandle": null,
+        "target": "cv_84"
+      },
+      {
+        "id": "cv_e76",
+        "source": "cv_84",
+        "sourceHandle": null,
+        "target": "cv_85"
+      },
+      {
+        "id": "cv_e77",
+        "source": "cv_85",
+        "sourceHandle": null,
+        "target": "cv_86"
+      },
+      {
+        "id": "cv_e78",
+        "source": "cv_86",
+        "sourceHandle": null,
+        "target": "cv_87"
+      },
+      {
+        "id": "cv_e79",
+        "source": "cv_87",
+        "sourceHandle": null,
+        "target": "cv_88"
+      },
+      {
+        "id": "cv_e80",
+        "source": "cv_88",
+        "sourceHandle": null,
+        "target": "cv_89"
+      },
+      {
+        "id": "cv_e81",
+        "source": "cv_89",
+        "sourceHandle": null,
+        "target": "cv_90"
+      },
+      {
+        "id": "cv_e82",
+        "source": "cv_90",
+        "sourceHandle": null,
+        "target": "cv_91"
+      },
+      {
+        "id": "cv_e83",
+        "source": "cv_91",
+        "sourceHandle": null,
+        "target": "cv_92"
+      },
+      {
+        "id": "cv_e84",
+        "source": "cv_92",
+        "sourceHandle": null,
+        "target": "cv_93"
+      },
+      {
+        "id": "cv_e85",
+        "source": "cv_93",
+        "sourceHandle": null,
+        "target": "cv_94"
+      },
+      {
+        "id": "cv_e86",
+        "source": "cv_94",
+        "sourceHandle": null,
+        "target": "cv_95"
+      },
+      {
+        "id": "cv_e87",
+        "source": "cv_95",
+        "sourceHandle": null,
+        "target": "cv_96"
+      },
+      {
+        "id": "cv_e88",
+        "source": "cv_96",
+        "sourceHandle": null,
+        "target": "cv_97"
+      },
+      {
+        "id": "cv_e89",
+        "source": "cv_97",
+        "sourceHandle": null,
+        "target": "cv_98"
+      },
+      {
+        "id": "cv_e90",
+        "source": "cv_98",
+        "sourceHandle": null,
+        "target": "cv_99"
+      },
+      {
+        "id": "cv_e91",
+        "source": "cv_99",
+        "sourceHandle": null,
+        "target": "cv_100"
+      },
+      {
+        "id": "cv_e92",
+        "source": "cv_100",
+        "sourceHandle": null,
+        "target": "cv_101"
+      },
+      {
+        "id": "cv_e93",
+        "source": "cv_101",
+        "sourceHandle": null,
+        "target": "cv_102"
+      },
+      {
+        "id": "cv_e94",
+        "source": "cv_78",
+        "sourceHandle": null,
+        "target": "cv_79"
+      },
+      {
+        "id": "cv_e95",
+        "source": "cv_104",
+        "sourceHandle": null,
+        "target": "cv_105"
+      },
+      {
+        "id": "cv_e96",
+        "source": "cv_105",
+        "sourceHandle": null,
+        "target": "cv_106"
+      },
+      {
+        "id": "cv_e97",
+        "source": "cv_106",
+        "sourceHandle": null,
+        "target": "cv_107"
+      },
+      {
+        "id": "cv_e98",
+        "source": "cv_107",
+        "sourceHandle": null,
+        "target": "cv_108"
+      },
+      {
+        "id": "cv_e99",
+        "source": "cv_108",
+        "sourceHandle": null,
+        "target": "cv_109"
+      },
+      {
+        "id": "cv_e100",
+        "source": "cv_109",
+        "sourceHandle": null,
+        "target": "cv_110"
+      },
+      {
+        "id": "cv_e101",
+        "source": "cv_110",
+        "sourceHandle": null,
+        "target": "cv_111"
+      },
+      {
+        "id": "cv_e102",
+        "source": "cv_111",
+        "sourceHandle": null,
+        "target": "cv_112"
+      },
+      {
+        "id": "cv_e103",
+        "source": "cv_112",
+        "sourceHandle": null,
+        "target": "cv_113"
+      },
+      {
+        "id": "cv_e104",
+        "source": "cv_113",
+        "sourceHandle": null,
+        "target": "cv_114"
+      },
+      {
+        "id": "cv_e105",
+        "source": "cv_103",
+        "sourceHandle": null,
+        "target": "cv_104"
+      },
+      {
+        "id": "cv_e106",
+        "source": "cv_116",
+        "sourceHandle": null,
+        "target": "cv_117"
+      },
+      {
+        "id": "cv_e107",
+        "source": "cv_117",
+        "sourceHandle": null,
+        "target": "cv_118"
+      },
+      {
+        "id": "cv_e108",
+        "source": "cv_118",
+        "sourceHandle": null,
+        "target": "cv_119"
+      },
+      {
+        "id": "cv_e109",
+        "source": "cv_119",
+        "sourceHandle": null,
+        "target": "cv_120"
+      },
+      {
+        "id": "cv_e110",
+        "source": "cv_120",
+        "sourceHandle": null,
+        "target": "cv_121"
+      },
+      {
+        "id": "cv_e111",
+        "source": "cv_121",
+        "sourceHandle": null,
+        "target": "cv_122"
+      },
+      {
+        "id": "cv_e112",
+        "source": "cv_122",
+        "sourceHandle": null,
+        "target": "cv_123"
+      },
+      {
+        "id": "cv_e113",
+        "source": "cv_123",
+        "sourceHandle": null,
+        "target": "cv_124"
+      },
+      {
+        "id": "cv_e114",
+        "source": "cv_124",
+        "sourceHandle": null,
+        "target": "cv_125"
+      },
+      {
+        "id": "cv_e115",
+        "source": "cv_125",
+        "sourceHandle": null,
+        "target": "cv_126"
+      },
+      {
+        "id": "cv_e116",
+        "source": "cv_126",
+        "sourceHandle": null,
+        "target": "cv_127"
+      },
+      {
+        "id": "cv_e117",
+        "source": "cv_127",
+        "sourceHandle": null,
+        "target": "cv_128"
+      },
+      {
+        "id": "cv_e118",
+        "source": "cv_128",
+        "sourceHandle": null,
+        "target": "cv_129"
+      },
+      {
+        "id": "cv_e119",
+        "source": "cv_129",
+        "sourceHandle": null,
+        "target": "cv_130"
+      },
+      {
+        "id": "cv_e120",
+        "source": "cv_130",
+        "sourceHandle": null,
+        "target": "cv_131"
+      },
+      {
+        "id": "cv_e121",
+        "source": "cv_131",
+        "sourceHandle": null,
+        "target": "cv_132"
+      },
+      {
+        "id": "cv_e122",
+        "source": "cv_132",
+        "sourceHandle": null,
+        "target": "cv_133"
+      },
+      {
+        "id": "cv_e123",
+        "source": "cv_133",
+        "sourceHandle": null,
+        "target": "cv_134"
+      },
+      {
+        "id": "cv_e124",
+        "source": "cv_134",
+        "sourceHandle": null,
+        "target": "cv_135"
+      },
+      {
+        "id": "cv_e125",
+        "source": "cv_135",
+        "sourceHandle": null,
+        "target": "cv_136"
+      },
+      {
+        "id": "cv_e126",
+        "source": "cv_136",
+        "sourceHandle": null,
+        "target": "cv_137"
+      },
+      {
+        "id": "cv_e127",
+        "source": "cv_115",
+        "sourceHandle": null,
+        "target": "cv_116"
+      },
+      {
+        "id": "cv_e128",
+        "source": "cv_139",
+        "sourceHandle": null,
+        "target": "cv_140"
+      },
+      {
+        "id": "cv_e129",
+        "source": "cv_140",
+        "sourceHandle": null,
+        "target": "cv_141"
+      },
+      {
+        "id": "cv_e130",
+        "source": "cv_141",
+        "sourceHandle": null,
+        "target": "cv_142"
+      },
+      {
+        "id": "cv_e131",
+        "source": "cv_142",
+        "sourceHandle": null,
+        "target": "cv_143"
+      },
+      {
+        "id": "cv_e132",
+        "source": "cv_143",
+        "sourceHandle": null,
+        "target": "cv_144"
+      },
+      {
+        "id": "cv_e133",
+        "source": "cv_144",
+        "sourceHandle": null,
+        "target": "cv_145"
+      },
+      {
+        "id": "cv_e134",
+        "source": "cv_145",
+        "sourceHandle": null,
+        "target": "cv_146"
+      },
+      {
+        "id": "cv_e135",
+        "source": "cv_146",
+        "sourceHandle": null,
+        "target": "cv_147"
+      },
+      {
+        "id": "cv_e136",
+        "source": "cv_147",
+        "sourceHandle": null,
+        "target": "cv_148"
+      },
+      {
+        "id": "cv_e137",
+        "source": "cv_148",
+        "sourceHandle": null,
+        "target": "cv_149"
+      },
+      {
+        "id": "cv_e138",
+        "source": "cv_149",
+        "sourceHandle": null,
+        "target": "cv_150"
+      },
+      {
+        "id": "cv_e139",
+        "source": "cv_150",
+        "sourceHandle": null,
+        "target": "cv_151"
+      },
+      {
+        "id": "cv_e140",
+        "source": "cv_151",
+        "sourceHandle": null,
+        "target": "cv_152"
+      },
+      {
+        "id": "cv_e141",
+        "source": "cv_152",
+        "sourceHandle": null,
+        "target": "cv_153"
+      },
+      {
+        "id": "cv_e142",
+        "source": "cv_138",
+        "sourceHandle": null,
+        "target": "cv_139"
+      },
+      {
+        "id": "cv_e143",
+        "source": "cv_155",
+        "sourceHandle": null,
+        "target": "cv_156"
+      },
+      {
+        "id": "cv_e144",
+        "source": "cv_156",
+        "sourceHandle": null,
+        "target": "cv_157"
+      },
+      {
+        "id": "cv_e145",
+        "source": "cv_157",
+        "sourceHandle": null,
+        "target": "cv_158"
+      },
+      {
+        "id": "cv_e146",
+        "source": "cv_158",
+        "sourceHandle": null,
+        "target": "cv_159"
+      },
+      {
+        "id": "cv_e147",
+        "source": "cv_159",
+        "sourceHandle": null,
+        "target": "cv_160"
+      },
+      {
+        "id": "cv_e148",
+        "source": "cv_160",
+        "sourceHandle": null,
+        "target": "cv_161"
+      },
+      {
+        "id": "cv_e149",
+        "source": "cv_161",
+        "sourceHandle": null,
+        "target": "cv_162"
+      },
+      {
+        "id": "cv_e150",
+        "source": "cv_162",
+        "sourceHandle": null,
+        "target": "cv_163"
+      },
+      {
+        "id": "cv_e151",
+        "source": "cv_163",
+        "sourceHandle": null,
+        "target": "cv_164"
+      },
+      {
+        "id": "cv_e152",
+        "source": "cv_164",
+        "sourceHandle": null,
+        "target": "cv_165"
+      },
+      {
+        "id": "cv_e153",
+        "source": "cv_165",
+        "sourceHandle": null,
+        "target": "cv_166"
+      },
+      {
+        "id": "cv_e154",
+        "source": "cv_166",
+        "sourceHandle": null,
+        "target": "cv_167"
+      },
+      {
+        "id": "cv_e155",
+        "source": "cv_167",
+        "sourceHandle": null,
+        "target": "cv_168"
+      },
+      {
+        "id": "cv_e156",
+        "source": "cv_168",
+        "sourceHandle": null,
+        "target": "cv_169"
+      },
+      {
+        "id": "cv_e157",
+        "source": "cv_169",
+        "sourceHandle": null,
+        "target": "cv_170"
+      },
+      {
+        "id": "cv_e158",
+        "source": "cv_170",
+        "sourceHandle": null,
+        "target": "cv_171"
+      },
+      {
+        "id": "cv_e159",
+        "source": "cv_171",
+        "sourceHandle": null,
+        "target": "cv_172"
+      },
+      {
+        "id": "cv_e160",
+        "source": "cv_172",
+        "sourceHandle": null,
+        "target": "cv_173"
+      },
+      {
+        "id": "cv_e161",
+        "source": "cv_173",
+        "sourceHandle": null,
+        "target": "cv_174"
+      },
+      {
+        "id": "cv_e162",
+        "source": "cv_174",
+        "sourceHandle": null,
+        "target": "cv_175"
+      },
+      {
+        "id": "cv_e163",
+        "source": "cv_175",
+        "sourceHandle": null,
+        "target": "cv_176"
+      },
+      {
+        "id": "cv_e164",
+        "source": "cv_176",
+        "sourceHandle": null,
+        "target": "cv_177"
+      },
+      {
+        "id": "cv_e165",
+        "source": "cv_177",
+        "sourceHandle": null,
+        "target": "cv_178"
+      },
+      {
+        "id": "cv_e166",
+        "source": "cv_178",
+        "sourceHandle": null,
+        "target": "cv_179"
+      },
+      {
+        "id": "cv_e167",
+        "source": "cv_179",
+        "sourceHandle": null,
+        "target": "cv_180"
+      },
+      {
+        "id": "cv_e168",
+        "source": "cv_180",
+        "sourceHandle": null,
+        "target": "cv_181"
+      },
+      {
+        "id": "cv_e169",
+        "source": "cv_181",
+        "sourceHandle": null,
+        "target": "cv_182"
+      },
+      {
+        "id": "cv_e170",
+        "source": "cv_182",
+        "sourceHandle": null,
+        "target": "cv_183"
+      },
+      {
+        "id": "cv_e171",
+        "source": "cv_183",
+        "sourceHandle": null,
+        "target": "cv_184"
+      },
+      {
+        "id": "cv_e172",
+        "source": "cv_184",
+        "sourceHandle": null,
+        "target": "cv_185"
+      },
+      {
+        "id": "cv_e173",
+        "source": "cv_185",
+        "sourceHandle": null,
+        "target": "cv_186"
+      },
+      {
+        "id": "cv_e174",
+        "source": "cv_186",
+        "sourceHandle": null,
+        "target": "cv_187"
+      },
+      {
+        "id": "cv_e175",
+        "source": "cv_187",
+        "sourceHandle": null,
+        "target": "cv_188"
+      },
+      {
+        "id": "cv_e176",
+        "source": "cv_188",
+        "sourceHandle": null,
+        "target": "cv_189"
+      },
+      {
+        "id": "cv_e177",
+        "source": "cv_189",
+        "sourceHandle": null,
+        "target": "cv_190"
+      },
+      {
+        "id": "cv_e178",
+        "source": "cv_190",
+        "sourceHandle": null,
+        "target": "cv_191"
+      },
+      {
+        "id": "cv_e179",
+        "source": "cv_191",
+        "sourceHandle": null,
+        "target": "cv_192"
+      },
+      {
+        "id": "cv_e180",
+        "source": "cv_192",
+        "sourceHandle": null,
+        "target": "cv_193"
+      },
+      {
+        "id": "cv_e181",
+        "source": "cv_193",
+        "sourceHandle": null,
+        "target": "cv_194"
+      },
+      {
+        "id": "cv_e182",
+        "source": "cv_194",
+        "sourceHandle": null,
+        "target": "cv_195"
+      },
+      {
+        "id": "cv_e183",
+        "source": "cv_195",
+        "sourceHandle": null,
+        "target": "cv_196"
+      },
+      {
+        "id": "cv_e184",
+        "source": "cv_154",
+        "sourceHandle": null,
+        "target": "cv_155"
+      },
+      {
+        "id": "cv_e185",
+        "source": "cv_198",
+        "sourceHandle": null,
+        "target": "cv_199"
+      },
+      {
+        "id": "cv_e186",
+        "source": "cv_199",
+        "sourceHandle": null,
+        "target": "cv_200"
+      },
+      {
+        "id": "cv_e187",
+        "source": "cv_200",
+        "sourceHandle": null,
+        "target": "cv_201"
+      },
+      {
+        "id": "cv_e188",
+        "source": "cv_201",
+        "sourceHandle": null,
+        "target": "cv_202"
+      },
+      {
+        "id": "cv_e189",
+        "source": "cv_202",
+        "sourceHandle": null,
+        "target": "cv_203"
+      },
+      {
+        "id": "cv_e190",
+        "source": "cv_203",
+        "sourceHandle": null,
+        "target": "cv_204"
+      },
+      {
+        "id": "cv_e191",
+        "source": "cv_204",
+        "sourceHandle": null,
+        "target": "cv_205"
+      },
+      {
+        "id": "cv_e192",
+        "source": "cv_205",
+        "sourceHandle": null,
+        "target": "cv_206"
+      },
+      {
+        "id": "cv_e193",
+        "source": "cv_206",
+        "sourceHandle": null,
+        "target": "cv_207"
+      },
+      {
+        "id": "cv_e194",
+        "source": "cv_207",
+        "sourceHandle": null,
+        "target": "cv_208"
+      },
+      {
+        "id": "cv_e195",
+        "source": "cv_208",
+        "sourceHandle": null,
+        "target": "cv_209"
+      },
+      {
+        "id": "cv_e196",
+        "source": "cv_209",
+        "sourceHandle": null,
+        "target": "cv_210"
+      },
+      {
+        "id": "cv_e197",
+        "source": "cv_210",
+        "sourceHandle": null,
+        "target": "cv_211"
+      },
+      {
+        "id": "cv_e198",
+        "source": "cv_211",
+        "sourceHandle": null,
+        "target": "cv_212"
+      },
+      {
+        "id": "cv_e199",
+        "source": "cv_212",
+        "sourceHandle": null,
+        "target": "cv_213"
+      },
+      {
+        "id": "cv_e200",
+        "source": "cv_213",
+        "sourceHandle": null,
+        "target": "cv_214"
+      },
+      {
+        "id": "cv_e201",
+        "source": "cv_214",
+        "sourceHandle": null,
+        "target": "cv_215"
+      },
+      {
+        "id": "cv_e202",
+        "source": "cv_215",
+        "sourceHandle": null,
+        "target": "cv_216"
+      },
+      {
+        "id": "cv_e203",
+        "source": "cv_216",
+        "sourceHandle": null,
+        "target": "cv_217"
+      },
+      {
+        "id": "cv_e204",
+        "source": "cv_197",
+        "sourceHandle": null,
+        "target": "cv_198"
+      },
+      {
+        "id": "cv_e205",
+        "source": "cv_218",
+        "sourceHandle": null,
+        "target": "cv_219"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_tutorial_screen_displayables",
+      "screen_displayables",
+      "screen_displayables_menu",
+      "_rn_c15_16",
+      "screen_displayable_properties",
+      "add_displayable",
+      "text_displayable",
+      "layout_displayables",
+      "window_displayables",
+      "button_displayables",
+      "bar_displayables",
+      "imagemap_displayables",
+      "viewport_displayables",
+      "_rn_c15_125"
+    ],
+    "codeNodeCount": 81
+  },
+  "newCharacters": []
+}

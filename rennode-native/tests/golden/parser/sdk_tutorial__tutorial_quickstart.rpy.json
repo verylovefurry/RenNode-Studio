@@ -1,0 +1,4661 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\tutorial_quickstart.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "#begin characters\ndefine l = Character(_(\"Lucy\"), color=\"#ffcccc\")\n\n#end characters\n#begin slowdissolve\ndefine slowdissolve = Dissolve(1.0)\n\n#end slowdissolve\ndefault name = \"Player\"\n\ntransform rightish:\n    xcenter .6\n    ypos 50\n\ntransform launcher_place:\n    xpos 0.05\n    xanchor 0\n    ypos 0.1\n    yanchor 0",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "tutorial_create",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "show launcher step1 at launcher_place",
+          "code": "show launcher step1 at launcher_place"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When you're ready to use Ren'Py to create your visual novel, the first step is to create a new project.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can create a new project by clicking 'Create New Project' on the front screen of the launcher.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If this is your first time using Ren'Py, it'll ask you for the place you want to keep your projects. The best place is always somewhere that's frequently backed up.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "show launcher step2",
+          "code": "show launcher step2"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "After that, Ren'Py will ask for a name for your project. You'll have to stick to English letters and numbers, as zip files can't handle anything more than that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "show launcher step3",
+          "code": "show launcher step3"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The next thing Ren'Py will ask for is the resolution the visual novel will run at. This controls how large or small you'll have to make your game's artwork.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "title": "show launcher step4",
+          "code": "show launcher step4"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, Ren'Py will ask you to select a color scheme. You can change this after the game has been created, so just pick a color that's pleasing.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 295
+        },
+        "data": {
+          "title": "show launcher step5",
+          "code": "show launcher step5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Once that's done, Ren'Py will work for a bit and return you to the main menu with the new project selected. Now, when you click Launch, Ren'Py will start your new game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To get back here, you can choose 'Tutorial' to switch to this tutorial game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You'll also need to edit the games script to make changes. To do that, click 'script.rpy' on the front page of the launcher.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If it's your first time doing so, Ren'Py will ask you to select a text editor. Atom might be a safe choice, but read the descriptions to be sure.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "After the text editor is downloaded, the script will open up and you can start to change what characters are saying.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 470
+        },
+        "data": {
+          "title": "hide launcher",
+          "code": "hide launcher"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 470
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 470
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 960
+        },
+        "data": {
+          "labelName": "tutorial_dialogue",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Probably the most common thing a creator does with Ren'Py is to write dialogue for the player to read.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But before I can show you how to write dialogue, let me show you how we present script examples.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 960
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    \"Eileen\" \"Examples will show up in a window like the one above. You'll need to click outside of the example window in order to advance the tutorial.\"\n\n    \"Eileen\" \"When an example is bigger than the screen, you can scroll around in it using the mouse wheel or by simply dragging the mouse.\"\n\n    \"Eileen\" \"Script might seem scary at first, but if you look you'll see it's easy to match it up to what I'm saying.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 960
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Let's see the simplest possible Ren'Py game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 960
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1135
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1135
+        },
+        "data": {
+          "title": "example dialogue1 hide:",
+          "code": "example dialogue1 hide:\n\n    \"Wow, it's really really dark in here.\"\n\n    \"Lucy\" \"Better watch out. You don't want to be eaten by a Grue.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1135
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1135
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1135
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1135
+        },
+        "data": {
+          "title": "show example start dialogue1",
+          "code": "show example start dialogue1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I'll show you the script of that example.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This script demonstrates two kinds of Ren'Py statements, labels and say statements.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first line is a label statement. The label statement is used to give a name to a place in the program.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In this case, we're naming a place \"start\". The start label is special, as it marks the place a game begins running.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The next line is a simple say statement. It consists of a string beginning with a double-quote, and ending at the next double-quote.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Special characters in strings can be escaped with a backslash. To include \" in a string, we have to write \\\".",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1310
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 1310
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1485
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1485
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Wow, it's really really dark in here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1485
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1485
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1485
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_48",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1485
+        },
+        "data": {
+          "title": "show example start dialogue1",
+          "code": "show example start dialogue1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_49",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1485
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When Ren'Py sees a single string on a line by itself, it uses the narrator to say that string. So a single string can be used to express a character's thoughts.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_50",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1660
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_51",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 1660
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_52",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1660
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_53",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1660
+        },
+        "data": {
+          "title": "\"Lucy\" \"Better watch out. You don't want to be …",
+          "code": "\"Lucy\" \"Better watch out. You don't want to be eaten by a Grue.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_54",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1660
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_55",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1660
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_56",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1660
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_57",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1835
+        },
+        "data": {
+          "title": "show example start dialogue1",
+          "code": "show example start dialogue1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_58",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1835
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When we have two strings separated by a space, the first is used as the character's name, and the second is what the character is saying.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_59",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1835
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This two-argument form of the say statement is used for dialogue, where a character is speaking out loud.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_60",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1835
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you'd like, you can run this game yourself by erasing everything in your project's script.rpy file, and replacing it with the code in the box above.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_61",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1835
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Be sure to preserve the spacing before lines. That's known as indentation, and it's used to help Ren'Py group lines of script into blocks.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_62",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1835
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_63",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1835
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Using a string for a character's name is inconvenient, for two reasons.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_64",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2010
+        },
+        "data": {
+          "title": "e \"The first is that it's a bit verbose. While …",
+          "code": "e \"The first is that it's a bit verbose. While typing \\\"Lucy\\\" isn't so bad, imagine if you had to type \\\"Eileen Richardson\\\" thousands of times.\" id tutorial_dialogue_910f286a"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_65",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2010
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The second is that it doesn't leave any place to put styling, which can change the look of a character.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_66",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2010
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To solve these problems, Ren'Py lets you define Characters.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_67",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2010
+        },
+        "data": {
+          "title": "show example characters",
+          "code": "show example characters"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_68",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2010
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's an example Character definition. It begins with the word \"define\". That tells Ren'Py that we are defining something.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_69",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2010
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Define is followed by a short name for the character, like \"l\". We'll be able to use that short name when writing dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_70",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2010
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This is followed by an equals sign, and the thing that we're defining. In this case, it's a Character.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_71",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2185
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "On the first line, the character's name is given to be \"Lucy\", and her name will be drawn a reddish color.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_72",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2185
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These short names are case-sensitive. Capital L is a different name from lower-case l, so you'll need to be careful about that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2185
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_74",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2185
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Now that we have a character defined, we can use it to say dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_75",
+        "type": "bg",
+        "position": {
+          "x": 1280,
+          "y": 2185
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_76",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2185
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_77",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2185
+        },
+        "data": {
+          "title": "example dialogue2 hide:",
+          "code": "example dialogue2 hide:\n\n    l \"Why are you trying to put words into my mouth? And who are you calling \\\"it\\\"?\"\n\n    l \"What's more, what are you going to do about the Grue problem? Are you just going to leave me here?\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_78",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2360
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_79",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2360
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_80",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2360
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_81",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2360
+        },
+        "data": {
+          "title": "show example characters start dialogue1 dialogu…",
+          "code": "show example characters start dialogue1 dialogue2"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_82",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2360
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's the full game, including the two new lines of dialogue, both of which use the Character we defined to say dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_83",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2360
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The one-argument form of the say statement is unchanged, but in the two-argument form, instead of the first string we can use a short name.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_84",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2360
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When this say statement is run, Ren'Py will look up the short name, which is really a Python variable. It will then use the associated Character to show the dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_85",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2535
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The Character object controls who is speaking, the color of their name, and many other properties of the dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_86",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2535
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_87",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2535
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Since the bulk of a visual novel is dialogue, we've tried to make it as easy to write as possible.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_88",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2535
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Hopefully, by allowing the use of short names for characters, we've succeeded.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_89",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 2535
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_90",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2850
+        },
+        "data": {
+          "labelName": "tutorial_images",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_91",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "A visual novel isn't much without images. So let's add some images to our little game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_92",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Before we can show images, we must first choose image names, then place the image files into the images directory.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_93",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "An image name is something like 'bg cave' or 'lucy happy', with one or more parts separated by spaces.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_94",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each part should start with a lower-case letter, and then contain lower-case letters, numbers, and underscores.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_95",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first part of an image is called the tag. For 'bg cave' the tag is 'bg', while for 'lucy happy' the tag is 'lucy'.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_96",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2850
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can open the images directory by clicking the appropriate button in the Ren'Py launcher.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_97",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3025
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The files in the images directory should have the same name as the image, followed by an extension like .jpg, .png, or .webp.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_98",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3025
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Our example uses 'bg cave.jpg', 'lucy happy.png', and 'lucy mad.png'.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_99",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3025
+        },
+        "data": {
+          "title": "hide screen example",
+          "code": "hide screen example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_100",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3025
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Let's see what those look like in the game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_101",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3025
+        },
+        "data": {
+          "title": "example images1 hide:",
+          "code": "example images1 hide:\n    scene bg cave\n    show lucy happy\n\n    l \"Now that the lights are on, we don't have to worry about Grues anymore.\"\n\n    show lucy mad at right\n\n    l \"But what's the deal with me being in a cave? Eileen gets to be out in the sun, and I'm stuck here!\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_102",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3025
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_103",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3025
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_104",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3200
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_105",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3200
+        },
+        "data": {
+          "title": "show example start images1 large",
+          "code": "show example start images1 large"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_106",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3200
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's the script for that scene. Notice how it includes two new statements, the scene and show statement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_107",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3200
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The scene statement clears the screen, and then adds a background image.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_108",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3200
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The show statement adds a new image on top of all the other images on the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_109",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3200
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If there is already an image with the same tag, the new image is used to replace the old one.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_110",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3200
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Changes to the list of shown images take place instantly, so in the example, the user won't see the background by itself.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_111",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3375
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The second show statement has an at clause, which gives a location on the screen. Common locations are left, right, and center, but you can define many more.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_112",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3375
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base at rightish behind eileen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_113",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3375
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In this example, we show an image named logo base, and we show it at a creator-defined position, rightish.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_114",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3375
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We also specify that it should be shown behind another image, in this case eileen. That's me.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_115",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3375
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    hide logo"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_116",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3375
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, there's the hide statement, which hides the image with the given tag.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_117",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3375
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Since the show statement replaces an image, and the scene statement clears the scene, it's pretty rare to hide an image.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_118",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3550
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The main use is for when a character or prop leaves before the scene is over.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_119",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3550
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_120",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 3550
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_121",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3550
+        },
+        "data": {
+          "title": "example slightleft:",
+          "code": "example slightleft:\n    transform slightleft:\n        xalign 0.25\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_122",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3865
+        },
+        "data": {
+          "labelName": "tutorial_simple_positions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_123",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3865
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the standard positions that come with Ren'Py aren't enough for you, you can create your own. Here, I'll show you the easy way to do it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_124",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3865
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy:\n        xalign 0.75\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_125",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3865
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_126",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3865
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first way to do it is to show an image followed by a colon. Then indented on the next couple of lines are the xalign and yalign transform properties.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_127",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3865
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each of the transform properties is a name followed by a value. For xalign and yalign, the values are numbers.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_128",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3865
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The xalign transform property is the important one, as it controls where the image is placed horizontally on the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_129",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4040
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy:\n        xalign 0.0\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_130",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4040
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_131",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4040
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "An xalign of 0.0 is the left side.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_132",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4040
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy:\n        xalign 0.5\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_133",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4040
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_134",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4040
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "0.5 is the center.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_135",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4040
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy:\n        xalign 1.0\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_136",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4215
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_137",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4215
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And 1.0 is the right. The decimal place is important and has to be there. Just 1 by itself won't work the same.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_138",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4215
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy:\n        xalign 0.75\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_139",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4215
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_140",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4215
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Of course, you can pick any position in between.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_141",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4215
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The yalign property is the same way, with 0.0 being the top of the screen and 1.0 being the bottom. Since most sprites stick to the bottom, it's almost always 1.0.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_142",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4215
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_143",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4390
+        },
+        "data": {
+          "title": "show eileen happy at center",
+          "code": "show eileen happy at center"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_144",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4390
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_145",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4390
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While being able to write positions like this is useful, having to repeatedly do so isn't. So Ren'Py lets you define a transform once, and reuse it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_146",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4390
+        },
+        "data": {
+          "title": "show example slightleft",
+          "code": "show example slightleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_147",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4390
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Usually transforms are defined at the top of a file, right after the characters. But it doesn't matter to Ren'Py where you define them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_148",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4390
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The transform is given a name, slightleft, and then the xalign and yalign properties.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_149",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4390
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen vhappy at slightleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_150",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4565
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_151",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4565
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Once a transform has been defined, you can use it in the at clause of the show statement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_152",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4565
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_153",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4565
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Transforms are sticky. If you replace an image without using a transform, Ren'Py will keep the same transforms it had been using.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_154",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4565
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_155",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4565
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Of course, there's a lot more to transforms than this. If you want to learn more, you can read the sections on Position Properties, Transforms and Animation, and Transform Properties.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_156",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4565
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But for many visual novels, xalign and yalign are the only properties that matter.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_157",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 4740
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_158",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 5055
+        },
+        "data": {
+          "labelName": "tutorial_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_159",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5055
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It can be somewhat jarring for the game to jump from place to place.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_160",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5055
+        },
+        "data": {
+          "title": "scene bg whitehouse",
+          "code": "scene bg whitehouse"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_161",
+        "type": "pause",
+        "position": {
+          "x": 980,
+          "y": 5055
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_162",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5055
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_163",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5055
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_164",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5055
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To help take some of edge off a change in scene, Ren'Py supports the use of transitions. Let's try that scene change again, but this time we'll use transitions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_165",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5230
+        },
+        "data": {
+          "title": "example trans1 hide:",
+          "code": "example trans1 hide:\n    scene bg whitehouse\n    with Dissolve(.5)\n\n    pause .5\n\n    scene bg washington\n    show eileen happy\n    with Dissolve(.5)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_166",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5230
+        },
+        "data": {
+          "title": "show example trans1 large",
+          "code": "show example trans1 large"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_167",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5230
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's much smoother. Here's some example code showing how we include transitions in our game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_168",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5230
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It uses the with statement. The with statement causes the scene to transition from the last things shown to the things currently being shown.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_169",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5230
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It takes a transition as an argument. In this case, we're using the Dissolve transition. This transition takes as an argument the amount of time the dissolve should take.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_170",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5230
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In this case, each transition takes half a second.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_171",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5230
+        },
+        "data": {
+          "title": "show example slowdissolve",
+          "code": "show example slowdissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_172",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5405
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We can define a short name for a transition, using the define statement. Here, we're defining slowdissolve to be a dissolve that takes a whole second.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_173",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5405
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_174",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5405
+        },
+        "data": {
+          "title": "example trans2 hide:",
+          "code": "example trans2 hide:\n\n    scene bg whitehouse\n    with slowdissolve\n\n    scene bg washington\n    show eileen happy\n    with slowdissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_175",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5405
+        },
+        "data": {
+          "title": "show example trans2",
+          "code": "show example trans2"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_176",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5405
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Once a transition has been given a short name, we can use it in our game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_177",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5405
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_178",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5405
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py defines some transitions for you, like dissolve, fade, and move. For more complex or customized transitions, you'll have to define your own.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_179",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5580
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you're interested, check out the Transitions Gallery section of this tutorial.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_180",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 5580
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_181",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 5895
+        },
+        "data": {
+          "labelName": "tutorial_music",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_182",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Another important part of a visual novel or simulation game is the soundtrack.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_183",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py breaks sound up into channels. The channel a sound is played on determines if the sound loops, and if it is saved and restored with the game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_184",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When a sound is played on the music channel, it is looped, and it is saved when the game is saved.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_185",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the channel named sound is used, the sound is played once and then stopped. It isn't saved.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_186",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The sounds themselves are stored in audio files. Ren'Py supports the Opus, Ogg Vorbis, and mp3 formats.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_187",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5895
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Let's check out some of the commands that can affect the music channel.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_188",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6070
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    play music \"sunflower-slow-drag.ogg\" fadeout 1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_189",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6070
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The play music command replaces the currently playing music, and replaces it with the named filename.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_190",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6070
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you specify the currently-playing song, it will restart it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_191",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 6070
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If the optional fadeout clause is given, it will fade out the currently playing music before starting the new music.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_192",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6070
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    queue music \"sunflower-slow-drag.ogg\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_193",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6070
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The queue statement also adds music to the named channel, but it waits until the currently-playing song is finished before playing the new music.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_194",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6070
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    stop music fadeout 1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_195",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6245
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The third statement is the stop statement. It stops the music playing on a channel. It too takes the fadeout clause.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_196",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 6245
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    play sound \"tower_clock.ogg\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_197",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6245
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Unlike the music channel, playing a sound on the sound channel causes it to play only once.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_198",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6245
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    queue sound \"tower_clock.ogg\"\n    queue sound \"tower_clock.ogg\"\n    queue sound \"tower_clock.ogg\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_199",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6245
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can queue up multiple sounds on the sound channel, but the sounds will only play one at a time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_200",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6245
+        },
+        "data": {
+          "title": "play music \"sunflower-slow-drag.ogg\"",
+          "code": "play music \"sunflower-slow-drag.ogg\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_201",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6245
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_202",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6420
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py has separate mixers for sound, music, and voices, so the player can adjust them as they like.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_203",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 6420
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_204",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6735
+        },
+        "data": {
+          "labelName": "tutorial_menus",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_205",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Many visual novels require the player to make choices from in-game menus. These choices can add some challenge to the game, or adjust it to the player's preferences.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_206",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Do you like to play visual novels with choices in them?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_207",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6735
+        },
+        "data": {
+          "title": "example menu1 hide:",
+          "code": "example menu1 hide:\n    menu:\n\n        \"Yes, I do.\":\n            jump choice1_yes\n\n        \"No, I don't.\":\n            jump choice1_no\n\n    label choice1_yes:\n\n        $ menu_flag = True\n\n        e \"While creating a multi-path visual novel can be a bit more work, it can yield a unique experience.\"\n\n        jump choice1_done\n\n    label choice1_no:\n\n        $ menu_flag = False\n\n        e \"Games without menus are called kinetic novels, and there are dozens of them available to play.\"\n\n        jump choice1_done\n\n    label choice1_done:"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_208",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6735
+        },
+        "data": {
+          "title": "show example menu1 large",
+          "code": "show example menu1 large"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# ... the game continues here."
+        ]
+      },
+      {
+        "id": "c1_209",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here, you can see the code for that menu. If you scroll down, you can see the code we run after the menu.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_210",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Menus are introduced by the menu statement. The menu statement takes an indented block, in which there can be one line of dialogue and multiple choices.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_211",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each choice must end with a colon, as each choice has its own block of Ren'Py code, that is run when that choice is selected.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_212",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here, each block jumps to a label. While you could put small amounts of Ren'Py code inside a menu label, it's probably good practice to usually jump to a bigger block of code.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_213",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Scrolling down past the menu, you can see the labels that the menu jumps to. There are three labels here, named choice1_yes, choice1_no, and choice1_done.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_214",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the first menu choice is picked, we jump to the choice1_yes, which runs two lines of script before jumping to choice1_done.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_215",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Similarly, picking the second choice jumps us to choice1_no, which also runs two lines of script.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_216",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The lines beginning with the dollar sign are lines of python code, which are used to set a flag based on the user's choice.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_217",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The flag is named menu_flag, and it's set to True or False based on the user's choice. The if statement can be used to test a flag, so the game can remember the user's choices.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_218",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7085
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    if menu_flag:\n\n        e \"For example, I remember that you plan to use menus in your game.\"\n\n    else:\n\n        e \"For example, I remember that you're planning to make a kinetic novel, without menus.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_219",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7085
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's an example that shows how we can test a flag, and do different things if it is true or not.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_220",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7085
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    menu:\n        e \"Finally, this shows how you can show dialogue and menus at the same time. Understand?\"\n\n        \"Yes.\":\n\n            e \"Great.\"\n\n        \"No.\":\n\n            e \"If you look at the example, before the first choice, there's an indented say statement.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_221",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 7400
+        },
+        "data": {
+          "labelName": "menu3_done",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_222",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7400
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_223",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7400
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Although we won't demonstrate it here, Ren'Py supports making decisions based on a combinations of points, flags, and other factors.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_224",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7400
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "One of Ren'Py's big advantages is the flexibility using a scripting language like Python provides us. It lets us easily scale from kinetic novels to complex simulation games.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_225",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 7400
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_226",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7400
+        },
+        "data": {
+          "title": "example guy:",
+          "code": "example guy:\n    define g = Character(\"[name]\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_227",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 7715
+        },
+        "data": {
+          "labelName": "tutorial_input",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_228",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7715
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Some games might prompt the player for input.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_229",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7715
+        },
+        "data": {
+          "title": "example input hide:",
+          "code": "example input hide:\n    python:\n        name = renpy.input(_(\"What's your name?\"))\n\n        name = name.strip() or __(\"Guy Shy\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_230",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7715
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    if name.lower() == \"shiro\":\n        renpy.run(OpenURL(\"https://shiro-heartcat.tumblr.com/\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_231",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7715
+        },
+        "data": {
+          "title": "show example input",
+          "code": "show example input"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_232",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 7715
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's done with Python, and especially the renpy.input function. The first line of this example prompts the player for some texts, and sticks it in the name variable.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_233",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 7715
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Often times, you'll want to clean the name up before you use it. The last line does that, by calling the strip method to remove whitespace, and replacing the name with a default if it's missing.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_234",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7890
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"To interpolate a variable, write it in square brackets. Isn't that right, [name]?\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_235",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7890
+        },
+        "data": {
+          "title": "show example guy",
+          "code": "show example guy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_236",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7890
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Variable names can also be shown in character names. To do that, just include the variable in square brackets in the character's name. Got it?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_237",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7890
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    g \"I think I do.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_238",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7890
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    $ answer = 42\n    $ flag = True\n\n    e \"Variable interpolation also works with other variables. Here, the answer is [answer] and the flag is [flag].\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_239",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 7890
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_43",
+        "sourceHandle": null,
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_44",
+        "sourceHandle": null,
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_45",
+        "sourceHandle": null,
+        "target": "c1_46"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_57",
+        "sourceHandle": null,
+        "target": "c1_58"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_60",
+        "sourceHandle": null,
+        "target": "c1_61"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_70",
+        "sourceHandle": null,
+        "target": "c1_71"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_78",
+        "sourceHandle": null,
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_79",
+        "sourceHandle": null,
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_80",
+        "sourceHandle": null,
+        "target": "c1_81"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_106",
+        "sourceHandle": null,
+        "target": "c1_107"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_108",
+        "sourceHandle": null,
+        "target": "c1_109"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_111",
+        "sourceHandle": null,
+        "target": "c1_112"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e116",
+        "source": "c1_119",
+        "sourceHandle": null,
+        "target": "c1_120"
+      },
+      {
+        "id": "c1_e117",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e118",
+        "source": "c1_123",
+        "sourceHandle": null,
+        "target": "c1_124"
+      },
+      {
+        "id": "c1_e119",
+        "source": "c1_124",
+        "sourceHandle": null,
+        "target": "c1_125"
+      },
+      {
+        "id": "c1_e120",
+        "source": "c1_125",
+        "sourceHandle": null,
+        "target": "c1_126"
+      },
+      {
+        "id": "c1_e121",
+        "source": "c1_126",
+        "sourceHandle": null,
+        "target": "c1_127"
+      },
+      {
+        "id": "c1_e122",
+        "source": "c1_127",
+        "sourceHandle": null,
+        "target": "c1_128"
+      },
+      {
+        "id": "c1_e123",
+        "source": "c1_128",
+        "sourceHandle": null,
+        "target": "c1_129"
+      },
+      {
+        "id": "c1_e124",
+        "source": "c1_129",
+        "sourceHandle": null,
+        "target": "c1_130"
+      },
+      {
+        "id": "c1_e125",
+        "source": "c1_130",
+        "sourceHandle": null,
+        "target": "c1_131"
+      },
+      {
+        "id": "c1_e126",
+        "source": "c1_131",
+        "sourceHandle": null,
+        "target": "c1_132"
+      },
+      {
+        "id": "c1_e127",
+        "source": "c1_132",
+        "sourceHandle": null,
+        "target": "c1_133"
+      },
+      {
+        "id": "c1_e128",
+        "source": "c1_133",
+        "sourceHandle": null,
+        "target": "c1_134"
+      },
+      {
+        "id": "c1_e129",
+        "source": "c1_134",
+        "sourceHandle": null,
+        "target": "c1_135"
+      },
+      {
+        "id": "c1_e130",
+        "source": "c1_135",
+        "sourceHandle": null,
+        "target": "c1_136"
+      },
+      {
+        "id": "c1_e131",
+        "source": "c1_136",
+        "sourceHandle": null,
+        "target": "c1_137"
+      },
+      {
+        "id": "c1_e132",
+        "source": "c1_137",
+        "sourceHandle": null,
+        "target": "c1_138"
+      },
+      {
+        "id": "c1_e133",
+        "source": "c1_138",
+        "sourceHandle": null,
+        "target": "c1_139"
+      },
+      {
+        "id": "c1_e134",
+        "source": "c1_139",
+        "sourceHandle": null,
+        "target": "c1_140"
+      },
+      {
+        "id": "c1_e135",
+        "source": "c1_140",
+        "sourceHandle": null,
+        "target": "c1_141"
+      },
+      {
+        "id": "c1_e136",
+        "source": "c1_141",
+        "sourceHandle": null,
+        "target": "c1_142"
+      },
+      {
+        "id": "c1_e137",
+        "source": "c1_142",
+        "sourceHandle": null,
+        "target": "c1_143"
+      },
+      {
+        "id": "c1_e138",
+        "source": "c1_143",
+        "sourceHandle": null,
+        "target": "c1_144"
+      },
+      {
+        "id": "c1_e139",
+        "source": "c1_144",
+        "sourceHandle": null,
+        "target": "c1_145"
+      },
+      {
+        "id": "c1_e140",
+        "source": "c1_145",
+        "sourceHandle": null,
+        "target": "c1_146"
+      },
+      {
+        "id": "c1_e141",
+        "source": "c1_146",
+        "sourceHandle": null,
+        "target": "c1_147"
+      },
+      {
+        "id": "c1_e142",
+        "source": "c1_147",
+        "sourceHandle": null,
+        "target": "c1_148"
+      },
+      {
+        "id": "c1_e143",
+        "source": "c1_148",
+        "sourceHandle": null,
+        "target": "c1_149"
+      },
+      {
+        "id": "c1_e144",
+        "source": "c1_149",
+        "sourceHandle": null,
+        "target": "c1_150"
+      },
+      {
+        "id": "c1_e145",
+        "source": "c1_150",
+        "sourceHandle": null,
+        "target": "c1_151"
+      },
+      {
+        "id": "c1_e146",
+        "source": "c1_151",
+        "sourceHandle": null,
+        "target": "c1_152"
+      },
+      {
+        "id": "c1_e147",
+        "source": "c1_152",
+        "sourceHandle": null,
+        "target": "c1_153"
+      },
+      {
+        "id": "c1_e148",
+        "source": "c1_153",
+        "sourceHandle": null,
+        "target": "c1_154"
+      },
+      {
+        "id": "c1_e149",
+        "source": "c1_154",
+        "sourceHandle": null,
+        "target": "c1_155"
+      },
+      {
+        "id": "c1_e150",
+        "source": "c1_155",
+        "sourceHandle": null,
+        "target": "c1_156"
+      },
+      {
+        "id": "c1_e151",
+        "source": "c1_156",
+        "sourceHandle": null,
+        "target": "c1_157"
+      },
+      {
+        "id": "c1_e152",
+        "source": "c1_122",
+        "sourceHandle": null,
+        "target": "c1_123"
+      },
+      {
+        "id": "c1_e153",
+        "source": "c1_121",
+        "sourceHandle": null,
+        "target": "c1_122"
+      },
+      {
+        "id": "c1_e154",
+        "source": "c1_159",
+        "sourceHandle": null,
+        "target": "c1_160"
+      },
+      {
+        "id": "c1_e155",
+        "source": "c1_160",
+        "sourceHandle": null,
+        "target": "c1_161"
+      },
+      {
+        "id": "c1_e156",
+        "source": "c1_161",
+        "sourceHandle": null,
+        "target": "c1_162"
+      },
+      {
+        "id": "c1_e157",
+        "source": "c1_162",
+        "sourceHandle": null,
+        "target": "c1_163"
+      },
+      {
+        "id": "c1_e158",
+        "source": "c1_163",
+        "sourceHandle": null,
+        "target": "c1_164"
+      },
+      {
+        "id": "c1_e159",
+        "source": "c1_164",
+        "sourceHandle": null,
+        "target": "c1_165"
+      },
+      {
+        "id": "c1_e160",
+        "source": "c1_165",
+        "sourceHandle": null,
+        "target": "c1_166"
+      },
+      {
+        "id": "c1_e161",
+        "source": "c1_166",
+        "sourceHandle": null,
+        "target": "c1_167"
+      },
+      {
+        "id": "c1_e162",
+        "source": "c1_167",
+        "sourceHandle": null,
+        "target": "c1_168"
+      },
+      {
+        "id": "c1_e163",
+        "source": "c1_168",
+        "sourceHandle": null,
+        "target": "c1_169"
+      },
+      {
+        "id": "c1_e164",
+        "source": "c1_169",
+        "sourceHandle": null,
+        "target": "c1_170"
+      },
+      {
+        "id": "c1_e165",
+        "source": "c1_170",
+        "sourceHandle": null,
+        "target": "c1_171"
+      },
+      {
+        "id": "c1_e166",
+        "source": "c1_171",
+        "sourceHandle": null,
+        "target": "c1_172"
+      },
+      {
+        "id": "c1_e167",
+        "source": "c1_172",
+        "sourceHandle": null,
+        "target": "c1_173"
+      },
+      {
+        "id": "c1_e168",
+        "source": "c1_173",
+        "sourceHandle": null,
+        "target": "c1_174"
+      },
+      {
+        "id": "c1_e169",
+        "source": "c1_174",
+        "sourceHandle": null,
+        "target": "c1_175"
+      },
+      {
+        "id": "c1_e170",
+        "source": "c1_175",
+        "sourceHandle": null,
+        "target": "c1_176"
+      },
+      {
+        "id": "c1_e171",
+        "source": "c1_176",
+        "sourceHandle": null,
+        "target": "c1_177"
+      },
+      {
+        "id": "c1_e172",
+        "source": "c1_177",
+        "sourceHandle": null,
+        "target": "c1_178"
+      },
+      {
+        "id": "c1_e173",
+        "source": "c1_178",
+        "sourceHandle": null,
+        "target": "c1_179"
+      },
+      {
+        "id": "c1_e174",
+        "source": "c1_179",
+        "sourceHandle": null,
+        "target": "c1_180"
+      },
+      {
+        "id": "c1_e175",
+        "source": "c1_158",
+        "sourceHandle": null,
+        "target": "c1_159"
+      },
+      {
+        "id": "c1_e176",
+        "source": "c1_182",
+        "sourceHandle": null,
+        "target": "c1_183"
+      },
+      {
+        "id": "c1_e177",
+        "source": "c1_183",
+        "sourceHandle": null,
+        "target": "c1_184"
+      },
+      {
+        "id": "c1_e178",
+        "source": "c1_184",
+        "sourceHandle": null,
+        "target": "c1_185"
+      },
+      {
+        "id": "c1_e179",
+        "source": "c1_185",
+        "sourceHandle": null,
+        "target": "c1_186"
+      },
+      {
+        "id": "c1_e180",
+        "source": "c1_186",
+        "sourceHandle": null,
+        "target": "c1_187"
+      },
+      {
+        "id": "c1_e181",
+        "source": "c1_187",
+        "sourceHandle": null,
+        "target": "c1_188"
+      },
+      {
+        "id": "c1_e182",
+        "source": "c1_188",
+        "sourceHandle": null,
+        "target": "c1_189"
+      },
+      {
+        "id": "c1_e183",
+        "source": "c1_189",
+        "sourceHandle": null,
+        "target": "c1_190"
+      },
+      {
+        "id": "c1_e184",
+        "source": "c1_190",
+        "sourceHandle": null,
+        "target": "c1_191"
+      },
+      {
+        "id": "c1_e185",
+        "source": "c1_191",
+        "sourceHandle": null,
+        "target": "c1_192"
+      },
+      {
+        "id": "c1_e186",
+        "source": "c1_192",
+        "sourceHandle": null,
+        "target": "c1_193"
+      },
+      {
+        "id": "c1_e187",
+        "source": "c1_193",
+        "sourceHandle": null,
+        "target": "c1_194"
+      },
+      {
+        "id": "c1_e188",
+        "source": "c1_194",
+        "sourceHandle": null,
+        "target": "c1_195"
+      },
+      {
+        "id": "c1_e189",
+        "source": "c1_195",
+        "sourceHandle": null,
+        "target": "c1_196"
+      },
+      {
+        "id": "c1_e190",
+        "source": "c1_196",
+        "sourceHandle": null,
+        "target": "c1_197"
+      },
+      {
+        "id": "c1_e191",
+        "source": "c1_197",
+        "sourceHandle": null,
+        "target": "c1_198"
+      },
+      {
+        "id": "c1_e192",
+        "source": "c1_198",
+        "sourceHandle": null,
+        "target": "c1_199"
+      },
+      {
+        "id": "c1_e193",
+        "source": "c1_199",
+        "sourceHandle": null,
+        "target": "c1_200"
+      },
+      {
+        "id": "c1_e194",
+        "source": "c1_200",
+        "sourceHandle": null,
+        "target": "c1_201"
+      },
+      {
+        "id": "c1_e195",
+        "source": "c1_201",
+        "sourceHandle": null,
+        "target": "c1_202"
+      },
+      {
+        "id": "c1_e196",
+        "source": "c1_202",
+        "sourceHandle": null,
+        "target": "c1_203"
+      },
+      {
+        "id": "c1_e197",
+        "source": "c1_181",
+        "sourceHandle": null,
+        "target": "c1_182"
+      },
+      {
+        "id": "c1_e198",
+        "source": "c1_205",
+        "sourceHandle": null,
+        "target": "c1_206"
+      },
+      {
+        "id": "c1_e199",
+        "source": "c1_206",
+        "sourceHandle": null,
+        "target": "c1_207"
+      },
+      {
+        "id": "c1_e200",
+        "source": "c1_207",
+        "sourceHandle": null,
+        "target": "c1_208"
+      },
+      {
+        "id": "c1_e201",
+        "source": "c1_208",
+        "sourceHandle": null,
+        "target": "c1_209"
+      },
+      {
+        "id": "c1_e202",
+        "source": "c1_209",
+        "sourceHandle": null,
+        "target": "c1_210"
+      },
+      {
+        "id": "c1_e203",
+        "source": "c1_210",
+        "sourceHandle": null,
+        "target": "c1_211"
+      },
+      {
+        "id": "c1_e204",
+        "source": "c1_211",
+        "sourceHandle": null,
+        "target": "c1_212"
+      },
+      {
+        "id": "c1_e205",
+        "source": "c1_212",
+        "sourceHandle": null,
+        "target": "c1_213"
+      },
+      {
+        "id": "c1_e206",
+        "source": "c1_213",
+        "sourceHandle": null,
+        "target": "c1_214"
+      },
+      {
+        "id": "c1_e207",
+        "source": "c1_214",
+        "sourceHandle": null,
+        "target": "c1_215"
+      },
+      {
+        "id": "c1_e208",
+        "source": "c1_215",
+        "sourceHandle": null,
+        "target": "c1_216"
+      },
+      {
+        "id": "c1_e209",
+        "source": "c1_216",
+        "sourceHandle": null,
+        "target": "c1_217"
+      },
+      {
+        "id": "c1_e210",
+        "source": "c1_217",
+        "sourceHandle": null,
+        "target": "c1_218"
+      },
+      {
+        "id": "c1_e211",
+        "source": "c1_218",
+        "sourceHandle": null,
+        "target": "c1_219"
+      },
+      {
+        "id": "c1_e212",
+        "source": "c1_204",
+        "sourceHandle": null,
+        "target": "c1_205"
+      },
+      {
+        "id": "c1_e213",
+        "source": "c1_219",
+        "sourceHandle": null,
+        "target": "c1_220"
+      },
+      {
+        "id": "c1_e214",
+        "source": "c1_222",
+        "sourceHandle": null,
+        "target": "c1_223"
+      },
+      {
+        "id": "c1_e215",
+        "source": "c1_223",
+        "sourceHandle": null,
+        "target": "c1_224"
+      },
+      {
+        "id": "c1_e216",
+        "source": "c1_224",
+        "sourceHandle": null,
+        "target": "c1_225"
+      },
+      {
+        "id": "c1_e217",
+        "source": "c1_221",
+        "sourceHandle": null,
+        "target": "c1_222"
+      },
+      {
+        "id": "c1_e218",
+        "source": "c1_220",
+        "sourceHandle": null,
+        "target": "c1_221"
+      },
+      {
+        "id": "c1_e219",
+        "source": "c1_228",
+        "sourceHandle": null,
+        "target": "c1_229"
+      },
+      {
+        "id": "c1_e220",
+        "source": "c1_229",
+        "sourceHandle": null,
+        "target": "c1_230"
+      },
+      {
+        "id": "c1_e221",
+        "source": "c1_230",
+        "sourceHandle": null,
+        "target": "c1_231"
+      },
+      {
+        "id": "c1_e222",
+        "source": "c1_231",
+        "sourceHandle": null,
+        "target": "c1_232"
+      },
+      {
+        "id": "c1_e223",
+        "source": "c1_232",
+        "sourceHandle": null,
+        "target": "c1_233"
+      },
+      {
+        "id": "c1_e224",
+        "source": "c1_233",
+        "sourceHandle": null,
+        "target": "c1_234"
+      },
+      {
+        "id": "c1_e225",
+        "source": "c1_234",
+        "sourceHandle": null,
+        "target": "c1_235"
+      },
+      {
+        "id": "c1_e226",
+        "source": "c1_235",
+        "sourceHandle": null,
+        "target": "c1_236"
+      },
+      {
+        "id": "c1_e227",
+        "source": "c1_236",
+        "sourceHandle": null,
+        "target": "c1_237"
+      },
+      {
+        "id": "c1_e228",
+        "source": "c1_237",
+        "sourceHandle": null,
+        "target": "c1_238"
+      },
+      {
+        "id": "c1_e229",
+        "source": "c1_238",
+        "sourceHandle": null,
+        "target": "c1_239"
+      },
+      {
+        "id": "c1_e230",
+        "source": "c1_227",
+        "sourceHandle": null,
+        "target": "c1_228"
+      },
+      {
+        "id": "c1_e231",
+        "source": "c1_226",
+        "sourceHandle": null,
+        "target": "c1_227"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "tutorial_create",
+      "tutorial_dialogue",
+      "tutorial_images",
+      "tutorial_simple_positions",
+      "tutorial_transitions",
+      "tutorial_music",
+      "tutorial_menus",
+      "menu3_done",
+      "tutorial_input"
+    ],
+    "codeNodeCount": 98
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

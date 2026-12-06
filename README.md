@@ -1,0 +1,40 @@
+# RenNode Studio
+
+Windows 네이티브(C++20 + Win32 + Direct2D + DirectWrite + Media Foundation)로 제작된 **Ren'Py 8.6 비주얼 노벨 노드 에디터**입니다.  
+외부 런타임·서드파티 라이브러리 의존성 없이 단일 네이티브 실행 파일로 동작합니다.
+
+## 주요 기능
+- **비주얼 노드 에디터**: 대사·선택지·변수·조건 분기·캐릭터/배경/애니메이션·오디오/비디오·메모·커스텀 코드 노드를 그래프로 구성 (노드 보기 / 분할 코드 보기 / 코드 보기 + 실시간 리사이즈 미니맵)
+- **실시간 스테이지 미리보기 & 플레이테스트**: 16:9 화면에서 캐릭터 드래그 배치, 타이핑/오디오/비디오 재생, 볼륨 조절 팝오버, 확대 플레이테스트 지원
+- **GUI 프리셋 에디터**: Ren'Py 공식 GUI 이미지 기반 타이틀·대화·저장/불러오기·기록·설정 화면 시각 편집
+- **로컬 플러그인 확장 (`# @rennode-*`)**: 플러그인 상단 주석 지시어만으로 커스텀 노드·속성 입력칸·GUI 레이어 자동 등록 및 내장 미리보기 지원 ([플러그인 가이드라인 요약](플러그인_제작_가이드라인_요약.md) / [상세 명세](PLUGIN_GUIDELINE.md))
+- **Code Doctor & 원클릭 빌드**: Ren'Py 스크립트 정적 진단·자동 수정 및 Ren'Py 8.6 SDK 연동 배포 게임 빌드
+- **GitHub 자동 업데이트 감지**: 앱 실행 시 최신 GitHub 릴리스를 감지하여 **지금 업데이트 / 다음에 다시 묻기 / 이 버전 유지** 선택 창 제공
+
+## 다운로드 및 설치
+[Releases](https://github.com/verylovefurry/RenNode-Studio/releases) 페이지에서 최신 `RenNodeStudio-Setup-*.exe` 설치 파일을 내려받아 설치하세요.
+
+## 소스에서 빌드 (Windows / MSVC)
+1. Visual Studio 2022 Build Tools (`Desktop development with C++`) 설치
+2. 앱 빌드:
+   ```bat
+   cd rennode-native
+   build.bat
+   ```
+3. 테스트 실행:
+   ```bat
+   cd rennode-native
+   test.bat
+   ```
+4. 네이티브 설치 프로그램 빌드:
+   ```bat
+   설치파일_빌드.bat
+   ```
+
+## 디렉터리 구조
+- `rennode-native/src/` — C++20 네이티브 스튜디오 소스 코드
+- `rennode-native/installer/` — 네이티브 Direct2D 설치/제거 프로그램
+- `rennode-native/tools/` — 포렌식 워터마크 분석 툴 (`RenNodeInspector`)
+- `rennode-native/tests/` — 컴파일러·파서·임포터·미디·플러그인·업데이터 단위/골든 테스트
+- `examples/` — 플러그인 예시 ([test_popup_plugin.rpy](examples/test_popup_plugin.rpy))
+- `PLUGIN_GUIDELINE.md`, `플러그인_제작_가이드라인_요약.md` — 플러그인 제작 가이드 문서

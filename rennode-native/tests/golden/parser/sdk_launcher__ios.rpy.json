@@ -1,0 +1,284 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\ios.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n    IOS_NO_RENIOS = 0\n    IOS_NO_DIRECTORY = 1\n    IOS_NO_PROJECT = 2\n    IOS_OK = 3\n\n    IOS_NO_RENIOS_TEXT = _(\"To build iOS packages, please download renios, unzip it, and place it into the Ren'Py directory. Then restart the Ren'Py launcher.\")\n    IOS_NO_DIRECTORY_TEXT = _(\"The directory in where Xcode projects will be placed has not been selected. Choose 'Select Directory' to select it.\")\n    IOS_NO_PROJECT_TEXT = _(\"There is no Xcode project corresponding to the current Ren'Py project. Choose 'Create Xcode Project' to create one.\")\n    IOS_OK_TEXT = _(\"An Xcode project exists. Choose 'Update Xcode Project' to update it with the latest game files, or use Xcode to build and install it.\")\n\n    IPHONE_TEXT = _(\"Attempts to emulate an iPhone.\\n\\nTouch input is emulated through the mouse, but only when the button is held down.\")\n    IPAD_TEXT = _(\"Attempts to emulate an iPad.\\n\\nTouch input is emulated through the mouse, but only when the button is held down.\")\n\n    IOS_SELECT_DIRECTORY_TEXT = _(\"Selects the directory where Xcode projects will be placed.\")\n    IOS_CREATE_PROJECT_TEXT = _(\"Creates an Xcode project corresponding to the current Ren'Py project.\")\n    IOS_UPDATE_PROJECT_TEXT = _(\"Updates the Xcode project with the latest game files. This must be done each time the Ren'Py project changes.\")\n    IOS_XCODE_TEXT = _(\"Opens the Xcode project in Xcode.\")\n\n    IOS_OPEN_DIRECTORY_TEXT = _(\"Opens the directory containing Xcode projects.\")\n\n    def find_renios():\n\n        global RENIOS_PATH\n\n        candidates = [ ]\n\n        RENIOS_PATH = os.path.join(config.renpy_base, \"renios\")\n\n        if os.path.isdir(RENIOS_PATH) and check_hash_txt(\"renios\"):\n            import sys\n            sys.path.insert(0, os.path.join(RENIOS_PATH, \"buildlib\"))\n        else:\n            RENIOS_PATH = None\n\n    find_renios()\n\n    if RENIOS_PATH:\n        import renios.create\n        import renios.image\n        import renios.interface\n\n    def IOSState():\n        if not RENIOS_PATH:\n            return IOS_NO_RENIOS\n        elif not persistent.xcode_projects_directory:\n            return IOS_NO_DIRECTORY\n        elif not os.path.exists(xcode_project()):\n            return IOS_NO_PROJECT\n        else:\n            return IOS_OK\n\n    def IOSStateText(state):\n        if state == IOS_NO_RENIOS:\n            return IOS_NO_RENIOS_TEXT\n        elif state == IOS_NO_DIRECTORY:\n            return IOS_NO_DIRECTORY_TEXT\n        elif state == IOS_NO_PROJECT:\n            return IOS_NO_PROJECT_TEXT\n        else:\n            return IOS_OK_TEXT\n\n    def IOSIfState(state, needed, action):\n        \"\"\"\n        If `state` is `needed` or better, `action` is returned. Otherwise,\n        returns None, disabling the button.\n        \"\"\"\n\n        if state >= needed:\n            return action\n        else:\n            return None\n\n    xcode_name_cache = { }\n\n    def xcode_name(s):\n        \"\"\"\n        Returns a version of `s` that's safe to use in Xcode.\n        \"\"\"\n\n        if s in xcode_name_cache:\n            return xcode_name_cache[s]\n\n        s = re.sub(r'[^\\w\\-\\.]', '', s)\n        xcode_name_cache[s] = s\n        return s\n\n    def xcode_project(p=None, target=None):\n        \"\"\"\n        Return the path to the Xcode project corresponding to `p`, or the current\n        project if `p` is None\n        \"\"\"\n\n        if target is not None:\n            return target\n\n        if p is None:\n            p = project.current\n\n        if persistent.xcode_projects_directory is None:\n            raise Exception(\"The Xcode projects directory has not been set.\")\n\n        return os.path.join(persistent.xcode_projects_directory, xcode_name(p.name))\n\n    def ios_create(p=None, gui=True, target=None):\n        if p is None:\n            p = project.current\n        p.update_dump(force=True, gui=gui)\n\n        name = p.dump.get(\"name\", None) or project.name\n        version = p.dump.get(\"version\", None) or \"0.0\"\n\n        dest = xcode_project(p, target)\n\n        if gui:\n            iface = MobileInterface(\"ios\")\n        else:\n            iface = renios.interface.Interface()\n\n        if os.path.exists(dest):\n            if not iface.yesno(_(\"The Xcode project already exists. Would you like to rename the old project, and replace it with a new one?\")):\n                return\n\n            i = 0\n            while True:\n                i += 1\n                backup = dest + \".\" + str(i)\n                if not os.path.exists(backup):\n                    break\n\n            os.rename(dest, backup)\n\n        renios.create.create_project(iface, dest, name, version)\n\n        ios_populate(p, gui=gui, target=target)\n\n\n    def eliminate_pycache(directory):\n        \"\"\"\n        Eliminates the __pycache__ directory, and moves the files in it up a level,\n        renaming them to remove the cache tag.\n        \"\"\"\n\n        print(\"Eliminating __pycache__...\")\n\n        import pathlib\n        import sys\n\n        paths = list(pathlib.Path(directory).glob(\"**/__pycache__/*.pyc\"))\n\n        for p in paths:\n            name = p.stem.partition(\".\")[0]\n            p.rename(p.parent.parent / (name + \".pyc\"))\n\n        paths = list(pathlib.Path(directory).glob(\"**/__pycache__\"))\n\n        for p in paths:\n            p.rmdir()\n\n\n    def ios_populate(p=None, gui=True, target=None):\n        \"\"\"\n        This actually builds the package.\n        \"\"\"\n\n        import shutil\n\n        if p is None:\n            p = project.current\n\n        dist = os.path.join(xcode_project(p, target), \"base\")\n\n        if os.path.exists(dist):\n            shutil.rmtree(dist)\n\n        if gui:\n            reporter = distribute.GuiReporter()\n        else:\n            reporter = distribute.TextReporter()\n\n        distribute.Distributor(p,\n            reporter=reporter,\n            packages=[ 'ios' ],\n            build_update=False,\n            noarchive=True,\n            packagedest=dist,\n            report_success=False,\n            )\n\n        eliminate_pycache(dist)\n\n        main_fn = os.path.join(dist, \"main.py\")\n\n        for fn in os.listdir(dist):\n            if fn.endswith(\".py\"):\n                py_fn = os.path.join(dist, fn)\n                break\n        else:\n            raise Exception(\"Could not find a .py file.\")\n\n        with open(py_fn, \"r\") as py_f:\n            with open(main_fn, \"w\") as main_f:\n                for l in py_f:\n                    if l.startswith(\"#!\"):\n                        continue\n\n                    main_f.write(l)\n\n        os.unlink(py_fn)\n\n        ios_image(p, \"ios-icon.png\", \"Media.xcassets/AppIcon.appiconset\", True, target)\n        # ios_image(p, \"ios-launchimage.png\", \"Media.xcassets/LaunchImage.launchimage\", False, target)\n\n    def ios_image(p, source, destination, scale, target):\n        source = os.path.join(p.path, source)\n        destination = os.path.join(xcode_project(p, target), destination)\n\n        renios.image.generate(source, destination, scale)\n\n\n    def launch_xcode():\n        dist = xcode_project(None)\n\n        if not os.path.exists(dist):\n            return\n\n        for fn in os.listdir(dist):\n            if fn.endswith(\".xcodeproj\"):\n                xcodeproj = os.path.join(dist, fn)\n                subprocess.call([ 'open', xcodeproj ])\n\n                break\n\nscreen ios:\n\n    default tt = Tooltip(None)\n    $ state = IOSState()\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"iOS: [project.current.display_name!q]\")\n\n            add HALF_SPACER\n\n            hbox:\n\n                # Left side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Emulation:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has hbox:\n                                spacing 15\n\n                            textbutton _(\"iPhone\"):\n                                action LaunchEmulator(\"ios-touch\", \"small phone touch ios mobile\")\n                                hovered tt.Action(IPHONE_TEXT)\n\n                            textbutton _(\"iPad\"):\n                                action LaunchEmulator(\"ios-touch\", \"medium tablet touch ios mobile\")\n                                hovered tt.Action(IPAD_TEXT)\n\n\n                    add SPACER\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Build:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has vbox\n\n                            textbutton _(\"Select Xcode Projects Directory\"):\n                                action IOSIfState(state, IOS_NO_DIRECTORY, Jump(\"select_xcode_projects_directory\"))\n                                hovered tt.Action(IOS_SELECT_DIRECTORY_TEXT)\n\n                            textbutton _(\"Create Xcode Project\"):\n                                action IOSIfState(state, IOS_NO_PROJECT, Jump(\"create_xcode_project\"))\n                                hovered tt.Action(IOS_CREATE_PROJECT_TEXT)\n\n                            textbutton _(\"Update Xcode Project\"):\n                                action IOSIfState(state, IOS_NO_PROJECT, Jump(\"update_xcode_project\"))\n                                hovered tt.Action(IOS_UPDATE_PROJECT_TEXT)\n\n                            if renpy.macintosh:\n                                textbutton _(\"Launch Xcode\"):\n                                    action IOSIfState(state, IOS_OK, launch_xcode)\n                                    hovered tt.Action(IOS_XCODE_TEXT)\n\n                            add SPACER\n\n                            textbutton _(\"Force Recompile\") action DataToggle(\"force_recompile\") style \"l_checkbox\"\n\n                    add SPACER\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Other:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has vbox\n\n                            textbutton _(\"Open Xcode Projects Directory\"):\n                                action IOSIfState(state, IOS_NO_PROJECT, OpenDirectory(persistent.xcode_projects_directory, absolute=True))\n                                hovered tt.Action(IOS_OPEN_DIRECTORY_TEXT)\n\n\n                # Right side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        add SPACER\n\n                        text _(\"There are known issues with the iOS simulator on Apple Silicon. Please test on x86_64 or iOS devices.\")\n\n                        add SPACER\n\n                        if tt.value:\n                            text tt.value\n                        else:\n                            text IOSStateText(state)\n\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n\ninit python:\n\n    def ios_create_command():\n        ap = renpy.arguments.ArgumentParser()\n        ap.add_argument(\"project\", help=\"The path to the Ren'Py project.\")\n        ap.add_argument(\"destination\", help=\"The path to the iOS project that will be created.\")\n\n        args = ap.parse_args()\n\n        if not RENIOS_PATH:\n            raise SystemExit(\"iOS support (renios) is not available. Please download renios through the launcher or from the website, and try again.\")\n\n        p = project.Project(args.project)\n\n        ios_create(p, False, args.destination)\n\n        return False\n\n    renpy.arguments.register_command(\"ios_create\", ios_create_command)\n\n\n    def ios_populate_command():\n        ap = renpy.arguments.ArgumentParser()\n        ap.add_argument(\"project\", help=\"The path to the Ren'Py project.\")\n        ap.add_argument(\"destination\", help=\"The path to the iOS project that will be created.\")\n\n        args = ap.parse_args()\n\n        if not RENIOS_PATH:\n            raise SystemExit(\"iOS support (renios) is not available. Please download renios through the launcher or from the website, and try again.\")\n\n        p = project.Project(args.project)\n\n        ios_populate(p, False, args.destination)\n\n        return False\n\n    renpy.arguments.register_command(\"ios_populate\", ios_populate_command)",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "ios",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "RENIOS_PATH is None"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "$ interface.yesno(_(\"Before packaging iOS apps,…",
+          "code": "$ interface.yesno(_(\"Before packaging iOS apps, you'll need to download renios, Ren'Py's iOS support. Would you like to download renios now?\"), no=Jump(\"front_page\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "$ add_dlc(\"renios\", restart=True)",
+          "code": "$ add_dlc(\"renios\", restart=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "call screen ios",
+          "code": "call screen ios"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "select_xcode_projects_directory",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    interface.interaction(_(\"XCODE PROJECTS DIRECTORY\"), _(\"Please choose the Xcode Projects Directory using the directory chooser.\\n{b}The directory chooser may have opened behind this window.{/b}\"))\n\n    path, is_default = choose_directory(persistent.xcode_projects_directory)\n\n    if is_default:\n        interface.info(_(\"Ren'Py has set the Xcode Projects Directory to:\"), \"[path!q]\", path=path)\n\n    persistent.xcode_projects_directory = path"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "ios"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "create_xcode_project",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "$ ios_create(None, True)",
+          "code": "$ ios_create(None, True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "ios"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "update_xcode_project",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "$ ios_populate(None, True)",
+          "code": "$ ios_populate(None, True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "ios"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "ios",
+      "select_xcode_projects_directory",
+      "create_xcode_project",
+      "update_xcode_project"
+    ],
+    "codeNodeCount": 6
+  },
+  "newCharacters": []
+}

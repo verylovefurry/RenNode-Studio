@@ -1,0 +1,948 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\indepth_character.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# This file demonstrates how Character objects can be used to customize the\n# display of text.\ninit python:\n    config.searchpath.append(\"../launcher/game/fonts\")",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "demo_character",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "show example characters",
+          "code": "show example characters"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We've already seen how to define a Character in Ren'Py. But I want to go into a bit more detail as to what a Character is.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define e_shout = Character(\"Eileen\", who_color=\"#c8ffc8\", what_size=34)\n    define e_whisper = Character(\"Eileen\", who_color=\"#c8ffc8\", what_size=18)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here are couple of additional characters.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each statement creates a Character object, and gives it a single argument, a name. If the name is None, no name is displayed.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This can be followed by named arguments that set properties of the character. A named argument is a property name, an equals sign, and a value.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Multiple arguments should be separated with commas, like they are here. Let's see those characters in action.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e_shout \"I can shout!\"\n\n    e_whisper \"And I can speak in a whisper.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This example shows how the name Character is a bit of a misnomer. Here, we have multiple Characters in use, but you see it as me speaking.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It's best to think of a Character as repesenting a name and style, rather than a single person.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 295
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are a lot of properties that can be given to Characters, most of them prefixed styles.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 295
+        },
+        "data": {
+          "title": "e \"Properties beginning with window apply to th…",
+          "code": "e \"Properties beginning with window apply to the textbox, those with what apply to the dialogue, and those with who to the name of Character speaking.\" id demo_character_7e0d75aa"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you leave a prefix out, the style customizes the name of the speaker.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are quite a few different properties that can be set this way. Here are some of the most useful.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 470
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define e1 = Character(\"Eileen\", window_background=\"gui/startextbox.png\")\n\n    e1 \"The window_background property sets the image that's used for the background of the textbox, which should be the same size as the default in gui/textbox.png.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 470
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define e1a = Character(\"Eileen\", window_background=None)\n\n    e1a \"If it's set to None, the textbox has no background window.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 470
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define e2 = Character(\"Eileen\", who_color=\"#c8ffc8\", what_color=\"#ffc8c8\")\n\n    e2 \"The who_color and what_color properties set the color of the character's name and dialogue text, respectively.\"\n\n    e2 \"The colors are strings containing rgb hex codes, the same sort of colors understood by a web browser.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 470
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define e3 = Character(\"Eileen\", who_font=\"Roboto-Regular.ttf\", what_font=\"Roboto-Light.ttf\")\n\n    e3 \"Similarly, the who_font and what_font properties set the font used by the different kinds of text.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 470
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define e4 = Character(\"Eileen\", who_bold=True, what_italic=True, what_size=20)\n\n    e4 \"Setting the who_bold, what_italic, and what_size properties makes the name bold, and the dialogue text italic at a size of 20 pixels.\"\n\n    e4 \"Of course, the what_bold, who_italic and who_size properties also exist, even if they're not used here.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 645
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define e5 = Character(\"Eileen\", what_outlines=[( 1, \"#008000\", 0, 0 )] )\n\n    e5 \"The what_outlines property puts an outline around the text.\"\n\n    e5 \"It's a little complicated since it takes a list with a tuple in it, with the tuple being four things in parenthesis, and the list the square brackets around them.\"\n\n    e5 \"The first number is the size of the outline, in pixels. That's followed by a string giving the hex-code of the color of the outline, and the x and y offsets.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 645
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define e6 = Character(\"Eileen\", what_outlines=[( 0, \"#808080\", 2, 2 )] )\n\n    e6 \"When the outline size is 0 and the offsets are given, what_outlines can also act as a drop-shadow behind the text.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 645
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define e7 = Character(\"Eileen\", what_xalign=0.5, what_textalign=0.5, what_layout='subtitle')\n\n    e7 \"The what_xalign and what_textalign properties control the alignment of text, with 0.0 being left, 0.5 being center, and 1.0 being right.\"\n\n    e7 \"The what_xalign property controls where all the text itself is placed within the textbox, while what_textalign controls where rows of text are placed relative to each other.\"\n\n    e7 \"Generally you'll want to to set them both what_xalign and what_textalign to the same value.\"\n\n    e7 \"Setting what_layout to 'subtitle' puts Ren'Py in subtitle mode, which tries to even out the length of every line of text in a block.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 645
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "These properties can be combined to achieve many different effects.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 645
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    define e8 = Character(\n        None,\n        window_background = None,\n\n        what_size=28,\n        what_outlines=[( 1, \"#008000\", 0, 0 )],\n        what_xalign=0.5,\n        what_textalign=0.5,\n        what_layout='subtitle')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "This example hides the background and shows dialogue centered and outlined, as if the game is being subtitled.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 820
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 820
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 820
+        },
+        "data": {
+          "title": "example small:",
+          "code": "example small:\n\n    define e9 = Character(\"Eileen\", what_prefix='\"', what_suffix='\"')\n\n    e9 \"There are two interesting non-style properties, what_prefix and what_suffix. These can put text at the start and end of a line of dialogue.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 820
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    define l8 = Character(kind=e8, what_outlines=[( 1, \"#c00000\", 0, 0 )] )"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 820
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By using kind, you can copy properties from one character to another, changing only what you need to.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 820
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 820
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 995
+        },
+        "data": {
+          "title": "scene bg cave",
+          "code": "scene bg cave"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 995
+        },
+        "data": {
+          "title": "show lucy happy",
+          "code": "show lucy happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 995
+        },
+        "data": {
+          "title": "with slideleft",
+          "code": "with slideleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 995
+        },
+        "data": {
+          "speakerId": "imp_char3",
+          "text": "Like this! Finally I get some more dialogue around here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 995
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 995
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 995
+        },
+        "data": {
+          "title": "with slideawayleft",
+          "code": "with slideawayleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1170
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define narrator = Character(what_italic=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1170
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The last thing you have to know is that there's a special character, narrator, that speaks narration. Got it?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1170
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I think I do.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1170
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 1170
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_43",
+        "sourceHandle": null,
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_44",
+        "sourceHandle": null,
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_45",
+        "sourceHandle": null,
+        "target": "c1_46"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "demo_character"
+    ],
+    "codeNodeCount": 29
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    },
+    {
+      "id": "imp_char2",
+      "displayName": "e8",
+      "codeId": "e8",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    },
+    {
+      "id": "imp_char3",
+      "displayName": "l8",
+      "codeId": "l8",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

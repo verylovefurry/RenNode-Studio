@@ -1,0 +1,226 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\preferences.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ndefault persistent.show_edit_funcs = True\n\ndefault persistent.use_console = False\n\ndefault persistent.lint_options = set()\n\ndefault persistent.use_web_doc = False\n\ndefault persistent.show_tutorial_projects = True\n\ninit python:\n    from math import ceil\n\n    def scan_translations(piglatin=True):\n\n        languages = renpy.known_languages()\n\n        if not languages:\n            return None\n\n        languages.remove(\"piglatin\")\n\n        rv = [(i, renpy.translate_string(\"{#language name and font}\", i)) for i in languages ]\n        rv.sort(key=lambda a : renpy.filter_text_tags(a[1], allow=[]).lower())\n\n        rv.insert(0, (None, \"English\"))\n\n        if piglatin:\n            rv.append((\"piglatin\", \"Igpay Atinlay\"))\n\n        bound = ceil(len(rv)/3.)\n        return (rv[:bound], rv[bound:2*bound], rv[2*bound:])\n\n    class RestartAtPreferences(Action):\n        def __call__(self):\n            renpy.session[\"launcher_start_label\"] = \"preferences\"\n            renpy.utter_restart()\n\n    class EnsureProjectsTxt(Action):\n        \"\"\"\n        Ensures the projects.txt file exists before it's opened.\n        \"\"\"\n\n        def __call__(self):\n            fn = os.path.join(project.manager.projects_directory, \"projects.txt\")\n\n            if os.path.exists(fn):\n                return\n\n            with open(fn, \"w\") as f:\n                f.write(\"\"\"\\\n# This file can be used to add projects not in the projects directory\n# by listing the full path to each project, one per line.\n\n\"\"\")\n\ndefault persistent.force_new_tutorial = False\n\ndefault persistent.sponsor_message = True\n\ndefault persistent.daily_update_check = True\n\ndefault persistent.daily_update_check_once = False\n\n# Keep the default update check from triggering until tomorrow.\ndefault persistent.last_update_check = datetime.date.today()\n\n# Should we try to skip the splashscreen?\ndefault persistent.skip_splashscreen = False\n\n# Should we prefer rpu updates?\ndefault persistent.prefer_rpu = True\n\ninit python:\n    if not persistent.daily_update_check_once:\n        persistent.daily_update_check_once = True\n        persistent.daily_update_check = True\n\ndefault preference_tab = \"general\"\n\ndefine preference_tabs = (\n    (\"general\", _(\"General\")),\n    (\"options\", _(\"Options\")),\n    (\"theme\", _(\"Theme\")),\n    (\"install\", _(\"Install Libraries\")),\n    (\"actions\", _(\"Actions\")),\n    (\"lint\", _(\"Lint\")),\n)\n\nscreen preferences():\n\n    default translations = scan_translations()\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n        alt \"Preferences\"\n\n        window:\n\n            has vbox\n\n            label _(\"Launcher Preferences\")\n\n            add HALF_SPACER\n\n            hbox:\n\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONETHIRD\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    add HALF_SPACER\n\n                    for i, l in preference_tabs:\n                        textbutton l id f\"pref_{i}_btn\" action SetVariable(\"preference_tab\", i) style \"l_list\"\n\n                if preference_tab == \"general\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n\n                        add SEPARATOR2\n\n\n                        frame:\n                            style \"l_indent\"\n\n                            has vbox\n\n                            text _(\"Projects Directory:\")\n\n                            add HALF_SPACER\n\n\n                            frame style \"l_indent\":\n                                if persistent.projects_directory:\n                                    textbutton _(\"[persistent.projects_directory!q]\"):\n                                        action Jump(\"projects_directory_preference\")\n                                        alt _(\"Projects directory: [text]\")\n                                else:\n                                    textbutton _(\"Not Set\"):\n                                        action Jump(\"projects_directory_preference\")\n                                        alt _(\"Projects directory: [text]\")\n\n                        add SPACER\n\n                        # Text editor selection.\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Text Editor:\")\n\n                            add HALF_SPACER\n\n                            frame style \"l_indent\":\n                                textbutton (persistent.editor or _(\"Not Set\")) action Jump(\"editor_preference\") alt _(\"Text editor: [text]\")\n\n                        add SPACER\n\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Language:\")\n\n                            add HALF_SPACER\n\n                            hbox:\n                                for tran in translations:\n                                    vbox:\n                                        for tlid, tlname in tran:\n                                            textbutton tlname:\n                                                id f\"pref_change_language_btn_{tlid}\"\n                                                xmaximum (TWOTHIRDS//3)\n                                                action [Language(tlid), project.SelectTutorial(True)]\n                                                style \"l_list\"\n\n                elif preference_tab == \"options\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Navigation Options:\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Include private names\") style \"l_checkbox\" action ToggleField(persistent, \"navigate_private\")\n                            textbutton _(\"Include library names\") style \"l_checkbox\" action ToggleField(persistent, \"navigate_library\")\n\n                        add SPACER\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Game Options:\")\n\n                            add HALF_SPACER\n\n                            if renpy.windows or renpy.macintosh:\n                                textbutton _(\"Console output\") style \"l_checkbox\" action ToggleField(persistent, \"use_console\")\n\n                            textbutton _(\"Skip splashscreen\") style \"l_checkbox\" action ToggleField(persistent, \"skip_splashscreen\")\n\n                        add SPACER\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Launcher Options:\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Show edit file section\") style \"l_checkbox\" action ToggleField(persistent, \"show_edit_funcs\")\n                            textbutton _(\"Show tutorial projects\") style \"l_checkbox\" action ToggleField(persistent, \"show_tutorial_projects\")\n                            textbutton _(\"Large fonts\") style \"l_checkbox\" action [ ToggleField(persistent, \"large_print\"), renpy.utter_restart ]\n\n                            if interface.local_doc_exists:\n                                textbutton _(\"Prefer the web documentation\") style \"l_checkbox\" action ToggleField(persistent, \"use_web_doc\")\n\n                            textbutton _(\"Sponsor message\") style \"l_checkbox\" action ToggleField(persistent, \"sponsor_message\")\n\n                            textbutton _(\"Restore window position\") style \"l_checkbox\" action Preference(\"restore window position\", \"toggle\")\n\n                            if ability.can_update:\n                                textbutton _(\"Daily check for update\") style \"l_checkbox\" action [ToggleField(persistent, \"daily_update_check\"), SetField(persistent, \"last_update_check\", None)] selected persistent.daily_update_check\n                                textbutton _(\"Prefer RPU updates\") style \"l_checkbox\" action ToggleField(persistent, \"prefer_rpu\")\n\n                elif preference_tab == \"theme\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Launcher Theme:\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Default theme\") id \"pref_theme_default_btn\" style \"l_checkbox\" action [SetField(persistent, \"theme\", None), RestartAtPreferences() ]\n                            textbutton _(\"Dark theme\") id \"pref_theme_dark_btn\" style \"l_checkbox\" action [SetField(persistent, \"theme\", \"dark\"), RestartAtPreferences()]\n                            textbutton _(\"Custom theme\") id \"pref_theme_custom_btn\" style \"l_checkbox\" action [SetField(persistent, \"theme\", \"custom\"), RestartAtPreferences()]\n\n                            add SPACER\n\n                            $ skins_url = interface.get_doc_url(\"skins.html\")\n\n                            text _(\"Information about creating a custom theme can be found {a=[skins_url]}in the Ren'Py Documentation{/a}.\")\n\n                elif preference_tab == \"install\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Install Libraries:\")\n\n                            add HALF_SPACER\n\n                            use install_preferences\n\n                elif preference_tab == \"actions\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Actions:\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Open launcher project\") style \"l_nonbox\" action [ project.Select(\"launcher\"), Jump(\"front_page\") ]\n                            textbutton _(\"Open projects.txt\"):\n                                style \"l_nonbox\"\n                                if project.manager.projects_directory:\n                                    action [\n                                        EnsureProjectsTxt(),\n                                        editor.EditAbsolute(os.path.join(project.manager.projects_directory, \"projects.txt\"))\n                                    ]\n\n                            textbutton _(\"Reset window size\") style \"l_nonbox\" action Preference(\"display\", 1.0)\n                            textbutton _(\"Clean temporary files\") style \"l_nonbox\" action Jump(\"clean_tmp\")\n\n                elif preference_tab == \"lint\":\n\n                    frame:\n                        style \"l_indent\"\n                        xmaximum TWOTHIRDS\n                        xfill True\n\n                        has vbox\n\n                        add SEPARATOR2\n\n                        frame:\n                            style \"l_indent\"\n                            has vbox\n\n                            text _(\"Lint toggles:\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Check for orphan/obsolete translations\"):\n                                style \"l_checkbox\"\n                                action InvertSelected(ToggleSetMembership(persistent.lint_options, \"--no-orphan-tl\"))\n                            textbutton _(\"Check parameters shadowing reserved names\"):\n                                style \"l_checkbox\"\n                                action ToggleSetMembership(persistent.lint_options, \"--reserved-parameters\")\n                            textbutton _(\"Print block, word, and character counts by speaking character.\"):\n                                style \"l_checkbox\"\n                                action ToggleSetMembership(persistent.lint_options, \"--by-character\")\n                            textbutton _(\"Unclosed text tags\"):\n                                style \"l_checkbox\"\n                                action ToggleSetMembership(persistent.lint_options, \"--check-unclosed-tags\")\n                            textbutton _(\"Show all unreachable blocks and orphaned translations.\"):\n                                style \"l_checkbox\"\n                                action ToggleSetMembership(persistent.lint_options, \"--all-problems\")\n\n\n    textbutton _(\"Return\") id \"return_btn\" action Jump(\"front_page\") style \"l_left_button\"\n\nscreen choose_language():\n    default local_lang = _preferences.language\n    default chosen_lang = _preferences.language\n    default translations = scan_translations(piglatin=False)\n\n    add BACKGROUND\n\n    vbox:\n        xalign .5\n        yalign .5\n\n        fixed:\n            ysize 0\n\n            text renpy.translate_string(_(\"{#in language font}Welcome! Please choose a language\"), local_lang):\n                xalign .5\n                yanchor 1.0\n                ypos 1.0\n\n                style \"l_label_text\"\n\n                size 36\n                textalign .5\n                layout \"subtitle\"\n\n        add SPACER\n        add SPACER\n\n        hbox:\n            xalign .5\n            for tran in translations:\n                vbox:\n                    for tlid, tlname in tran:\n                        textbutton tlname:\n                            xmaximum (TWOTHIRDS//3)\n                            action [ SetScreenVariable(\"chosen_lang\", tlid), Language(tlid), project.SelectTutorial(True), Return() ]\n                            hovered SetScreenVariable(\"local_lang\", tlid)\n                            unhovered SetScreenVariable(\"local_lang\", chosen_lang)\n                            style \"l_list\"\n                            text_xalign .5\n\n        add SPACER\n        add SPACER\n\n        $ lang_name = renpy.translate_string(\"{#language name and font}\", local_lang)\n\n        fixed:\n            ysize 0\n\n            textbutton renpy.translate_string(_(\"{#in language font}Start using Ren'Py in [lang_name]\"), local_lang):\n                xalign .5\n                action [Language(chosen_lang), project.SelectTutorial(True), Return()]\n                style \"l_default\"\n                text_style \"l_default\"\n\n                text_size 30\n                text_textalign .5\n                text_layout \"subtitle\"\n\ntranslate None strings:\n    # game/new_project.rpy:77\n    old \"{#language name and font}\"\n    new \"English\"",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "clean_tmp",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    installer.processing(_(\"Cleaning temporary files...\"))\n    installer._clean(\"renpy:tmp\", 0)\n    time.sleep(0.5)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "preferences"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "projects_directory_preference",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "choose_projects_directory"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "preferences"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "preferences",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "call screen preferences",
+          "code": "call screen preferences"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "preferences"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "choose_language",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "call screen choose_language",
+          "code": "call screen choose_language"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "clean_tmp",
+      "projects_directory_preference",
+      "preferences",
+      "choose_language"
+    ],
+    "codeNodeCount": 3
+  },
+  "newCharacters": []
+}

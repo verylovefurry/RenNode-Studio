@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00performance.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# This contains the performance monitoring screen.\ninit python:\n\n    def _clear_performance():\n        renpy.display.interface.frame_times[:] = [ ]\n\nscreen _performance:\n    layer config.interface_layer\n\n    on \"show\" action Function(_clear_performance)\n\n    python:\n\n        frame_times = renpy.display.interface.frame_times\n\n\n        if len(frame_times) < 11:\n\n            fps = 0.0\n            cur_time = 0\n            max_time = 0\n\n        else:\n\n            ift = [ (j - i) for i, j in zip(frame_times, frame_times[1:]) ]\n\n            fps = 1.0 / (sum(ift[-10:]) / 10.0)\n\n            cur_time = ift[-1] * 1000\n            max_time = max(ift) * 1000\n\n        renderer = renpy.get_renderer_info()[\"renderer\"]\n\n    zorder 1000\n\n    drag:\n        draggable True\n        focus_mask None\n        xpos 0\n        ypos 0\n\n        frame:\n            style_prefix \"_performance\"\n            style \"empty\"\n            background \"#0004\"\n            xpadding 5\n            ypadding 5\n            xminimum 150\n\n            vbox:\n                text \"[fps:.1f] fps\\n[cur_time:.3f] ms\\n[max_time:.3f] ms max\\n[renderer]\":\n                    style \"_default\"\n                    color \"#fff\"\n                    size gui._scale(14)\n\n                if _preferences.gl_powersave:\n                    $ mode = \"powersave\"\n                else:\n                    $ mode = \"performance\"\n\n                textbutton \"[mode]\":\n                    style \"_default\"\n                    action Preference(\"gl powersave\", \"toggle\")\n                    text_color \"#ddd\"\n                    text_hover_color \"#fff\"\n                    text_size gui._scale(14)\n\ninit -1010 python:\n    config.per_frame_screens.append(\"_performance\")",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

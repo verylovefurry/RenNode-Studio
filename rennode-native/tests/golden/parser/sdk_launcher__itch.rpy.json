@@ -1,0 +1,89 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\itch.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n\n    def find_itch_butler():\n\n        import requests\n\n        if renpy.windows:\n            platform = \"windows-amd64\"\n            exe = \"butler.exe\"\n        elif renpy.macintosh:\n            platform = \"darwin-amd64\"\n            exe = \"butler\"\n        else:\n            platform = \"linux-amd64\"\n            exe = \"butler\"\n\n        dn = os.path.join(config.renpy_base, \"tmp\", \"butler-\" + platform)\n        zip = os.path.join(dn, \"butler.zip\")\n        exe = os.path.join(dn, exe)\n\n        if os.path.exists(exe):\n            return exe\n\n        interface.processing(_(\"Downloading the itch.io butler.\"))\n\n        try:\n            os.makedirs(dn)\n        except Exception:\n            pass\n\n        with interface.error_handling(_(\"Downloading the itch.io butler.\")):\n            url = \"https://broth.itch.zone/butler/{}/LATEST/archive/default\".format(platform)\n\n            response = requests.get(url, headers={'User-Agent' : \"Renpy\"}, proxies=renpy.proxies)\n\n            with open(zip, \"wb\") as f:\n                f.write(response.content)\n\n        import zipfile\n\n        with zipfile.ZipFile(zip) as zf:\n            zf.extractall(dn)\n\n        try:\n            os.chmod(exe, 0o755)\n        except Exception:\n            pass\n\n        return exe",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "itch",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "build_update_dump"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    butler = find_itch_butler()\n\n    build = project.current.dump[\"build\"]\n\n    destination = build[\"destination\"]\n    parent = os.path.dirname(project.current.path)\n    destination = os.path.join(parent, destination)\n\n    version = build[\"version\"]\n\n    if not os.path.exists(destination):\n        interface.error(\n            _(\"The built distributions could not be found. Please choose 'Build' and try again.\"),\n            label=\"build_distributions\"\n            )\n\n    # A list of full filename, channel tuples.\n    files = [ ]\n\n    for fn in os.listdir(destination):\n\n        for pattern, channel in reversed(build['itch_channels'].items()):\n            if fnmatch.fnmatch(fn, pattern):\n                break\n        else:\n            continue\n\n        fn = os.path.join(destination, fn)\n        files.append((fn, channel))\n\n    if not os.path.exists(destination):\n        interface.error(\n            _(\"No uploadable files were found. Please choose 'Build' and try again.\"),\n            label=\"build_distributions\"\n            )\n\n    if not butler:\n        interface.error(\n            _(\"The butler program was not found.\"),\n            _(\"Please install the itch.io app, which includes butler, and try again.\"),\n            label=\"build_distributions\"\n            )\n\n    itch_project = project.current.dump[\"build\"].get(\"itch_project\", None)\n\n    if itch_project is None or (\"/\" not in itch_project):\n        interface.error(\n            _(\"The name of the itch project has not been set.\"),\n            _(\"Please {a=https://itch.io/game/new}create your project{/a}, then add a line like \\n{vspace=5}define build.itch_project = \\\"user-name/game-name\\\"\\n{vspace=5} to options.rpy.\"),\n            label=\"build_distributions\"\n            )\n\n    cc = ConsoleCommand()\n\n    for filename, channel in files:\n\n        cc.add(\n            butler,\n            \"push\",\n            filename,\n            itch_project + \":\" + channel,\n            \"--userversion\",\n            build[\"version\"],\n            )\n\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "build_distributions"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "itch"
+    ],
+    "codeNodeCount": 1
+  },
+  "newCharacters": []
+}

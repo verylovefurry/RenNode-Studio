@@ -1,0 +1,13 @@
+{
+  "normalizeChanged": false,
+  "scriptFiles": [
+    "script.rpy"
+  ],
+  "fontPatch": {},
+  "varNameMap": {
+    "루프 1회차": "v_1",
+    "에일린 호감도": "v_pnuc6n",
+    "루프 횟수": "v_gpmhak",
+    "플레이어 이름": "v_njwwr"
+  }
+}

@@ -1,0 +1,685 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\indepth_text.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# This file demonstrates some of the text-layout and handling\n# capabilities of Ren'Py.\ninit 1:\n    define eslow = Character(kind=e, what_slow_cps=20)",
+    "epilogue": "# label demo_text:\n#\n#     e \"Ren'Py gives you quite a bit of control over how text appears.\"\n#\n#     e \"Text tags let us control the appearance of text that is shown to the user.\"\n#\n#     e \"Text tags can make text {b}bold{/b}, {i}italic{/i}, {s}struckthrough{/s}, or {u}underlined{/u}.\"\n#\n#     e \"They can make the font size {size=+12}bigger{/size} or {size=-8}smaller{/size}.\"\n#\n#     e \"They let you pause{w} the display of the text, optionally with{p}line breaks.\"\n#\n#     e \"They let you include images inside text{image=exclamation.png} Neat{image=exclamation.png}\"\n#\n#     e \"We can pause the text for a short time, and have it auto-advance.{w=1} Just like that.\"\n#\n#     eslow \"We can even have the text auto-advance,{nw}\"\n#\n#     with flashbulb\n#     extend \" when we reach the end of a block of text, in slow text mode.\"\n#\n#     e \"They can change the {color=#f00}color{/color} {color=#ff0}of{/color} {color=#0f0}the{/color} {color=#0ff}text{/color}.\"\n#\n#     # e \"There are also bold, italic, strikethrough, and underline style properties, which can be styled onto any text.\"\n#\n#     e \"The kerning tag lets you adjust the spacing between characters.\\n{k=.5}The spacing between characters can be increased.{/k}\\n{k=-.5}The spacing between characters can be decreased.{/k}\"\n#\n#     eruby \"You are able to write ruby text, which can help clarify how to pronounce words, like {rb}Ren'Py{/rb}{rt}ren-pie{/rt}.\"\n#\n#     e \"{a=define_hyperlink}Hyperlinks{/a} let buttons be defined using text tags.\"\n#\n#     e \"The space and vspace tags add {space=30} horizontal and {vspace=20}vertical space, respectively.\"\n#\n#     e \"You can define your own text tags, {=pink}that use a style you define.{/=pink}\"\n#\n#     e \"If you find yourself using text tags on every line, you should probably look at style properties instead.\"\n#\n#     e \"Used with care, text tags can enhance {b}your{/b} game.\"\n#\n#     e \"{u}Used{/u} with {i}abandon,{/i} they {b}can{/b} make {b}your{/b} game {color=#333}hard{/color} {color=#888}to{/color} {color=#ccc}read{/color}.\"\n#\n#     e \"With great power comes great responsibility, after all.\"\n#\n#     e \"And we want to give you all the power you need.\"\n#\n#     e \"There are a couple of text adjustments that don't correspond to text tags.\"\n#\n#     eoutline \"The outlines setting lets you put outlines around the text.\"\n#\n#     eoutline \"You can have more than one outline, and each has its own color and offset.\"\n#\n#     window hide\n#\n#     esubtitle \"Here, we have two outlines around the white text.\"\n#\n#     esubtitle \"The bottom one is a translucent black that's offset a little, while the top one is green.\"\n#\n#     esubtitle \"By hiding the window and adjusting the layout method, we are able to create reasonable subtitles.\"\n#\n#     esubtitle \"This might be an interesting look for a game.\"\n#\n#     window show\n#\n#     e \"Well, that's it for fonts and text tags.\"\n#\n#\n#     return\n#\n#\n# label define_hyperlink:\n#\n#     definition \"A hyperlink is a button that is defined inside text, using text tags. They're ideal for including definitions of words used in the script, but they shouldn't be used in place of menus.\"\n#\n#     return",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "a_label",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# init python:",
+          "#     style.ruby_style = Style(style.default)",
+          "#     style.ruby_style.yoffset = -20",
+          "#     style.ruby_style.size = 12",
+          "#",
+          "# define eruby = Character(",
+          "#     _(\"Eileen\"),",
+          "#     color=\"#c8ffc8\",",
+          "#     what_ruby_style=style.ruby_style,",
+          "#     what_line_leading=10)"
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You just clicked to jump to a label.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "after_a_label"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "text",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Sometimes, when showing text, we'll want to change the way some of the text is displayed.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "title": "example tags1 hide:",
+          "code": "example tags1 hide:\n    e \"For example, we might want to have text that is {b}bold{/b}, {i}italic{/i}, {s}struckthrough{/s}, or {u}underlined{/u}.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's what text tags are for.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 435
+        },
+        "data": {
+          "title": "show example tags1",
+          "code": "show example tags1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Text tags are contained in braces, like the {{b} tag above. When a text tag takes a closing tag, the closing tag begins with a slash, like {{/b} does.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We've already seen the b, i, s, and u tags, but there are lot more than those. I'll show you the rest of them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The a text tag can {a=https://www.renpy.org}link to a website{/a} or {a=jump:a_label}jump to a label{/a}.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "labelName": "after_a_label",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The alpha text tag makes text {alpha=.5}translucent{/alpha}.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The color text tag changes the {color=#0080c0}color{/color} of the text.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The cps text tag {cps=25}makes text type itself out slowly{/cps}, even if slow text is off.\"\n\n    e \"The cps tag can also be relative to the default speed, {cps=*2}doubling{/cps} or {cps=*0.5}halving{/cps} it.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The font tag changes the font, for example to {font=DejaVuSans-Bold.ttf}DejaVuSans-Bold.ttf{/font}.\"\n\n    e \"Sometimes, changing to a bold font looks better than using the {{b} tag.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The k tag changes kerning. It can space the letters of a word {k=-.5}closer together{/k} or {k=.5}farther apart{/k}.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The size tag changes the size of text. It can make text {size=+10}bigger{/size} or {size=-10}smaller{/size}, or set it to a {size=30}fixed size{/size}.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1100
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The space tag {space=30} adds horizontal space in text.{vspace=30}The vspace tag adds vertical space between lines.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1100
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are a few text tags that only makes sense in dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1100
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The p tag breaks a paragraph,{p}and waits for the player to click.\"\n\n    e \"If it is given a number as an argument,{p=1.5}it waits that many seconds.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1100
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    e \"The w tag also waits for a click,{w} except it doesn't break lines,{w=.5} the way p does.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1100
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    eslow \"The nw tag causes Ren'Py to continue past slow text,{nw}\"\n    with flashbulb\n    extend \" to the next statement.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1100
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    e \"To break a line without pausing,\\none can write \\\\n. \\\\' and \\\\\\\" include quotes in the text.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1275
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1275
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The interpolation feature takes a variable name in square brackets, and inserts it into text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1275
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    $ variable = _(\"{i}variable value{/i}\")\n\n    e \"For example, this displays the [variable!t].\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1275
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    e \"When the variable name is followed by !q, special characters are quoted. This displays the raw [variable!q!t], including the italics tags.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1275
+        },
+        "data": {
+          "title": "example showtrans:",
+          "code": "example showtrans:\n    $ translatable = _(\"translatable text\")\n\n    e \"When the variable name is followed by !t, it is translated to [variable!t]. It could be something else in a different language.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1275
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    e \"Finally, certain characters are special. [[, {{, and \\\\ need to be doubled if included in text. The %% character should be doubled if used in dialogue.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1275
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "pause",
+        "position": {
+          "x": 80,
+          "y": 1450
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 1450
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "a_label",
+      "text",
+      "after_a_label"
+    ],
+    "codeNodeCount": 21
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

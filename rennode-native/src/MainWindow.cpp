@@ -1,0 +1,1752 @@
+#include "MainWindow.h"
+
+#include <dwmapi.h>
+#include <shellapi.h>
+#include <windowsx.h>
+
+#include <algorithm>
+#include <cmath>
+
+#include "AnimatedImages.h"
+#include "AssetFiles.h"
+#include "Icons.h"
+#include "PluginManifest.h"
+#include "ProjectService.h"
+#include "Sdk.h"
+#include "NodeDefaults.h"
+#include "Theme.h"
+#include "Utf.h"
+
+namespace {
+const wchar_t kClass[] = L"RenNodeStudioMain";
+constexpr UINT_PTR kSaveTimer = 1, kToastTimer = 2, kSpinTimer = 3, kAnimTimer = 4;
+constexpr UINT kSaveDelayMs = 1200;  // same debounce as the Electron app's autosave
+constexpr float kSidebarW = 224, kToolbarH = 40, kInspectorW = 360;
+constexpr float kPaletteItemH = 44, kPaletteHeadH = 41;
+
+// A project's last save ("2026-11-26T08:44:00.000Z", UTC) shown in local time: "2026-11-26 17:44".
+std::wstring ShortTime(const std::string& iso) {
+  SYSTEMTIME utc{}, local{};
+  if (iso.size() < 16 || sscanf_s(iso.c_str(), "%hu-%hu-%huT%hu:%hu", &utc.wYear, &utc.wMonth, &utc.wDay, &utc.wHour, &utc.wMinute) != 5 ||
+      !SystemTimeToTzSpecificLocalTime(nullptr, &utc, &local))
+    return Widen(iso);
+  wchar_t buf[32];
+  swprintf_s(buf, L"%04u-%02u-%02u %02u:%02u", local.wYear, local.wMonth, local.wDay, local.wHour, local.wMinute);
+  return buf;
+}
+
+const char* kTabLabels[] = {"노드 에디터", "에셋 관리", "GUI 프리셋", "변수 및 설정"};
+
+uint32_t ToneColor(const std::string& tone) {
+  if (tone == "accent") return theme::accent;
+  if (tone == "apricot") return theme::accent2;
+  if (tone == "sky") return theme::sky;
+  if (tone == "rose") return theme::rose;
+  return theme::ink2;
+}
+
+Glyph TypeGlyph(const std::string& t) {
+  if (t == "plugin" || t.rfind("plugin:", 0) == 0) return Glyph::Puzzle;
+  static const std::pair<const char*, Glyph> map[] = {
+      {"dialogue", Glyph::Message}, {"choice", Glyph::Fork},       {"input", Glyph::Cursor},        {"nvlMode", Glyph::Book},
+      {"event", Glyph::Zap},        {"if", Glyph::Branch},         {"bgm", Glyph::Music},           {"sfx", Glyph::Volume},
+      {"voice", Glyph::Mic},        {"character", Glyph::User},    {"characterAnim", Glyph::Sparkles}, {"characterMove", Glyph::MoveH},
+      {"bg", Glyph::Image},         {"cameraEffect", Glyph::Camera}, {"video", Glyph::Film},        {"uiChange", Glyph::Layout},
+      {"pause", Glyph::Clock},      {"notify", Glyph::Bell},       {"start", Glyph::Play},          {"jump", Glyph::CornerUpRight},
+      {"call", Glyph::CornerDownRight}, {"scriptSwitch", Glyph::Shuffle}, {"code", Glyph::Braces},  {"memo", Glyph::Note},
+      {"end", Glyph::Flag}};
+  for (const auto& m : map)
+    if (t == m.first) return m.second;
+  return Glyph::File;
+}
+}  // namespace
+
+bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
+  paths_ = paths;
+  projects_ = ListProjects(paths.projectsRoot);
+
+  WNDCLASSEXW wc{sizeof wc};
+  wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+  wc.lpfnWndProc = WndProc;
+  wc.hInstance = inst;
+  wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+  wc.lpszClassName = kClass;
+  wc.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
+  RegisterClassExW(&wc);
+
+  // WS_CLIPCHILDREN: Direct2D must not paint over the native text editor.
+  hwnd_ = CreateWindowExW(0, kClass, L"RenNode Studio", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 1440, 900, nullptr, nullptr, inst,
+                          this);
+  if (!hwnd_) return false;
+
+  // Dark window border/shadow to match the app; the header doubles as the title bar.
+  BOOL dark = TRUE;
+  DwmSetWindowAttribute(hwnd_, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof dark);
+  COLORREF border = RGB((theme::paper2 >> 16) & 0xFF, (theme::paper2 >> 8) & 0xFF, theme::paper2 & 0xFF);
+  DwmSetWindowAttribute(hwnd_, 34 /* DWMWA_BORDER_COLOR */, &border, sizeof border);
+  MARGINS m{0, 0, 1, 0};
+  DwmExtendFrameIntoClientArea(hwnd_, &m);
+  SetWindowPos(hwnd_, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+
+  if (!gfx_.init(hwnd_)) return false;
+
+  editor_.init(hwnd_, &gfx_);
+  editor_.onTab = [this](bool back) {
+    if (ModalDialog* m = modal()) m->focusNext(back);
+    else if (editor_.key().rfind("chap:", 0) == 0) chapters_.focusNext(back);
+    else if (editor_.key().rfind("hdr:", 0) == 0) editor_.end();
+    else if (tab_ == Tab::Assets) assets_.focusNext(back);
+    else if (tab_ == Tab::Settings) vars_.focusNext(back);
+    else if (tab_ == Tab::Gui) gui_.focusNext(back);
+    else inspector_.focusNext(back);
+    invalidate();
+  };
+  editor_.onSave = [this] { saveNow(); };
+  graph_.attach(&doc_, &gfx_);
+  // Sprite and background thumbnails on the node cards come from the open project's files.
+  SetCardImageSource([this](const std::string& rel) {
+    return doc_.isOpen() ? gfx_.image(doc_.assetPath(ActiveAnimationFramePath(doc_.json(), rel, AnimNowSec())), 192) : nullptr;
+  });
+  graph_.onChanged = [this] { scheduleSave(); };
+  graph_.onToast = [this](const std::wstring& s) { toast(s); };
+  graph_.onSave = [this] { saveNow(); };
+  graph_.onViewportSave = [this](const std::string& sid, float px, float py, float z) {
+    if (!doc_.isOpen() || sid.empty()) return;
+    std::string pid = doc_.json()["id"].str();
+    if (pid.empty()) return;
+    Json vp = Json::Object();
+    vp.set("panX", Json::Number(px));
+    vp.set("panY", Json::Number(py));
+    vp.set("zoom", Json::Number(z));
+    if (!savedGraphViews_.isObject()) savedGraphViews_ = Json::Object();
+    savedGraphViews_.set(pid + "/" + sid, std::move(vp));
+  };
+  graph_.onViewportLoad = [this](const std::string& sid, float& px, float& py, float& z) -> bool {
+    if (!doc_.isOpen() || sid.empty() || !savedGraphViews_.isObject()) return false;
+    std::string pid = doc_.json()["id"].str();
+    if (pid.empty()) return false;
+    const Json* vp = savedGraphViews_.find(pid + "/" + sid);
+    if (!vp || !vp->isObject()) return false;
+    const Json* jx = vp->find("panX");
+    const Json* jy = vp->find("panY");
+    const Json* jz = vp->find("zoom");
+    if (!jx || !jy || !jz || jx->type() != Json::Type::Number || jy->type() != Json::Type::Number || jz->type() != Json::Type::Number) return false;
+    px = static_cast<float>(jx->asNumber());
+    py = static_cast<float>(jy->asNumber());
+    z = static_cast<float>(jz->asNumber());
+    return true;
+  };
+  graph_.onPrefsChanged = [this] { saveUiPrefs(); };
+  Inspector::Host host;
+  host.gfx = &gfx_;
+  host.editor = &editor_;
+  host.popup = &popup_;
+  host.doc = &doc_;
+  host.graph = &graph_;
+  host.audio = &audio_;
+  host.invalidate = [this] { invalidate(); };
+  host.toast = [this](const std::wstring& s) { toast(s); };
+  host.playFromNode = [this](const std::string& nid) { stage_.playFromNode(nid); };
+  host.replayAnim = [this] { stage_.replayAnim(); };
+  host.pickSystemFont = [this](const std::wstring& title, std::function<void(const std::string&)> cb) {
+    openSystemFontPicker(title, std::move(cb));
+  };
+  inspector_.attach(host);
+  StageView::Host sh;
+  sh.gfx = &gfx_;
+  sh.editor = &editor_;
+  sh.doc = &doc_;
+  sh.graph = &graph_;
+  sh.audio = &audio_;
+  sh.invalidate = [this] { invalidate(); };
+  sh.changed = [this] {
+    graph_.invalidateLayouts();
+    scheduleSave();
+  };
+  sh.onVolumeChanged = [this] { saveUiPrefs(); };
+  stage_.attach(sh);
+  CodeDoctorPanel::Host drh;
+  drh.gfx = &gfx_;
+  drh.doc = &doc_;
+  drh.graph = &graph_;
+  drh.invalidate = [this] { invalidate(); };
+  drh.changed = [this] { scheduleSave(); };
+  drh.toast = [this](const std::wstring& s) { toast(s); };
+  drh.focusNode = [this](const std::string& nid) {
+    graph_.focusNode(nid);
+    invalidate();
+  };
+  doctor_.attach(drh);
+  AssetView::Host ah;
+  ah.gfx = &gfx_;
+  ah.editor = &editor_;
+  ah.popup = &popup_;
+  ah.doc = &doc_;
+  ah.audio = &audio_;
+  ah.owner = hwnd_;
+  ah.invalidate = [this] { invalidate(); };
+  ah.changed = [this] {
+    graph_.invalidateLayouts();  // cards show character / asset names
+    scheduleSave();
+  };
+  ah.saveNow = [this] { return saveNow(); };
+  ah.toast = [this](const std::wstring& s) { toast(s); };
+  ah.pathsChanged = [this] { graph_.invalidateLayouts(); };
+  ah.pickSystemFont = [this](const std::wstring& title, std::function<void(const std::string&)> cb) {
+    openSystemFontPicker(title, std::move(cb));
+  };
+  assets_.attach(ah);
+  GuiPresetView::Host gh;
+  gh.gfx = &gfx_;
+  gh.editor = &editor_;
+  gh.popup = &popup_;
+  gh.doc = &doc_;
+  gh.owner = hwnd_;
+  gh.invalidate = [this] { invalidate(); };
+  gh.changed = [this] { scheduleSave(); };
+  gh.saveNow = [this] { return saveNow(); };
+  gh.toast = [this](const std::wstring& s) { toast(s); };
+  gh.askFontChange = [this](const std::wstring& role, const std::vector<std::pair<std::wstring, int>>& groups, std::function<void(bool)> apply) {
+    fontDlg_.open(role, groups, std::move(apply));
+  };
+  gh.pickSystemFont = [this](const std::wstring& title, std::function<void(const std::string&)> cb) {
+    openSystemFontPicker(title, std::move(cb));
+  };
+  gui_.attach(gh);
+  VariablesView::Host vh;
+  vh.gfx = &gfx_;
+  vh.editor = &editor_;
+  vh.popup = &popup_;
+  vh.doc = &doc_;
+  vh.invalidate = [this] { invalidate(); };
+  vh.changed = [this] {
+    graph_.invalidateLayouts();
+    scheduleSave();
+  };
+  vh.toast = [this](const std::wstring& s) { toast(s); };
+  vars_.attach(vh);
+  DialogHost dh;
+  dh.gfx = &gfx_;
+  dh.editor = &editor_;
+  dh.popup = &popup_;
+  dh.doc = &doc_;
+  dh.paths = &paths_;
+  dh.window = hwnd_;
+  dh.invalidate = [this] { invalidate(); };
+  dh.changed = [this] { scheduleSave(); };
+  dh.saveNow = [this] { return saveNow(); };
+  dh.toast = [this](const std::wstring& s) { toast(s); };
+  exportDlg_.attach(dh);
+  settingsDlg_.attach(dh);
+  newDlg_.attach(dh);
+  notice_.attach(dh);
+  fontDlg_.attach(dh);
+  fontPicker_.attach(dh);
+  updateDlg_.attach(dh);
+  updateDlg_.launchAndExit = [this](const std::wstring& installerPath) { launchUpdaterAndExit(installerPath); };
+  newDlg_.created = [this](ImportReport report, const std::wstring& message, bool notice) { openCreated(std::move(report), message, notice); };
+  newDlg_.failed = [this](const std::wstring& title, const std::wstring& message) { notice_.open(title, message, {}, false); };
+  ChapterPanel::Host ch;
+  ch.gfx = &gfx_;
+  ch.editor = &editor_;
+  ch.popup = &popup_;
+  ch.doc = &doc_;
+  ch.graph = &graph_;
+  ch.owner = hwnd_;
+  ch.invalidate = [this] { invalidate(); };
+  ch.changed = [this] { scheduleSave(); };
+  ch.importRpy = [this] { importRpyFiles(); };
+  chapters_.attach(ch);
+  exportDlg_.openSettings = [this] { settingsDlg_.show(); };
+  settingsDlg_.restartForLanguage = [this] { restartApp(); };
+  settingsDlg_.checkForUpdates = [this] { checkForUpdatesAsync(true); };
+  loadUiPrefs();
+  if (!projects_.empty()) openProject(0);  // the most recently edited project, like the Electron app
+
+  // Opens maximized, like the Electron app.
+  ShowWindow(hwnd_, SW_SHOWMAXIMIZED);
+  checkForUpdatesAsync(false);
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Persistent UI preferences (panel sizes, node canvas pan/zoom, playtest volume)
+
+void MainWindow::loadUiPrefs() {
+  Json cfg = ReadConfig(paths_);
+  const Json* ui = cfg.find("ui");
+  if (!ui || !ui->isObject()) return;
+  if (const Json* v = ui->find("rightDockWidth"); v && v->type() == Json::Type::Number) {
+    rightDockW_ = std::clamp(static_cast<float>(v->asNumber()), 320.0f, 1200.0f);
+  }
+  if (const Json* v = ui->find("stageHeight"); v && v->type() == Json::Type::Number) {
+    stageH_ = std::clamp(static_cast<float>(v->asNumber()), 180.0f, 900.0f);
+  }
+  if (const Json* v = ui->find("playtestVolume"); v && v->type() == Json::Type::Number) {
+    audio_.setPlaytestVolume(std::clamp(static_cast<float>(v->asNumber()), 0.0f, 1.0f));
+  }
+  if (const Json* v = ui->find("playtestMuted"); v && v->type() == Json::Type::Bool) {
+    audio_.setMuted(v->asBool());
+  }
+  if (const Json* gv = ui->find("graphViews"); gv && gv->isObject()) {
+    savedGraphViews_ = *gv;
+  }
+  if (const Json* ls = ui->find("lastScripts"); ls && ls->isObject()) {
+    savedLastScripts_ = *ls;
+  }
+  if (const Json* vm = ui->find("graphViewMode"); vm && vm->type() == Json::Type::Number) {
+    int m = std::clamp(static_cast<int>(vm->asNumber()), 0, 2);
+    graph_.setViewMode(static_cast<GraphView::ViewMode>(m));
+  }
+  const Json* mw = ui->find("minimapWidth");
+  const Json* mh = ui->find("minimapHeight");
+  if (mw && mh && mw->type() == Json::Type::Number && mh->type() == Json::Type::Number) {
+    graph_.setMinimapSize(static_cast<float>(mw->asNumber()), static_cast<float>(mh->asNumber()));
+  }
+}
+
+void MainWindow::rememberCurrentGraphViewport() {
+  if (!doc_.isOpen()) return;
+  std::string pid = doc_.json()["id"].str();
+  std::string sid = graph_.scriptId();
+  if (pid.empty() || sid.empty()) return;
+  if (!savedLastScripts_.isObject()) savedLastScripts_ = Json::Object();
+  savedLastScripts_.set(pid, Json::String(sid));
+  if (graph_.hasViewport()) {
+    float px = 0, py = 0, z = 1;
+    graph_.getViewport(px, py, z);
+    Json vp = Json::Object();
+    vp.set("panX", Json::Number(px));
+    vp.set("panY", Json::Number(py));
+    vp.set("zoom", Json::Number(z));
+    if (!savedGraphViews_.isObject()) savedGraphViews_ = Json::Object();
+    savedGraphViews_.set(pid + "/" + sid, std::move(vp));
+  }
+}
+
+void MainWindow::saveUiPrefs() {
+  rememberCurrentGraphViewport();
+  Json cfg = ReadConfig(paths_);
+  Json ui = Json::Object();
+  ui.set("rightDockWidth", Json::Number(std::round(rightDockW_)));
+  ui.set("stageHeight", Json::Number(std::round(stageH_)));
+  ui.set("playtestVolume", Json::Number(std::round(static_cast<double>(audio_.playtestVolume()) * 100.0) / 100.0));
+  ui.set("playtestMuted", Json::Bool(audio_.muted()));
+  if (savedGraphViews_.isObject()) ui.set("graphViews", savedGraphViews_);
+  if (savedLastScripts_.isObject()) ui.set("lastScripts", savedLastScripts_);
+  ui.set("graphViewMode", Json::Number(static_cast<int>(graph_.viewMode())));
+  float mmw = 212.0f, mmh = 138.0f;
+  graph_.getMinimapSize(mmw, mmh);
+  ui.set("minimapWidth", Json::Number(std::round(mmw)));
+  ui.set("minimapHeight", Json::Number(std::round(mmh)));
+  cfg.set("ui", std::move(ui));
+  WriteConfig(paths_, cfg);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Project
+
+void MainWindow::openProject(int index, const std::string& scriptId) {
+  if (index < 0 || index >= static_cast<int>(projects_.size())) return;
+  editor_.end();
+  renaming_ = false;
+  rememberCurrentGraphViewport();
+  if (doc_.isOpen() && doc_.dirty()) saveNow();
+  ProjectDoc next;
+  if (!next.open(paths_.projectsRoot, projects_[static_cast<size_t>(index)].id)) {
+    toast(tx("프로젝트를 열 수 없습니다: {0}", {projects_[static_cast<size_t>(index)].name}));
+    return;
+  }
+  doc_ = std::move(next);
+  current_ = index;
+  saveFailed_ = false;
+  // Studio-made projects draw Ren'Py's tutorial GUI images (copied from the SDK once).
+  if (doc_.json()["settings"]["studioUi"].asBool()) EnsureGuiAssets(paths_, doc_.dir());
+  SyncAllPluginGuiLayers(doc_.json());
+  graph_.documentReplaced();
+  stage_.projectChanged();
+  doctor_.projectChanged();
+  assets_.projectChanged();
+  gui_.projectChanged();
+  vars_.projectChanged();
+  chapters_.projectChanged();
+  graph_.setScript("");
+  std::string targetScript = scriptId;
+  if (targetScript.empty() && savedLastScripts_.isObject()) {
+    std::string saved = savedLastScripts_[doc_.json()["id"].str()].str();
+    if (!saved.empty()) {
+      for (const Json& s : doc_.json()["scripts"].items())
+        if (s["id"].str() == saved) {
+          targetScript = saved;
+          break;
+        }
+    }
+  }
+  graph_.setScript(targetScript.empty() ? PickActiveScript(doc_.json()) : targetScript);
+  invalidate();
+}
+
+// A project made by the new project dialog: list it, open it, then report like the Electron app.
+void MainWindow::openCreated(ImportReport report, const std::wstring& message, bool notice) {
+  projects_ = ListProjects(paths_.projectsRoot);
+  std::wstring id = Widen(report.project["id"].str());
+  current_ = -1;
+  doc_ = ProjectDoc{};  // already saved; nothing to write back
+  for (size_t i = 0; i < projects_.size(); ++i)
+    if (projects_[i].id == id) openProject(static_cast<int>(i));
+  if (notice) {
+    std::vector<std::wstring> warnings;
+    for (const auto& w : report.warnings) warnings.push_back(Widen(w));
+    notice_.open(message,
+                 tx("챕터 {0}개 · 노드 {1}개 (코드 노드 {2}개)", {std::to_wstring(report.chapterCount), std::to_wstring(report.project["nodes"].size()),
+                                                            std::to_wstring(report.codeNodeCount)}),
+                 warnings, true);
+  } else {
+    toast(message);
+  }
+}
+
+void MainWindow::importRpyFiles() {
+  if (!doc_.isOpen()) return;
+  std::vector<std::wstring> files = PickFiles(hwnd_, tx("Ren'Py 스크립트(.rpy) 불러오기"), tx("Ren'Py 스크립트"), L"*.rpy", true);
+  if (files.empty()) return;
+  KillTimer(hwnd_, kSaveTimer);
+  ImportReport report;
+  std::wstring err;
+  std::vector<std::string> before;
+  for (const Json& s : doc_.json()["scripts"].items()) before.push_back(s["id"].str());
+  if (!ImportScriptFiles(doc_.json(), doc_.dir(), files, report, err)) {
+    notice_.open(tx("불러오기를 할 수 없습니다"), err, {}, false);
+    return;
+  }
+  // The saved result replaces the open project (fresh undo history), showing the first new chapter.
+  std::string firstNew;
+  for (const Json& s : report.project["scripts"].items())
+    if (std::find(before.begin(), before.end(), s["id"].str()) == before.end()) {
+      firstNew = s["id"].str();
+      break;
+    }
+  doc_ = ProjectDoc{};
+  openProject(current_, firstNew.empty() ? graph_.scriptId() : firstNew);
+  if (current_ >= 0) projects_[static_cast<size_t>(current_)].updatedAt = report.project["updatedAt"].str();
+  std::vector<std::wstring> warnings;
+  for (const auto& w : report.warnings) warnings.push_back(Widen(w));
+  notice_.open(tx("스크립트 파일을 불러왔습니다"),
+               tx("챕터 {0}개 · 노드 {1}개 (코드 노드 {2}개)", {std::to_wstring(report.chapterCount), std::to_wstring(report.project["nodes"].size()),
+                                                          std::to_wstring(report.codeNodeCount)}),
+               warnings, true);
+}
+
+void MainWindow::startRename() {
+  if (!doc_.isOpen()) return;
+  popup_.close();
+  renaming_ = true;
+  renameEsc_ = false;
+  renameText_ = Widen(doc_.json()["name"].str());
+  TextEditor::Spec spec;
+  spec.key = "hdr:name";
+  spec.box = {projectPicker_.x, projectPicker_.y, 220, projectPicker_.h};
+  spec.text = renameText_;
+  spec.fontSize = 13.5f;
+  spec.onChange = [this](const std::wstring& s) { renameText_ = s; };
+  spec.onKey = [this](UINT vk) {
+    if (vk == VK_ESCAPE) renameEsc_ = true;
+    return false;
+  };
+  // Enter or leaving the field renames; Escape keeps the old name.
+  spec.onCommit = [this](const std::wstring& text, bool) {
+    bool keep = renameEsc_;
+    renaming_ = renameEsc_ = false;
+    if (!keep) renameProject(text);
+    invalidate();
+  };
+  editor_.begin(spec);
+  invalidate();
+}
+
+void MainWindow::renameProject(const std::wstring& name) {
+  size_t a = name.find_first_not_of(L" \t\r\n　");
+  if (a == std::wstring::npos || !doc_.isOpen()) return;
+  std::wstring trimmed = name.substr(a, name.find_last_not_of(L" \t\r\n　") - a + 1);
+  if (Narrow(trimmed) == doc_.json()["name"].str()) return;
+  doc_.json().set("name", Json::String(Narrow(trimmed)));
+  if (current_ >= 0) projects_[static_cast<size_t>(current_)].name = trimmed;
+  doc_.markDirty();
+  scheduleSave();
+}
+
+void MainWindow::deleteCurrentProject() {
+  if (!doc_.isOpen() || current_ < 0 || current_ >= static_cast<int>(projects_.size())) return;
+  popup_.close();
+  editor_.end();
+  renaming_ = false;
+  const int oldIndex = current_;
+  const std::wstring delId = projects_[static_cast<size_t>(oldIndex)].id;
+  const std::wstring delName = projects_[static_cast<size_t>(oldIndex)].name;
+
+  std::wstring msg = tx("'{0}' 프로젝트를 영구적으로 삭제할까요?\n프로젝트 폴더와 포함된 모든 스크립트·에셋 파일이 삭제되며 되돌릴 수 없습니다.", {delName});
+  if (MessageBoxW(hwnd_, msg.c_str(), tx("프로젝트 삭제").c_str(), MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) != IDOK) return;
+
+  KillTimer(hwnd_, kSaveTimer);
+  stage_.closeOverlay();
+  stage_.setExpanded(false);
+  stage_.stopMedia();
+  assets_.stopMedia();
+  audio_.stopPreview();
+  audio_.stopPlaytest();
+
+  // Remove saved viewport/last-script prefs for the deleted project
+  std::string pidNarrow = Narrow(delId);
+  if (savedLastScripts_.isObject()) savedLastScripts_.erase(pidNarrow);
+  if (savedGraphViews_.isObject()) {
+    std::string prefix = pidNarrow + "/";
+    std::vector<std::string> stale;
+    for (const auto& kv : savedGraphViews_.members()) {
+      if (kv.first.rfind(prefix, 0) == 0) stale.push_back(kv.first);
+    }
+    for (const auto& k : stale) savedGraphViews_.erase(k);
+  }
+
+  doc_ = ProjectDoc{};
+  current_ = -1;
+  saveFailed_ = false;
+
+  std::wstring err;
+  bool ok = DeleteProject(paths_, delId, err);
+  projects_ = ListProjects(paths_.projectsRoot);
+
+  if (!ok) {
+    notice_.open(tx("프로젝트를 삭제하지 못했습니다"), err, {}, false);
+    for (size_t i = 0; i < projects_.size(); ++i) {
+      if (projects_[i].id == delId) {
+        openProject(static_cast<int>(i));
+        return;
+      }
+    }
+  }
+
+  if (!projects_.empty()) {
+    int nextIdx = std::min(oldIndex, static_cast<int>(projects_.size()) - 1);
+    openProject(nextIdx);
+  } else {
+    graph_.documentReplaced();
+    graph_.setScript("");
+    stage_.projectChanged();
+    doctor_.projectChanged();
+    assets_.projectChanged();
+    gui_.projectChanged();
+    vars_.projectChanged();
+    chapters_.projectChanged();
+    invalidate();
+  }
+  saveUiPrefs();
+  if (ok) toast(tx("'{0}' 프로젝트를 삭제했습니다.", {delName}));
+}
+
+bool MainWindow::saveNow() {
+  KillTimer(hwnd_, kSaveTimer);
+  if (!doc_.isOpen()) return false;
+  bool ok = doc_.save();
+  saveFailed_ = !ok;
+  if (!ok) toast(tx("저장하지 못했습니다. 디스크 공간과 폴더 권한을 확인하세요."));
+  else if (current_ >= 0) projects_[static_cast<size_t>(current_)].updatedAt = doc_.json()["updatedAt"].str();
+  invalidate();
+  return ok;
+}
+
+void MainWindow::scheduleSave() {
+  if (doc_.isOpen()) doctor_.refresh();
+  SetTimer(hwnd_, kSaveTimer, kSaveDelayMs, nullptr);
+  invalidate();
+}
+
+void MainWindow::openSystemFontPicker(const std::wstring& title, std::function<void(const std::string&)> onPicked) {
+  if (!doc_.isOpen()) return;
+  editor_.end();
+  fontPicker_.open(title, [this, onPicked](const SystemFontFace& face) {
+    if (!doc_.isOpen()) return;
+    std::string fid;
+    std::wstring err;
+    if (!AddSystemFontToProject(doc_.dir(), doc_.json(), face, fid, err)) {
+      toast(err);
+      return;
+    }
+    doc_.markDirty();
+    scheduleSave();
+    if (onPicked) onPicked(fid);
+    toast(tx("폰트 '{0}'이(가) 프로젝트에 추가되었습니다.", {Widen(face.localizedFamily)}));
+    invalidate();
+  });
+}
+
+void MainWindow::toast(const std::wstring& message) {
+  toast_ = message;
+  SetTimer(hwnd_, kToastTimer, 2200, nullptr);
+  invalidate();
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Window plumbing
+
+LRESULT CALLBACK MainWindow::WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+  MainWindow* self = reinterpret_cast<MainWindow*>(GetWindowLongPtrW(h, GWLP_USERDATA));
+  if (msg == WM_NCCREATE) {
+    self = static_cast<MainWindow*>(reinterpret_cast<CREATESTRUCTW*>(lp)->lpCreateParams);
+    self->hwnd_ = h;
+    SetWindowLongPtrW(h, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+  }
+  return self ? self->handle(msg, wp, lp) : DefWindowProcW(h, msg, wp, lp);
+}
+
+void MainWindow::layout() {
+  RECT rc;
+  GetClientRect(hwnd_, &rc);
+  width_ = px2dip(rc.right - rc.left);
+  height_ = px2dip(rc.bottom - rc.top);
+  const float bw = theme::captionButtonWidth, hh = theme::headerHeight;
+  capClose_ = {width_ - bw, 0, bw, hh};
+  capMax_ = {width_ - bw * 2, 0, bw, hh};
+  capMin_ = {width_ - bw * 3, 0, bw, hh};
+
+  // Measure header clusters and progressively compress to icons so labels NEVER overlap at any width.
+  TextStyle ts{13.5f, DWRITE_FONT_WEIGHT_MEDIUM};
+  float fullTabsW = 0.0f;
+  std::vector<float> fullTabWidths;
+  for (const char* l : kTabLabels) {
+    fullTabWidths.push_back(gfx_.measure(tx(l), ts) + 26.0f);
+    fullTabsW += fullTabWidths.back();
+  }
+  const float iconTabW = 40.0f;
+  const float iconTabsW = 4.0f * iconTabW + 3.0f * 4.0f;
+
+  const float fullBrandRight = 214.0f;
+  const float compactBrandRight = 52.0f;
+  const float fullExportW = gfx_.measure(tx("게임 내보내기"), {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}) + 48.0f;
+  const float iconExportW = 38.0f;
+  const float fullSaveW = gfx_.measure(tx("저장 실패"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f;
+  const float iconSaveW = 32.0f;
+
+  hdrCompactBrand_ = false;
+  hdrIconSave_ = false;
+  hdrIconExport_ = false;
+  hdrIconTabs_ = false;
+
+  const float minPickerCluster = (renaming_ ? 220.0f : 104.0f) + (doc_.isOpen() && !renaming_ ? 92.0f : 32.0f);
+  auto fits = [&](bool cBrand, bool iSave, bool iExport, bool iTabs) {
+    float leftW = (cBrand ? compactBrandRight : fullBrandRight) + 10.0f + minPickerCluster;
+    float rightW = doc_.isOpen() ? (12.0f + (iExport ? iconExportW : fullExportW) + 8.0f + 34.0f + 8.0f + (iSave ? iconSaveW : fullSaveW)) : 0.0f;
+    float tabsW = iTabs ? iconTabsW : fullTabsW;
+    return leftW + 14.0f + tabsW + 14.0f + rightW <= capMin_.x;
+  };
+
+  if (!fits(false, false, false, false)) hdrIconSave_ = true;
+  if (!fits(false, hdrIconSave_, false, false)) hdrCompactBrand_ = true;
+  if (!fits(hdrCompactBrand_, hdrIconSave_, false, false)) hdrIconExport_ = true;
+  if (!fits(hdrCompactBrand_, hdrIconSave_, hdrIconExport_, false)) hdrIconTabs_ = true;
+
+  // Right cluster anchored to caption buttons
+  float ew = hdrIconExport_ ? iconExportW : fullExportW;
+  exportButton_ = {capMin_.x - 12.0f - ew, (hh - 34.0f) / 2.0f, ew, 34.0f};
+  settingsButton_ = {exportButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
+  std::wstring saveLabel = saveFailed_ ? tx("저장 실패") : doc_.dirty() ? tx("저장") : tx("저장됨");
+  float sw = hdrIconSave_ ? iconSaveW : (gfx_.measure(saveLabel, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f);
+  saveButton_ = {settingsButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
+  float rightBound = doc_.isOpen() ? (saveButton_.x - 12.0f) : (capMin_.x - 12.0f);
+
+  // Left cluster (brand + project picker + rename + delete + new)
+  float pickerX = (hdrCompactBrand_ ? compactBrandRight : fullBrandRight) + 10.0f;
+  float tabsTotal = hdrIconTabs_ ? iconTabsW : fullTabsW;
+  float buttonsAfterPicker = (doc_.isOpen() && !renaming_) ? 92.0f : 32.0f;
+  float maxPickerRoom = std::max(72.0f, rightBound - tabsTotal - 24.0f - pickerX - buttonsAfterPicker);
+  std::wstring name = current_ >= 0 ? projects_[static_cast<size_t>(current_)].name : tx("프로젝트 없음");
+  float pw = std::clamp(gfx_.measure(name, ts) + 42.0f, std::min(96.0f, maxPickerRoom), std::min(220.0f, maxPickerRoom));
+  if (renaming_) pw = std::min(220.0f, maxPickerRoom);
+  projectPicker_ = {pickerX, (hh - 30.0f) / 2.0f, pw, 30.0f};
+  if (doc_.isOpen() && !renaming_) {
+    renameButton_ = {projectPicker_.right() + 4.0f, projectPicker_.y, 28.0f, 30.0f};
+    deleteButton_ = {renameButton_.right() + 2.0f, projectPicker_.y, 28.0f, 30.0f};
+    newButton_ = {deleteButton_.right() + 2.0f, projectPicker_.y, 28.0f, 30.0f};
+  } else {
+    renameButton_ = {};
+    deleteButton_ = {};
+    newButton_ = {projectPicker_.right() + 4.0f, projectPicker_.y, 28.0f, 30.0f};
+  }
+  float leftBound = newButton_.right() + 12.0f;
+
+  // Tabs: centered in window when room allows, else centered strictly inside [leftBound, rightBound].
+  float idealX = (width_ - tabsTotal) / 2.0f;
+  float tx0 = std::clamp(idealX, leftBound, std::max(leftBound, rightBound - tabsTotal));
+  tabRects_.clear();
+  if (hdrIconTabs_) {
+    for (int i = 0; i < 4; ++i) {
+      tabRects_.push_back({tx0, 0.0f, iconTabW, hh});
+      tx0 += iconTabW + 4.0f;
+    }
+  } else {
+    for (float w : fullTabWidths) {
+      tabRects_.push_back({tx0, 0.0f, w, hh});
+      tx0 += w;
+    }
+  }
+
+  sidebar_ = {0, hh, kSidebarW, height_ - hh};
+  // Chapter list takes what it needs, between 120px and 42% of the sidebar (like the Electron panel).
+  float chapterH = std::clamp(42 + chapters_.contentHeight(), 120.0f, sidebar_.h * 0.42f);
+  chapterHead_ = {0, hh, kSidebarW - 1, 42};
+  chapterList_ = {0, hh + 42, kSidebarW - 1, chapterH - 42};
+  paletteList_ = {0, hh + chapterH + kPaletteHeadH, kSidebarW - 1, sidebar_.h - chapterH - kPaletteHeadH};
+  float maxDock = std::max(320.0f, std::min(width_ * 0.56f, width_ - kSidebarW - 260.0f));
+  float dockW = std::clamp(rightDockW_, 320.0f, maxDock);
+  float dockH = std::max(240.0f, height_ - hh);
+  float stH = std::clamp(stageH_, 180.0f, std::max(180.0f, dockH - 180.0f));
+  stageRect_ = {width_ - dockW, hh, dockW, stH};
+  inspectorRect_ = {width_ - dockW, hh + stH, dockW, height_ - hh - stH};
+  dockSplitRect_ = {width_ - dockW - 3.0f, hh, 6.0f, height_ - hh};
+  stageSplitRect_ = {width_ - dockW, hh + stH - 3.0f, dockW, 6.0f};
+  graph_.setBounds({kSidebarW, hh + kToolbarH, std::max(200.0f, width_ - kSidebarW - dockW), height_ - hh - kToolbarH});
+}
+
+MainWindow::Caption MainWindow::captionAt(float x, float y) const {
+  if (capClose_.contains(x, y)) return Caption::Close;
+  if (capMax_.contains(x, y)) return Caption::Max;
+  if (capMin_.contains(x, y)) return Caption::Min;
+  return Caption::None;
+}
+
+LRESULT MainWindow::hitTest(POINT screen) {
+  POINT pt = screen;
+  ScreenToClient(hwnd_, &pt);
+  float x = px2dip(pt.x), y = px2dip(pt.y);
+  layout();
+  if (!IsZoomed(hwnd_)) {
+    const float b = theme::resizeBorder;
+    bool top = y < b, bottom = y >= height_ - b, left = x < b, right = x >= width_ - b;
+    if (top && left) return HTTOPLEFT;
+    if (top && right) return HTTOPRIGHT;
+    if (bottom && left) return HTBOTTOMLEFT;
+    if (bottom && right) return HTBOTTOMRIGHT;
+    if (top) return HTTOP;
+    if (bottom) return HTBOTTOM;
+    if (left) return HTLEFT;
+    if (right) return HTRIGHT;
+  }
+  if (y < theme::headerHeight) {
+    if (tab_ == Tab::Graph && stage_.overlayContains(x, y)) return HTCLIENT;
+    switch (captionAt(x, y)) {
+      case Caption::Close: return HTCLOSE;
+      case Caption::Max: return HTMAXBUTTON;  // lets Windows 11 show snap layouts on hover
+      case Caption::Min: return HTMINBUTTON;
+      default: break;
+    }
+    for (const RectF& r : tabRects_)
+      if (r.contains(x, y)) return HTCLIENT;
+    if (projectPicker_.contains(x, y) || renameButton_.contains(x, y) || deleteButton_.contains(x, y) || newButton_.contains(x, y) || saveButton_.contains(x, y) || exportButton_.contains(x, y) || settingsButton_.contains(x, y) ||
+        popup_.contains(x, y) || modal())
+      return HTCLIENT;
+    return HTCAPTION;
+  }
+  return HTCLIENT;
+}
+
+void MainWindow::addButton(const RectF& r, std::function<void()> act, bool enabled) { buttons_.push_back({r, std::move(act), enabled}); }
+
+const MainWindow::Button* MainWindow::buttonAt(float x, float y) const {
+  for (auto it = buttons_.rbegin(); it != buttons_.rend(); ++it)
+    if (it->rect.contains(x, y)) return &*it;
+  return nullptr;
+}
+
+const MainWindow::PaletteHit* MainWindow::paletteAt(float x, float y) const {
+  if (!paletteList_.contains(x, y)) return nullptr;
+  for (const PaletteHit& p : paletteHits_)
+    if (p.rect.contains(x, y)) return &p;
+  return nullptr;
+}
+
+void MainWindow::updateCursor(float x, float y) {
+  LPCWSTR cur = IDC_ARROW;
+  if (draggingDockSplit_) cur = IDC_SIZEWE;
+  else if (draggingStageSplit_) cur = IDC_SIZENS;
+  else if (paletteDragging_) cur = IDC_SIZEALL;
+  else if (graph_.capturing()) cur = graph_.cursor();
+  else if (popup_.contains(x, y)) cur = IDC_HAND;
+  else if (ModalDialog* m = modal()) cur = m->overText(x, y) ? IDC_IBEAM : m->overClickable(x, y) ? IDC_HAND : IDC_ARROW;
+  else if (stage_.expanded()) cur = IDC_ARROW;
+  else if (tab_ == Tab::Graph && doc_.isOpen() && dockSplitRect_.contains(x, y)) cur = IDC_SIZEWE;
+  else if (tab_ == Tab::Graph && doc_.isOpen() && stageSplitRect_.contains(x, y)) cur = IDC_SIZENS;
+  else if (tab_ == Tab::Graph && inspector_.overlayContains(x, y)) cur = IDC_HAND;
+  else if (tab_ == Tab::Graph && stage_.overlayContains(x, y)) cur = IDC_HAND;
+  else if (const Button* b = buttonAt(x, y)) cur = b->enabled ? IDC_HAND : IDC_ARROW;
+  else if (tab_ == Tab::Graph && doc_.isOpen() && chapters_.contains(x, y)) cur = chapters_.overText(x, y) ? IDC_IBEAM : chapters_.overClickable(x, y) ? IDC_HAND : IDC_ARROW;
+  else if (tab_ == Tab::Graph && doc_.isOpen() && stage_.contains(x, y)) cur = IDC_HAND;
+  else if (tab_ == Tab::Graph && inspector_.contains(x, y)) cur = inspector_.overText(x, y) ? IDC_IBEAM : inspector_.overClickable(x, y) ? IDC_HAND : IDC_ARROW;
+  else if (tab_ == Tab::Graph && paletteAt(x, y)) cur = IDC_HAND;
+  else if (tab_ == Tab::Graph && doc_.isOpen() && graph_.bounds().contains(x, y)) cur = graph_.hoverCursor(x, y);
+  else if (tab_ == Tab::Assets) cur = assets_.overText(x, y) ? IDC_IBEAM : assets_.overClickable(x, y) ? IDC_HAND : IDC_ARROW;
+  else if (tab_ == Tab::Settings) cur = vars_.overText(x, y) ? IDC_IBEAM : vars_.overClickable(x, y) ? IDC_HAND : IDC_ARROW;
+  else if (tab_ == Tab::Gui && doc_.isOpen()) cur = gui_.cursor(x, y);
+  SetCursor(LoadCursor(nullptr, cur));
+}
+
+void MainWindow::mouseDown(float x, float y, bool left, WPARAM keys, bool dblclk) {
+  // The tag list belongs to the text being edited: picking from it keeps the editor focused.
+  if (left && tab_ == Tab::Graph && inspector_.overlayContains(x, y)) {
+    inspector_.overlayClick(x, y);
+    invalidate();
+    return;
+  }
+  SetFocus(hwnd_);  // ends text editing (the editor closes itself once focus has moved)
+  if (popup_.isOpen()) {
+    popup_.mouseDown(x, y);  // a pick, or a click outside that only closes it
+    invalidate();
+    return;
+  }
+  if (ModalDialog* m = modal()) {
+    if (left) m->mouseDown(x, y);
+    if (m->capturing()) SetCapture(hwnd_);
+    invalidate();
+    return;
+  }
+  if (stage_.expanded()) {
+    if (left) stage_.mouseDown(x, y);
+    if (stage_.capturing()) SetCapture(hwnd_);
+    invalidate();
+    return;
+  }
+  if (left && tab_ == Tab::Graph && stage_.overlayOpen()) {
+    if (stage_.overlayMouseDown(x, y)) {
+      if (stage_.capturing()) SetCapture(hwnd_);
+      invalidate();
+      return;
+    }
+  }
+  if (left)
+    if (const Button* b = buttonAt(x, y)) {
+      if (b->enabled) b->act();
+      invalidate();
+      return;
+    }
+  if (tab_ == Tab::Assets && doc_.isOpen()) {
+    if (left) assets_.mouseDown(x, y);
+    if (assets_.capturing()) SetCapture(hwnd_);
+    invalidate();
+    return;
+  }
+  if (tab_ == Tab::Gui && doc_.isOpen()) {
+    if (left) gui_.mouseDown(x, y, GetKeyState(VK_CONTROL) < 0, GetKeyState(VK_SHIFT) < 0);
+    if (gui_.capturing()) SetCapture(hwnd_);
+    invalidate();
+    return;
+  }
+  if (tab_ == Tab::Settings && doc_.isOpen()) {
+    if (left) vars_.mouseDown(x, y);
+    if (vars_.capturing()) SetCapture(hwnd_);
+    invalidate();
+    return;
+  }
+  if (tab_ == Tab::Graph && doc_.isOpen()) {
+    if (left && doctor_.contains(x, y)) {
+      doctor_.mouseDown(x, y);
+      invalidate();
+      return;
+    }
+    if (left && dockSplitRect_.contains(x, y)) {
+      draggingDockSplit_ = true;
+      SetCapture(hwnd_);
+      return;
+    }
+    if (left && stageSplitRect_.contains(x, y)) {
+      draggingStageSplit_ = true;
+      SetCapture(hwnd_);
+      return;
+    }
+    if (left && stage_.contains(x, y)) {
+      stage_.mouseDown(x, y);
+      if (stage_.capturing()) SetCapture(hwnd_);
+      invalidate();
+      return;
+    }
+    if (left && inspector_.contains(x, y)) {
+      inspector_.mouseDown(x, y);
+      if (inspector_.capturing()) SetCapture(hwnd_);
+      invalidate();
+      return;
+    }
+    if (chapters_.contains(x, y)) {
+      if (left) chapters_.mouseDown(x, y, dblclk);
+      invalidate();
+      return;
+    }
+    if (left)
+      if (const PaletteHit* p = paletteAt(x, y)) {
+        if (dblclk) {
+          graph_.addNode(p->type);
+        } else {
+          paletteDown_ = p->type;
+          paletteLabel_ = p->label;
+          paletteDownX_ = x;
+          paletteDownY_ = y;
+          SetCapture(hwnd_);
+        }
+        invalidate();
+        return;
+      }
+    graph_.mouseDown(x, y, left ? 0 : 1, (keys & MK_SHIFT) != 0, (keys & MK_CONTROL) != 0);
+    if (graph_.capturing()) SetCapture(hwnd_);
+    updateCursor(x, y);
+  }
+  invalidate();
+}
+
+LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
+  switch (msg) {
+    case WM_NCCALCSIZE:
+      if (wp) {
+        // The whole window is client area; when maximized Windows overhangs the screen by the frame,
+        // so pull the edges back in to keep the header visible.
+        if (IsZoomed(hwnd_)) {
+          auto* p = reinterpret_cast<NCCALCSIZE_PARAMS*>(lp);
+          UINT dpi = GetDpiForWindow(hwnd_);
+          int f = GetSystemMetricsForDpi(SM_CXFRAME, dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+          p->rgrc[0].left += f;
+          p->rgrc[0].right -= f;
+          p->rgrc[0].top += f;
+          p->rgrc[0].bottom -= f;
+        }
+        return 0;
+      }
+      break;
+    case WM_NCHITTEST: return hitTest({GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+
+    // Caption buttons live in the non-client hit-test codes; draw their hover/press states ourselves.
+    case WM_NCMOUSEMOVE: {
+      Caption c = wp == HTCLOSE ? Caption::Close : wp == HTMAXBUTTON ? Caption::Max : wp == HTMINBUTTON ? Caption::Min : Caption::None;
+      if (c != hoverCaption_ || mouseX_ >= 0) {
+        hoverCaption_ = c;
+        mouseX_ = mouseY_ = -1;
+        invalidate();
+      }
+      if (!trackingNc_) {
+        TRACKMOUSEEVENT t{sizeof t, TME_LEAVE | TME_NONCLIENT, hwnd_, 0};
+        trackingNc_ = TrackMouseEvent(&t);
+      }
+      break;
+    }
+    case WM_NCMOUSELEAVE:
+      trackingNc_ = false;
+      if (hoverCaption_ != Caption::None || pressedCaption_ != Caption::None) {
+        hoverCaption_ = pressedCaption_ = Caption::None;
+        invalidate();
+      }
+      break;
+    case WM_NCLBUTTONDOWN:
+      popup_.close();
+      if (wp == HTCLOSE || wp == HTMAXBUTTON || wp == HTMINBUTTON) {
+        pressedCaption_ = hoverCaption_;
+        invalidate();
+        return 0;
+      }
+      break;
+    case WM_NCLBUTTONUP:
+      if (wp == HTCLOSE || wp == HTMAXBUTTON || wp == HTMINBUTTON) {
+        Caption c = pressedCaption_;
+        pressedCaption_ = Caption::None;
+        invalidate();
+        if (c == Caption::Close && wp == HTCLOSE) PostMessageW(hwnd_, WM_CLOSE, 0, 0);
+        else if (c == Caption::Max && wp == HTMAXBUTTON) ShowWindow(hwnd_, IsZoomed(hwnd_) ? SW_RESTORE : SW_MAXIMIZE);
+        else if (c == Caption::Min && wp == HTMINBUTTON) ShowWindow(hwnd_, SW_MINIMIZE);
+        return 0;
+      }
+      break;
+
+    case WM_MOUSEMOVE: {
+      float x = px2dip(GET_X_LPARAM(lp)), y = px2dip(GET_Y_LPARAM(lp));
+      mouseX_ = x;
+      mouseY_ = y;
+      hoverCaption_ = Caption::None;
+      if (!trackingClient_) {
+        TRACKMOUSEEVENT t{sizeof t, TME_LEAVE, hwnd_, 0};
+        trackingClient_ = TrackMouseEvent(&t);
+      }
+      if (draggingDockSplit_) {
+        float maxDock = std::max(320.0f, std::min(width_ * 0.56f, width_ - kSidebarW - 260.0f));
+        rightDockW_ = std::clamp(width_ - x, 320.0f, maxDock);
+        updateCursor(x, y);
+        invalidate();
+        return 0;
+      }
+      if (draggingStageSplit_) {
+        stageH_ = std::clamp(y - theme::headerHeight, 180.0f, std::max(180.0f, height_ - theme::headerHeight - 180.0f));
+        updateCursor(x, y);
+        invalidate();
+        return 0;
+      }
+      if (!paletteDown_.empty() && !paletteDragging_ && std::hypot(x - paletteDownX_, y - paletteDownY_) > 4) paletteDragging_ = true;
+      if (ModalDialog* m = modal()) m->mouseMove(x, y);
+      else if (stage_.expanded()) stage_.mouseMove(x, y);
+      else if (tab_ == Tab::Assets) assets_.mouseMove(x, y);
+      if (tab_ == Tab::Settings) vars_.mouseMove(x, y);
+      if (tab_ == Tab::Gui && !modal() && doc_.isOpen()) gui_.mouseMove(x, y, GetKeyState(VK_SHIFT) < 0);
+      if (tab_ == Tab::Graph && !stage_.expanded()) {
+        chapters_.mouseMove(x, y);
+        inspector_.overlayMouseMove(x, y);
+        if (stage_.capturing()) stage_.mouseMove(x, y);
+        else if (inspector_.capturing()) inspector_.mouseMove(x, y);
+        else {
+          stage_.mouseMove(x, y);
+          if (paletteDown_.empty()) graph_.mouseMove(x, y);
+        }
+      }
+      updateCursor(x, y);
+      invalidate();  // hover states
+      return 0;
+    }
+    case WM_MOUSELEAVE:
+      trackingClient_ = false;
+      if (GetCapture() != hwnd_) mouseX_ = mouseY_ = -1;
+      invalidate();
+      return 0;
+    case WM_LBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+    case WM_LBUTTONDBLCLK:
+      mouseDown(px2dip(GET_X_LPARAM(lp)), px2dip(GET_Y_LPARAM(lp)), msg != WM_MBUTTONDOWN, wp, msg == WM_LBUTTONDBLCLK);
+      return 0;
+    case WM_LBUTTONUP:
+    case WM_MBUTTONUP: {
+      float x = px2dip(GET_X_LPARAM(lp)), y = px2dip(GET_Y_LPARAM(lp));
+      if (draggingDockSplit_ || draggingStageSplit_) {
+        draggingDockSplit_ = false;
+        draggingStageSplit_ = false;
+        saveUiPrefs();
+      } else if (!paletteDown_.empty()) {
+        // Dropping a palette item on the canvas adds it there (no auto-link, like the Electron drop).
+        if (paletteDragging_ && graph_.bounds().contains(x, y)) {
+          D2D1_POINT_2F at = D2D1::Point2F(graph_.worldX(x), graph_.worldY(y));
+          graph_.addNode(paletteDown_, &at, false);
+        }
+        paletteDown_.clear();
+        paletteDragging_ = false;
+      } else if (modal() && modal()->capturing()) {
+        modal()->mouseUp(x, y);
+      } else if (stage_.capturing()) {
+        stage_.mouseUp(x, y);
+      } else if (inspector_.capturing()) {
+        inspector_.mouseUp(x, y);
+      } else if (assets_.capturing()) {
+        assets_.mouseUp(x, y);
+      } else if (vars_.capturing()) {
+        vars_.mouseUp(x, y);
+      } else if (gui_.capturing()) {
+        gui_.mouseUp(x, y);
+      } else if (tab_ == Tab::Graph && graph_.capturing()) {
+        graph_.mouseUp(x, y, msg == WM_LBUTTONUP ? 0 : 1);
+      }
+      if (GetCapture() == hwnd_) ReleaseCapture();
+      updateCursor(x, y);
+      invalidate();
+      return 0;
+    }
+    case WM_CAPTURECHANGED:
+      // Capture taken away mid-drag (Alt+Tab, a system dialog): end the gesture where it is.
+      if (reinterpret_cast<HWND>(lp) != hwnd_) {
+        draggingDockSplit_ = false;
+        draggingStageSplit_ = false;
+        if (graph_.capturing()) graph_.mouseUp(mouseX_, mouseY_, 0);
+        if (stage_.capturing()) stage_.mouseUp(mouseX_, mouseY_);
+        if (inspector_.capturing()) inspector_.mouseUp(mouseX_, mouseY_);
+        if (gui_.capturing()) gui_.mouseUp(mouseX_, mouseY_);
+        if (assets_.capturing()) assets_.mouseUp(mouseX_, mouseY_);
+        if (vars_.capturing()) vars_.mouseUp(mouseX_, mouseY_);
+        if (modal() && modal()->capturing()) modal()->mouseUp(mouseX_, mouseY_);
+        paletteDown_.clear();
+        paletteDragging_ = false;
+        invalidate();
+      }
+      return 0;
+    case WM_MOUSEWHEEL:
+    case WM_MOUSEHWHEEL: {
+      POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+      ScreenToClient(hwnd_, &pt);
+      float x = px2dip(pt.x), y = px2dip(pt.y);
+      // Chromium reports 100px of deltaY per notch; xyflow's zoom step is built on that.
+      float delta = GET_WHEEL_DELTA_WPARAM(wp) * (100.0f / WHEEL_DELTA);
+      bool vertical = msg == WM_MOUSEWHEEL;
+      if (popup_.isOpen()) {
+        if (vertical) popup_.wheel(x, y, delta);
+        invalidate();
+        return 0;
+      }
+      if (ModalDialog* m = modal()) {
+        if (vertical) m->wheel(x, y, delta);
+        invalidate();
+        return 0;
+      }
+      if (tab_ == Tab::Assets) {
+        if (vertical && assets_.wheel(x, y, delta)) invalidate();
+        return 0;
+      }
+      if (tab_ == Tab::Settings) {
+        if (vertical && vars_.wheel(x, y, delta)) invalidate();
+        return 0;
+      }
+      if (tab_ == Tab::Gui) {
+        if (doc_.isOpen() && gui_.wheel(x, y, delta, !vertical)) invalidate();
+        return 0;
+      }
+      if (tab_ != Tab::Graph) return 0;
+      if (stage_.expanded()) {
+        if (vertical && stage_.wheel(x, y, delta)) invalidate();
+        return 0;
+      }
+      if (vertical && inspector_.overlayWheel(x, y, delta)) return 0;
+      if (vertical && stage_.overlayContains(x, y)) {
+        stage_.wheel(x, y, delta);
+        invalidate();
+        return 0;
+      }
+      if (vertical && doctor_.wheel(x, y, delta)) {
+      } else if (vertical && chapters_.wheel(x, y, delta)) {
+      } else if (vertical && paletteList_.contains(x, y)) paletteScroll_ = std::max(0.0f, paletteScroll_ - delta * 0.8f);
+      else if (stage_.contains(x, y)) {
+        if (vertical) stage_.wheel(x, y, delta);
+      } else if (inspector_.contains(x, y)) {
+        if (vertical) inspector_.wheel(x, y, delta);
+      } else {
+        graph_.wheel(x, y, delta, !vertical);
+      }
+      invalidate();
+      return 0;
+    }
+    case WM_KEYDOWN: {
+      bool ctrl = GetKeyState(VK_CONTROL) < 0, shift = GetKeyState(VK_SHIFT) < 0;
+      if (popup_.key(static_cast<UINT>(wp))) {
+        invalidate();
+        return 0;
+      }
+      if (ctrl && wp == 'S') {
+        saveNow();
+        return 0;
+      }
+      if (ModalDialog* m = modal()) {
+        m->key(static_cast<UINT>(wp));
+        invalidate();
+        return 0;
+      }
+      if (stage_.key(static_cast<UINT>(wp))) {
+        invalidate();
+        return 0;
+      }
+      if (tab_ == Tab::Graph && graph_.key(static_cast<UINT>(wp), ctrl, shift)) invalidate();
+      if (tab_ == Tab::Gui && doc_.isOpen() && gui_.key(static_cast<UINT>(wp), ctrl, shift)) invalidate();
+      return 0;
+    }
+    case WM_KEYUP:
+      if (tab_ == Tab::Gui && doc_.isOpen() && gui_.keyUp(static_cast<UINT>(wp))) invalidate();
+      return 0;
+    case WM_COMMAND:
+      if (editor_.command(wp, lp)) return 0;
+      break;
+    case WM_CTLCOLOREDIT: return editor_.ctlColor(reinterpret_cast<HDC>(wp), reinterpret_cast<HWND>(lp));
+    case kTaskDoneMessage:
+      FinishBackgroundTask(lp);
+      invalidate();
+      return 0;
+    case TextEditor::kEndMessage:
+      if (editor_.endMessage(wp)) invalidate();
+      return 0;
+    case WM_SETCURSOR:
+      if (LOWORD(lp) == HTCLIENT && reinterpret_cast<HWND>(wp) == hwnd_) return TRUE;  // WM_MOUSEMOVE picks the cursor
+      break;
+    case WM_TIMER:
+      if (wp == kSaveTimer) {
+        if (doc_.dirty()) saveNow();
+        else KillTimer(hwnd_, kSaveTimer);
+      } else if (wp == kSpinTimer || wp == kAnimTimer) {
+        invalidate();
+      } else if (wp == kToastTimer) {
+        KillTimer(hwnd_, kToastTimer);
+        toast_.clear();
+        invalidate();
+      }
+      return 0;
+
+    case WM_SIZE:
+      gfx_.resize(LOWORD(lp), HIWORD(lp));
+      invalidate();
+      return 0;
+    case WM_DPICHANGED: {
+      editor_.end();
+      gfx_.setDpi(static_cast<float>(HIWORD(wp)));
+      auto* r = reinterpret_cast<RECT*>(lp);
+      SetWindowPos(hwnd_, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE);
+      return 0;
+    }
+    case WM_GETMINMAXINFO: {
+      auto* mm = reinterpret_cast<MINMAXINFO*>(lp);
+      UINT dpi = hwnd_ ? GetDpiForWindow(hwnd_) : 96;
+      mm->ptMinTrackSize = {MulDiv(1040, dpi, 96), MulDiv(600, dpi, 96)};
+      return 0;
+    }
+    case WM_ERASEBKGND: return 1;
+    case WM_PAINT: {
+      PAINTSTRUCT ps;
+      BeginPaint(hwnd_, &ps);
+      paint();
+      EndPaint(hwnd_, &ps);
+      return 0;
+    }
+    case WM_CLOSE:
+      if (ModalDialog* m = modal(); m && m->busy()) {
+        toast(tx("진행 중인 작업이 끝난 뒤에 닫아주세요."));
+        return 0;
+      }
+      editor_.end();
+      saveUiPrefs();
+      if (doc_.isOpen() && doc_.dirty()) saveNow();  // never lose the last edits on exit
+      DestroyWindow(hwnd_);
+      return 0;
+    case WM_DESTROY:
+      stage_.stopMedia();
+      assets_.stopMedia();
+      audio_.shutdown();
+      DrainBackgroundTasks(hwnd_);
+      gfx_.shutdown();
+      PostQuitMessage(0);
+      return 0;
+  }
+  return DefWindowProcW(hwnd_, msg, wp, lp);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Painting
+
+void MainWindow::paint() {
+  layout();
+  if (!gfx_.beginDraw()) return;
+  buttons_.clear();
+  hoverTip_.clear();
+  gfx_.clear(theme::paper);
+  if (tab_ == Tab::Graph && doc_.isOpen()) {
+    paintGraphTab();
+  } else if (tab_ == Tab::Assets && doc_.isOpen()) {
+    assets_.paint({0, theme::headerHeight, width_, height_ - theme::headerHeight}, mouseX_, mouseY_);
+  } else if (tab_ == Tab::Gui && doc_.isOpen()) {
+    gui_.paint({0, theme::headerHeight, width_, height_ - theme::headerHeight}, mouseX_, mouseY_);
+  } else if (tab_ == Tab::Settings && doc_.isOpen()) {
+    vars_.paint({0, theme::headerHeight, width_, height_ - theme::headerHeight}, mouseX_, mouseY_);
+  } else {
+    editor_.end();
+    paintPlaceholder();
+  }
+  paintHeader();
+  if (tab_ == Tab::Graph && doc_.isOpen()) {
+    inspector_.paintOverlay(width_, height_);
+    if (!stage_.expanded()) stage_.paintOverlay(width_, height_, mouseX_, mouseY_);
+  }
+  if (stage_.expanded() && doc_.isOpen()) stage_.paintTheater(width_, height_, mouseX_, mouseY_);
+  ModalDialog* m = modal();
+  if (m) m->paint(width_, height_, mouseX_, mouseY_);
+  // spinners of a running SDK job animate while it works
+  if (m && m->busy()) SetTimer(hwnd_, kSpinTimer, 40, nullptr);
+  else KillTimer(hwnd_, kSpinTimer);
+  bool needAnim = doc_.isOpen() &&
+                  ((ProjectHasAnimations(doc_.json()) && (tab_ == Tab::Graph || tab_ == Tab::Assets || tab_ == Tab::Gui)) ||
+                   audio_.needsUiTick() || (tab_ == Tab::Assets && assets_.needsUiTick()) ||
+                   ((tab_ == Tab::Graph || stage_.expanded()) && stage_.needsUiTick()));
+  if (needAnim) SetTimer(hwnd_, kAnimTimer, 33, nullptr);
+  else KillTimer(hwnd_, kAnimTimer);
+  popup_.paint(gfx_, width_, height_, mouseX_, mouseY_);
+  if (paletteDragging_) {
+    // The node being dragged in from the palette follows the pointer.
+    TextStyle st{13.0f, DWRITE_FONT_WEIGHT_MEDIUM};
+    float w = gfx_.measure(paletteLabel_, st) + 44;
+    RectF r{mouseX_ + 12, mouseY_ + 10, w, 32};
+    gfx_.fillRound(r, 8, theme::paper4);
+    gfx_.strokeRound(r, 8, theme::accent);
+    DrawGlyph(gfx_, TypeGlyph(paletteDown_), r.x + 16, r.y + 16, 14, theme::accent);
+    gfx_.text(paletteLabel_, {r.x + 30, r.y, w - 36, 32}, st, theme::ink);
+  }
+  paintTooltip();
+  paintToast();
+  if (!gfx_.endDraw()) invalidate();  // device lost: draw again on a new target
+  if (renaming_ && editor_.active() && editor_.key() == "hdr:name") editor_.place({projectPicker_.x, projectPicker_.y, 220, projectPicker_.h}, projectPicker_);
+  if (ModalDialog* md = modal()) md->syncEditor();
+  else if (stage_.expanded()) stage_.syncEditor();
+  else if (tab_ == Tab::Graph) {
+    stage_.syncEditor();
+    inspector_.syncEditor();
+    chapters_.syncEditor();
+  }
+  else if (tab_ == Tab::Assets) assets_.syncEditor();
+  else if (tab_ == Tab::Settings) vars_.syncEditor();
+  else if (tab_ == Tab::Gui && doc_.isOpen()) gui_.syncEditor();
+}
+
+void MainWindow::paintHeader() {
+  Gfx& g = gfx_;
+  const float hh = theme::headerHeight;
+  g.fillRect({0, 0, width_, hh}, theme::paper2);
+  g.line(0, hh - 0.5f, width_, hh - 0.5f, theme::rule);
+
+  // Brand (collapses gracefully to R badge on compact widths)
+  RectF mark{14, (hh - 26) / 2, 26, 26};
+  g.fillRound(mark, 7, theme::accent);
+  g.text(L"R", mark, {14.0f, DWRITE_FONT_WEIGHT_BOLD}, theme::accentInk, TextAlign::Center);
+  if (hdrCompactBrand_) {
+    if (mark.contains(mouseX_, mouseY_)) setHoverTip(mark, L"RenNode Studio");
+    g.line(50.5f, hh / 2 - 10, 50.5f, hh / 2 + 10, theme::rule);
+  } else {
+    g.text(L"RenNode Studio", {48, 7, 160, 18}, {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+    g.text(tx("Ren'Py 8.6 비주얼 제작기"), {48, 24, 160, 16}, {11.5f}, theme::muted);
+    g.line(210.5f, hh / 2 - 10, 210.5f, hh / 2 + 10, theme::rule);
+  }
+
+  // Project picker, or the name field while renaming
+  if (renaming_) {
+    g.fillRound(projectPicker_, 7, theme::paper);
+    g.strokeRound({projectPicker_.x + 0.5f, projectPicker_.y + 0.5f, projectPicker_.w - 1, projectPicker_.h - 1}, 7, theme::accent);
+  } else {
+    bool pickerHover = projectPicker_.contains(mouseX_, mouseY_);
+    g.fillRound(projectPicker_, 7, pickerHover ? theme::paper3 : theme::paper2);
+    g.strokeRound(projectPicker_, 7, theme::rule);
+    std::wstring name = current_ >= 0 ? projects_[static_cast<size_t>(current_)].name : tx("프로젝트 없음");
+    g.text(name, {projectPicker_.x + 10, projectPicker_.y, std::max(0.0f, projectPicker_.w - 32), projectPicker_.h}, {13.5f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::ink);
+    DrawGlyph(g, Glyph::ChevronDown, projectPicker_.right() - 14, projectPicker_.y + 15, 13, theme::ink2);
+    if (!projects_.empty())
+      addButton(projectPicker_, [this] {
+        std::vector<PopupItem> items;
+        for (size_t i = 0; i < projects_.size(); ++i)
+          items.push_back({projects_[i].name, ShortTime(projects_[i].updatedAt), static_cast<int>(i) == current_});
+        popup_.open(projectPicker_, items, [this](int i) {
+          if (i != current_) openProject(i);
+        }, 300);
+      });
+    if (doc_.isOpen()) {
+      bool rh = renameButton_.contains(mouseX_, mouseY_);
+      if (rh) {
+        g.fillRound(renameButton_, 7, theme::paper3);
+        setHoverTip(renameButton_, tx("프로젝트 이름 변경"));
+      }
+      DrawGlyph(g, Glyph::Pencil, renameButton_.x + 14, renameButton_.y + 15, 14, rh ? theme::ink : theme::ink2);
+      addButton(renameButton_, [this] { startRename(); });
+
+      bool dh = deleteButton_.contains(mouseX_, mouseY_);
+      if (dh) {
+        g.fillRound(deleteButton_, 7, theme::paper3);
+        setHoverTip(deleteButton_, tx("프로젝트 삭제"));
+      }
+      DrawGlyph(g, Glyph::Trash, deleteButton_.x + 14, deleteButton_.y + 15, 14, dh ? theme::rose : theme::ink2);
+      addButton(deleteButton_, [this] { deleteCurrentProject(); });
+    }
+  }
+  bool nh = newButton_.contains(mouseX_, mouseY_);
+  if (nh) {
+    g.fillRound(newButton_, 7, theme::paper3);
+    setHoverTip(newButton_, tx("새 프로젝트"));
+  }
+  DrawGlyph(g, Glyph::Plus, newButton_.x + 14, newButton_.y + 15, 14, nh ? theme::ink : theme::ink2);
+  addButton(newButton_, [this] {
+    editor_.end();
+    newDlg_.show();
+  });
+
+  // Tabs: full labels when room allows, crisp icon buttons with hover tooltips on compact widths.
+  static const Glyph kTabGlyphs[4] = {Glyph::Boxes, Glyph::Image, Glyph::Layout, Glyph::Database};
+  for (size_t i = 0; i < tabRects_.size(); ++i) {
+    bool active = static_cast<int>(tab_) == static_cast<int>(i);
+    bool hover = tabRects_[i].contains(mouseX_, mouseY_);
+    uint32_t color = active ? theme::ink : hover ? theme::ink2 : theme::muted;
+    if (hdrIconTabs_) {
+      RectF iconBg{tabRects_[i].x + 3, (hh - 32) / 2, tabRects_[i].w - 6, 32};
+      if (hover && !active) g.fillRound(iconBg, 7, theme::paper3);
+      DrawGlyph(g, kTabGlyphs[i], tabRects_[i].x + tabRects_[i].w / 2, hh / 2, 16, active ? theme::accent : color);
+      if (active) g.fillRect({tabRects_[i].x + 8, hh - 2, tabRects_[i].w - 16, 2}, theme::accent);
+      if (hover) setHoverTip(tabRects_[i], tx(kTabLabels[i]));
+    } else {
+      g.text(tx(kTabLabels[i]), tabRects_[i], {13.5f, DWRITE_FONT_WEIGHT_MEDIUM}, color, TextAlign::Center);
+      if (active) g.fillRect({tabRects_[i].x + 10, hh - 2, tabRects_[i].w - 20, 2}, theme::accent);
+    }
+    addButton(tabRects_[i], [this, i] {
+      stage_.closeOverlay();
+      tab_ = static_cast<Tab>(i);
+    });
+  }
+
+  // Save status, settings, export (each degrades cleanly to icon + tooltip when header is compact).
+  if (doc_.isOpen()) {
+    bool dirty = doc_.dirty();
+    bool hover = saveButton_.contains(mouseX_, mouseY_);
+    if (hover) g.fillRound(saveButton_, 7, theme::paper3);
+    uint32_t tone = saveFailed_ ? theme::rose : dirty ? theme::accent2 : theme::accent;
+    std::wstring sl = saveFailed_ ? tx("저장 실패") : dirty ? tx("저장") : tx("저장됨");
+    if (hdrIconSave_) {
+      DrawGlyph(g, Glyph::File, saveButton_.x + saveButton_.w / 2, saveButton_.y + saveButton_.h / 2, 15, tone);
+      if (hover) setHoverTip(saveButton_, sl);
+    } else {
+      DrawGlyph(g, Glyph::File, saveButton_.x + 16, saveButton_.y + 15, 14, tone);
+      g.text(sl, {saveButton_.x + 30, saveButton_.y, saveButton_.w - 34, saveButton_.h},
+             {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}, hover ? theme::ink : theme::ink2);
+    }
+    addButton(saveButton_, [this] { saveNow(); });
+
+    bool sh = settingsButton_.contains(mouseX_, mouseY_);
+    g.fillRound(settingsButton_, theme::radiusInner, sh ? theme::paper4 : theme::paper3);
+    g.strokeRound({settingsButton_.x + 0.5f, settingsButton_.y + 0.5f, settingsButton_.w - 1, settingsButton_.h - 1}, theme::radiusInner, sh ? theme::ruleStrong : theme::rule);
+    DrawGlyph(g, Glyph::Gear, settingsButton_.x + 17, settingsButton_.y + 17, 16, sh ? theme::ink : theme::ink2);
+    if (sh) setHoverTip(settingsButton_, tx("앱 설정"));
+    addButton(settingsButton_, [this] { settingsDlg_.show(); });
+
+    bool eh = exportButton_.contains(mouseX_, mouseY_);
+    g.fillRound(exportButton_, 17, eh ? theme::accentHi : theme::accent);
+    std::wstring el = tx("게임 내보내기");
+    if (hdrIconExport_) {
+      DrawGlyph(g, Glyph::Package, exportButton_.x + exportButton_.w / 2, exportButton_.y + exportButton_.h / 2, 16, theme::accentInk);
+      if (eh) setHoverTip(exportButton_, el);
+    } else {
+      float tw = g.measure(el, {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD});
+      float ex = exportButton_.x + (exportButton_.w - tw - 20) / 2;
+      DrawGlyph(g, Glyph::Package, ex + 7, exportButton_.y + 17, 14, theme::accentInk);
+      g.text(el, {ex + 20, exportButton_.y, tw + 2, exportButton_.h}, {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accentInk);
+    }
+    addButton(exportButton_, [this] { exportDlg_.show(); });
+  }
+
+  paintCaptionButton(Caption::Min, capMin_);
+  paintCaptionButton(Caption::Max, capMax_);
+  paintCaptionButton(Caption::Close, capClose_);
+}
+
+void MainWindow::paintSidebar() {
+  Gfx& g = gfx_;
+  const float top = theme::headerHeight;
+  g.fillRect(sidebar_, theme::paper2);
+  g.line(kSidebarW - 0.5f, top, kSidebarW - 0.5f, height_, theme::rule);
+
+  // ---- Chapter list
+  chapters_.paint(chapterHead_, chapterList_, mouseX_, mouseY_);
+
+  // ---- Node palette
+  float headY = chapterList_.bottom();
+  g.line(0, headY - 0.5f, kSidebarW - 1, headY - 0.5f, theme::rule);
+  g.text(tx("노드 추가"), {14, headY, 100, kPaletteHeadH}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+  g.text(tx("더블클릭 또는 드래그"), {100, headY, kSidebarW - 114, kPaletteHeadH}, {12.0f}, theme::muted, TextAlign::Trailing);
+  g.line(0, headY + kPaletteHeadH - 0.5f, kSidebarW - 1, headY + kPaletteHeadH - 0.5f, theme::rule);
+  paletteScroll_ = std::clamp(paletteScroll_, 0.0f, std::max(0.0f, paletteContentH_ - paletteList_.h));
+  paletteHits_.clear();
+  g.pushClip(paletteList_);
+  float py = paletteList_.y + 10 - paletteScroll_;
+  float start = py;
+  for (const PaletteGroup& group : NodePalette()) {
+    g.text(tx(group.title), {16, py, kSidebarW - 32, 18}, {12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::muted);
+    py += 24;
+    for (const PaletteItem& item : group.items) {
+      RectF r{10, py, kSidebarW - 21, kPaletteItemH};
+      py += kPaletteItemH + 4;
+      std::wstring label = tx(item.label);
+      paletteHits_.push_back({r, item.type, label});
+      if (r.bottom() < paletteList_.y || r.y > paletteList_.bottom()) continue;
+      bool hover = r.contains(mouseX_, mouseY_) && paletteList_.contains(mouseX_, mouseY_);
+      g.fillRound(r, theme::radiusInner, hover ? theme::paper4 : theme::paper3);
+      g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner, hover ? theme::ruleStrong : theme::rule);
+      DrawGlyph(g, TypeGlyph(item.type), r.x + 18, r.y + r.h / 2, 14, ToneColor(item.tone));
+      g.text(label, {r.x + 34, r.y + 5, r.w - 42, 19}, {13.5f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::ink);
+      g.text(tx(item.desc), {r.x + 34, r.y + 23, r.w - 42, 16}, {11.5f}, theme::muted);
+    }
+    py += 12;
+  }
+  // Custom nodes automatically registered by enabled plugins (`# @rennode-node`)
+  {
+    std::vector<PluginNodeSpec> pnodes = CollectPluginNodes(doc_.json());
+    if (!pnodes.empty()) {
+      std::vector<std::string> catOrder;
+      for (const auto& pn : pnodes) {
+        std::string cat = pn.category.empty() ? "플러그인 노드" : pn.category;
+        if (std::find(catOrder.begin(), catOrder.end(), cat) == catOrder.end()) catOrder.push_back(cat);
+      }
+      for (const std::string& cat : catOrder) {
+        g.text(Widen(cat), {16, py, kSidebarW - 32, 18}, {12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accent);
+        py += 24;
+        for (const auto& pn : pnodes) {
+          std::string pcat = pn.category.empty() ? "플러그인 노드" : pn.category;
+          if (pcat != cat) continue;
+          RectF r{10, py, kSidebarW - 21, kPaletteItemH};
+          py += kPaletteItemH + 4;
+          std::wstring label = Widen(pn.label);
+          std::wstring desc = Widen(!pn.desc.empty() ? pn.desc : pn.pluginName);
+          std::string ptype = MakePluginPaletteType(pn.pluginId, pn.id);
+          paletteHits_.push_back({r, ptype, label});
+          if (r.bottom() < paletteList_.y || r.y > paletteList_.bottom()) continue;
+          bool hover = r.contains(mouseX_, mouseY_) && paletteList_.contains(mouseX_, mouseY_);
+          g.fillRound(r, theme::radiusInner, hover ? theme::paper4 : theme::paper3);
+          g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner, hover ? theme::accent : theme::rule);
+          DrawGlyph(g, Glyph::Puzzle, r.x + 18, r.y + r.h / 2, 14, ToneColor(pn.tone));
+          g.text(label, {r.x + 34, r.y + 5, r.w - 42, 19}, {13.5f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::ink);
+          g.text(desc, {r.x + 34, r.y + 23, r.w - 42, 16}, {11.5f}, theme::muted);
+        }
+        py += 12;
+      }
+    }
+  }
+  paletteContentH_ = py - start + 10;
+  g.popClip();
+}
+
+void MainWindow::paintGraphTab() {
+  Gfx& g = gfx_;
+  const float top = theme::headerHeight;
+  const Json& project = doc_.json();
+  const Json& scripts = project["scripts"];
+  const Json& nodes = project["nodes"];
+
+  paintSidebar();
+  graph_.paint();  // before the toolbar, so its node count is this frame's
+
+  // ---- Toolbar (strictly clipped to bar so nothing ever spills into sidebar or dock)
+  RectF bar{kSidebarW, top, graph_.bounds().w, kToolbarH};
+  g.pushClip(bar);
+  g.fillRect(bar, theme::paper2);
+  g.line(bar.x, bar.bottom() - 0.5f, bar.right(), bar.bottom() - 0.5f, theme::rule);
+  std::wstring chapterTitle, chapterFile;
+  for (const Json& s : scripts.items())
+    if (s["id"].str() == graph_.scriptId()) {
+      chapterTitle = Widen(s["title"].str().empty() ? s["fileName"].str() : s["title"].str());
+      chapterFile = Widen(s["fileName"].str());
+    }
+
+  bool showCounts = bar.w >= 310.0f;
+  bool doctorIconOnly = bar.w < 460.0f;
+
+  // right cluster first, so the title knows how much room it has
+  float rx = bar.right() - 10.0f;
+  if (showCounts) {
+    std::wstring total = std::to_wstring(nodes.size());
+    std::wstring chapter = std::to_wstring(graph_.chapterNodeCount());
+    float tw = g.measure(L"/ " + total, {12.5f}), cw2 = g.measure(chapter, {12.5f});
+    g.text(L"/ " + total, {rx - tw, bar.y, tw, bar.h}, {12.5f}, theme::muted);
+    rx -= tw + 4.0f;
+    g.text(chapter, {rx - cw2, bar.y, cw2, bar.h}, {12.5f}, theme::ink2);
+    rx -= cw2 + 6.0f;
+    DrawGlyph(g, Glyph::Boxes, rx - 7.0f, bar.y + bar.h / 2.0f, 14.0f, theme::muted);
+    rx -= 22.0f;
+    g.line(rx, bar.y + 12.0f, rx, bar.bottom() - 12.0f, theme::rule);
+    rx -= 6.0f;
+  }
+  struct Tool {
+    Glyph glyph;
+    bool enabled;
+    const char* tip;
+    std::function<void()> act;
+  } tools[] = {{Glyph::Redo, doc_.canRedo(), "다시 실행", [this] { graph_.redo(); }},
+               {Glyph::Undo, doc_.canUndo(), "실행 취소", [this] { graph_.undo(); }}};
+  for (const Tool& t : tools) {
+    RectF r{rx - 28.0f, bar.y + 6.0f, 28.0f, 28.0f};
+    bool hover = t.enabled && r.contains(mouseX_, mouseY_);
+    if (hover) {
+      g.fillRound(r, 6.0f, theme::paper3);
+      setHoverTip(r, tx(t.tip));
+    }
+    DrawGlyph(g, t.glyph, r.x + 14.0f, r.y + 14.0f, 15.0f, t.enabled ? theme::ink2 : theme::faint);
+    addButton(r, t.act, t.enabled);
+    rx -= 30.0f;
+  }
+  // Code Doctor button + active issue badge (icon-only on compact widths)
+  {
+    int cnt = doctor_.activeCount();
+    bool hasErr = doctor_.hasActiveErrors();
+    std::wstring dl = tx("코드 닥터");
+    std::wstring badge = cnt > 0 ? std::to_wstring(cnt) : L"";
+    float bgw = cnt > 0 ? (g.measure(badge, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}) + 10.0f) : 0.0f;
+    float bw = doctorIconOnly
+                   ? (cnt > 0 ? 30.0f + bgw + 4.0f : 30.0f)
+                   : (g.measure(dl, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}) + 32.0f + (cnt > 0 ? bgw + 6.0f : 0.0f));
+    RectF dr{rx - bw - 4.0f, bar.y + 6.0f, bw, 28.0f};
+    bool on = doctor_.isOpen();
+    bool dh = dr.contains(mouseX_, mouseY_);
+    g.fillRound(dr, 6.0f, on ? theme::accentSoft : dh ? theme::paper3 : theme::paper2);
+    g.strokeRound(dr, 6.0f, on ? theme::accent : (cnt > 0 && hasErr ? theme::rose : theme::rule));
+    DrawGlyph(g, Glyph::Shield, dr.x + 15.0f, dr.y + 14.0f, 13.5f, on ? theme::accent : (hasErr ? theme::rose : cnt > 0 ? theme::accent2 : theme::ink2));
+    if (doctorIconOnly) {
+      if (cnt > 0) {
+        RectF br{dr.x + 26.0f, dr.y + 5.0f, bgw, 18.0f};
+        g.fillRound(br, 9.0f, hasErr ? theme::rose : theme::accent2);
+        g.text(badge, br, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accentInk, TextAlign::Center);
+      }
+      if (dh) setHoverTip(dr, dl);
+    } else {
+      float dlw = g.measure(dl, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}) + 2.0f;
+      g.text(dl, {dr.x + 24.0f, dr.y, dlw, dr.h}, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}, on ? theme::accent : theme::ink2);
+      if (cnt > 0) {
+        RectF br{dr.x + 26.0f + dlw, dr.y + 5.0f, bgw, 18.0f};
+        g.fillRound(br, 9.0f, hasErr ? theme::rose : theme::accent2);
+        g.text(badge, br, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accentInk, TextAlign::Center);
+      }
+    }
+    addButton(dr, [this] { doctor_.toggle(); });
+    rx = dr.x - 8.0f;
+  }
+  float lx = bar.x + 12.0f;
+  float availLeft = std::max(0.0f, rx - lx);
+  if (availLeft >= 44.0f) {
+    float fullTitleW = g.measure(chapterTitle, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}) + 2.0f;
+    float titleW = std::min(fullTitleW, availLeft);
+    g.text(chapterTitle, {lx, bar.y, titleW, bar.h}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+    float fileAvail = availLeft - titleW - 10.0f;
+    if (fileAvail >= 56.0f) {
+      g.text(chapterFile, {lx + titleW + 10.0f, bar.y, fileAvail, bar.h}, {12.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::muted);
+    }
+  }
+  g.popClip();
+
+  // ---- Code Doctor floating panel over the graph canvas
+  if (doctor_.isOpen()) doctor_.paint(graph_.bounds(), mouseX_, mouseY_);
+
+  // ---- Stage Preview & Properties
+  stage_.paint(stageRect_, mouseX_, mouseY_);
+  inspector_.paint(inspectorRect_, mouseX_, mouseY_);
+  // Subtle splitter hover indicator
+  if (draggingDockSplit_ || dockSplitRect_.contains(mouseX_, mouseY_))
+    g.fillRect({stageRect_.x - 1, top, 2, height_ - top}, theme::accent);
+  if (draggingStageSplit_ || stageSplitRect_.contains(mouseX_, mouseY_))
+    g.fillRect({stageRect_.x, stageRect_.bottom() - 1, stageRect_.w, 2}, theme::accent);
+}
+
+void MainWindow::paintPlaceholder() {
+  const float top = theme::headerHeight;
+  RectF area{0, top, width_, height_ - top};
+  if (projects_.empty()) {
+    float cy = area.y + area.h * 0.5f - 24.0f;
+    gfx_.text(tx("프로젝트가 없습니다"), {area.x, cy - 22.0f, area.w, 24.0f}, {15.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink, TextAlign::Center);
+    gfx_.text(tx("새 프로젝트를 만들거나 기존 Ren'Py 프로젝트를 불러와 시작하세요."), {area.x, cy + 4.0f, area.w, 20.0f}, {13.0f}, theme::muted, TextAlign::Center);
+    std::wstring lbl = tx("새 프로젝트 만들기");
+    float bw = gfx_.measure(lbl, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}) + 44.0f;
+    RectF btn{area.x + (area.w - bw) * 0.5f, cy + 38.0f, bw, 36.0f};
+    bool hv = btn.contains(mouseX_, mouseY_);
+    gfx_.fillRound(btn, 18.0f, hv ? theme::accentHi : theme::accent);
+    DrawGlyph(gfx_, Glyph::Plus, btn.x + 18.0f, btn.y + 18.0f, 14.0f, theme::accentInk);
+    gfx_.text(lbl, {btn.x + 30.0f, btn.y, bw - 38.0f, btn.h}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accentInk);
+    addButton(btn, [this] {
+      editor_.end();
+      newDlg_.show();
+    });
+    return;
+  }
+  gfx_.text(tx("이 화면은 아직 네이티브로 옮기는 중입니다."), area, {14.0f}, theme::muted, TextAlign::Center);
+}
+
+void MainWindow::setHoverTip(const RectF& anchor, const std::wstring& text) {
+  hoverTipAnchor_ = anchor;
+  hoverTip_ = text;
+}
+
+void MainWindow::paintTooltip() {
+  if (hoverTip_.empty() || popup_.isOpen() || modal() || stage_.expanded() || stage_.overlayOpen()) return;
+  Gfx& g = gfx_;
+  TextStyle st{11.5f, DWRITE_FONT_WEIGHT_MEDIUM};
+  float w = g.measure(hoverTip_, st) + 18.0f;
+  float h = 25.0f;
+  float x = std::clamp(hoverTipAnchor_.x + hoverTipAnchor_.w * 0.5f - w * 0.5f, 8.0f, std::max(8.0f, width_ - w - 8.0f));
+  float y = hoverTipAnchor_.bottom() + 6.0f;
+  if (y + h > height_ - 8.0f) y = std::max(8.0f, hoverTipAnchor_.y - h - 6.0f);
+  RectF r{x, y, w, h};
+  g.fillRound({r.x, r.y + 2.0f, r.w, r.h}, 6.0f, 0x44000000);
+  g.fillRound(r, 6.0f, theme::paper4);
+  g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1.0f, r.h - 1.0f}, 6.0f, theme::ruleStrong);
+  g.text(hoverTip_, r, st, theme::ink, TextAlign::Center);
+}
+
+void MainWindow::paintToast() {
+  if (toast_.empty()) return;
+  Gfx& g = gfx_;
+  TextStyle st{13.0f, DWRITE_FONT_WEIGHT_MEDIUM};
+  float w = std::min(g.measure(toast_, st) + 32, width_ - 48);
+  RectF r{(width_ - w) / 2, height_ - 64, w, 36};
+  g.fillRound(r, 8, theme::paper4);
+  g.strokeRound(r, 8, theme::ruleStrong);
+  g.text(toast_, {r.x + 16, r.y, r.w - 32, r.h}, st, theme::ink);
+}
+
+void MainWindow::paintCaptionButton(Caption which, const RectF& r) {
+  bool hover = hoverCaption_ == which, pressed = pressedCaption_ == which;
+  if (which == Caption::Close && (hover || pressed)) gfx_.fillRect(r, theme::closeHover);
+  else if (pressed) gfx_.fillRect(r, theme::paper4);
+  else if (hover) gfx_.fillRect(r, theme::paper3);
+  uint32_t c = (which == Caption::Close && (hover || pressed)) ? 0xFFFFFFFF : theme::ink2;
+  float cx = r.x + r.w / 2, cy = r.y + r.h / 2, s = 5.0f;
+  switch (which) {
+    case Caption::Min: gfx_.line(cx - s, cy, cx + s, cy, c); break;
+    case Caption::Max:
+      if (IsZoomed(hwnd_)) {
+        gfx_.strokeRound({cx - s + 2, cy - s, s * 2 - 2, s * 2 - 2}, 1, c);
+        gfx_.fillRect({cx - s, cy - s + 2, s * 2 - 2, s * 2 - 2}, hover ? theme::paper3 : theme::paper2);
+        gfx_.strokeRound({cx - s, cy - s + 2, s * 2 - 2, s * 2 - 2}, 1, c);
+      } else {
+        gfx_.strokeRound({cx - s, cy - s, s * 2, s * 2}, 1, c);
+      }
+      break;
+    case Caption::Close:
+      gfx_.line(cx - s, cy - s, cx + s, cy + s, c);
+      gfx_.line(cx + s, cy - s, cx - s, cy + s, c);
+      break;
+    default: break;
+  }
+}
+
+void MainWindow::checkForUpdatesAsync(bool manual) {
+  if (!manual && IsAutoUpdateCheckDisabled(paths_)) return;
+  if (manual) toast(tx("GitHub에서 최신 버전을 확인하고 있습니다..."));
+  HWND win = hwnd_;
+  AppPaths pathsCopy = paths_;
+  RunInBackground(win, [this, pathsCopy, manual]() -> std::function<void()> {
+    UpdateReleaseInfo info;
+    std::wstring err;
+    bool ok = CheckGithubLatestRelease(info, err);
+    return [this, pathsCopy, manual, ok, info, err] {
+      if (!ok) {
+        if (manual) toast(err.empty() ? tx("업데이트 정보를 확인하지 못했습니다.") : err);
+        return;
+      }
+      bool newer = CompareSemVer(info.version, kAppVersion) > 0;
+      if (manual) {
+        if (newer) {
+          settingsDlg_.close();
+          updateDlg_.open(info);
+        } else {
+          toast(tx("현재 최신 버전(v{0})을 사용 중입니다.", {Widen(kAppVersion)}));
+        }
+        return;
+      }
+      if (ShouldPromptForRelease(pathsCopy, info) && !modal()) {
+        updateDlg_.open(info);
+      }
+    };
+  });
+}
+
+void MainWindow::launchUpdaterAndExit(const std::wstring& installerPath) {
+  editor_.end();
+  saveUiPrefs();
+  if (doc_.isOpen() && doc_.dirty()) saveNow();
+  HINSTANCE h = ShellExecuteW(hwnd_, L"open", installerPath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+  if (reinterpret_cast<INT_PTR>(h) <= 32) {
+    toast(tx("업데이트 설치 파일을 실행하지 못했습니다."));
+    return;
+  }
+  DestroyWindow(hwnd_);
+}
+
+// Language changes apply on restart, like the Electron app's app.relaunch().
+void MainWindow::restartApp() {
+  editor_.end();
+  saveUiPrefs();
+  if (doc_.isOpen() && doc_.dirty()) saveNow();
+  wchar_t exe[MAX_PATH * 2];
+  GetModuleFileNameW(nullptr, exe, static_cast<DWORD>(std::size(exe)));
+  std::wstring cmd = GetCommandLineW();
+  STARTUPINFOW si{sizeof si};
+  PROCESS_INFORMATION pi{};
+  if (CreateProcessW(exe, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+  }
+  DestroyWindow(hwnd_);
+}

@@ -1,0 +1,4899 @@
+{
+  "id": "proj_golden_tutorial",
+  "name": "Golden Tutorial",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "settings": {
+    "gameTitle": "Golden Tutorial",
+    "buildName": "VN_tutorial",
+    "version": "1.0.0",
+    "resolutionWidth": 1280,
+    "resolutionHeight": 720,
+    "defaultTypingSfxId": "",
+    "typingSfxVolume": 0.35,
+    "typingSfxInterval": 2,
+    "defaultTextCps": 38,
+    "activeUiPresetId": "preset_renpy_default",
+    "renpySdkPath": "",
+    "fonts": {
+      "global": "",
+      "dialogue": "",
+      "name": "",
+      "ui": "",
+      "title": ""
+    },
+    "studioUi": true
+  },
+  "titleScreen": {
+    "backgroundPath": "assets/gui/main_menu.jpg",
+    "overlayPath": "assets/gui/overlay/main_menu.png",
+    "useOverlay": true,
+    "logoImagePath": "",
+    "showTitleText": true,
+    "titleText": "Golden Tutorial",
+    "subtitleText": "",
+    "showVersion": true,
+    "titleColor": "#ffffff",
+    "titleSize": 52,
+    "subtitleSize": 22,
+    "menuTextColor": "#cbd5e1",
+    "menuHoverColor": "#ffffff",
+    "menuFontSize": 24,
+    "buttonIdleImage": "assets/gui/button/idle_background.png",
+    "buttonHoverImage": "assets/gui/button/hover_background.png",
+    "mainMenuBgmId": "",
+    "buttons": [
+      {
+        "id": "start",
+        "label": "시작하기",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.4,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      },
+      {
+        "id": "load",
+        "label": "불러오기",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.453,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      },
+      {
+        "id": "preferences",
+        "label": "환경설정",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.507,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      },
+      {
+        "id": "about",
+        "label": "정보",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.56,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      },
+      {
+        "id": "help",
+        "label": "도움말",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.613,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      },
+      {
+        "id": "quit",
+        "label": "종료",
+        "visible": true,
+        "x": 0.06,
+        "y": 0.667,
+        "w": 0.1,
+        "h": 0.05,
+        "idleImage": "",
+        "hoverImage": ""
+      }
+    ],
+    "logoBox": {
+      "x": 0.62,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.2
+    },
+    "titlePos": {
+      "x": 0.6,
+      "y": 0.66
+    },
+    "subtitlePos": {
+      "x": 0.6,
+      "y": 0.76
+    },
+    "versionPos": {
+      "x": 0.6,
+      "y": 0.81
+    },
+    "menuPos": {
+      "x": 0.06,
+      "y": 0.4
+    },
+    "menuDirection": "vertical",
+    "layers": []
+  },
+  "characters": [
+    {
+      "id": "char_eileen",
+      "displayName": "에일린",
+      "codeId": "e",
+      "nameColor": "#c8ffc8",
+      "sprites": [
+        {
+          "id": "char_eileen_happy",
+          "outfit": "기본복",
+          "pose": "기본",
+          "expression": "happy",
+          "filePath": "assets/characters/eileen_happy.png",
+          "tags": []
+        },
+        {
+          "id": "char_eileen_vhappy",
+          "outfit": "기본복",
+          "pose": "기본",
+          "expression": "vhappy",
+          "filePath": "assets/characters/eileen_vhappy.png",
+          "tags": []
+        },
+        {
+          "id": "char_eileen_concerned",
+          "outfit": "기본복",
+          "pose": "기본",
+          "expression": "concerned",
+          "filePath": "assets/characters/eileen_concerned.png",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "char_lucy",
+      "displayName": "루시",
+      "codeId": "l",
+      "nameColor": "#ffc8c8",
+      "sprites": [
+        {
+          "id": "char_lucy_happy",
+          "outfit": "기본복",
+          "pose": "기본",
+          "expression": "happy",
+          "filePath": "assets/characters/lucy_happy.png",
+          "tags": []
+        },
+        {
+          "id": "char_lucy_mad",
+          "outfit": "기본복",
+          "pose": "기본",
+          "expression": "mad",
+          "filePath": "assets/characters/lucy_mad.png",
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "bg_washington",
+      "name": "washington",
+      "folder": "기타",
+      "tags": [],
+      "filePath": "assets/bg/washington.jpg"
+    },
+    {
+      "id": "bg_whitehouse",
+      "name": "whitehouse",
+      "folder": "기타",
+      "tags": [],
+      "filePath": "assets/bg/whitehouse.jpg"
+    },
+    {
+      "id": "bg_cave",
+      "name": "cave",
+      "folder": "기타",
+      "tags": [],
+      "filePath": "assets/bg/cave.jpg"
+    }
+  ],
+  "audio": [
+    {
+      "id": "au_sunflower",
+      "name": "Sunflower Slow Drag",
+      "category": "bgm",
+      "folder": "BGM",
+      "tags": [],
+      "filePath": "assets/audio/sunflower-slow-drag.ogg"
+    },
+    {
+      "id": "au_allstars",
+      "name": "Ren'Py All Stars",
+      "category": "bgm",
+      "folder": "BGM",
+      "tags": [],
+      "filePath": "assets/audio/renpyallstars.ogg"
+    },
+    {
+      "id": "au_punch",
+      "name": "punch",
+      "category": "sfx",
+      "folder": "SFX",
+      "tags": [],
+      "filePath": "assets/audio/punch.opus"
+    },
+    {
+      "id": "au_clock",
+      "name": "tower clock",
+      "category": "voice",
+      "folder": "Voice",
+      "tags": [],
+      "filePath": "assets/audio/tower_clock.ogg"
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid_launch",
+      "name": "oa4_launch",
+      "folder": "컷신",
+      "filePath": "assets/video/oa4_launch.webm"
+    }
+  ],
+  "uiPresets": [
+    {
+      "id": "preset_renpy_default",
+      "name": "Ren'Py 기본 GUI (Tutorial)",
+      "description": "Ren'Py 8.6.1 tutorial/game/gui 공식 이미지 기반 기본 UI",
+      "author": "Ren'Py Official",
+      "version": "8.6.1",
+      "isBuiltinBase": true,
+      "slots": {
+        "textbox": "assets/gui/textbox.png",
+        "namebox": "assets/gui/namebox.png",
+        "choiceIdle": "assets/gui/button/choice_idle_background.png",
+        "choiceHover": "assets/gui/button/choice_hover_background.png",
+        "nvl": "assets/gui/nvl.png",
+        "frame": "assets/gui/frame.png",
+        "mainMenuBg": "assets/gui/main_menu.jpg",
+        "mainMenuOverlay": "assets/gui/overlay/main_menu.png",
+        "gameMenuOverlay": "assets/gui/overlay/game_menu.png",
+        "notifyBg": "assets/gui/notify.png"
+      },
+      "text": {
+        "dialogueColor": "#ffffff",
+        "nameColor": "#99ccff",
+        "choiceColor": "#cccccc",
+        "choiceHoverColor": "#ffffff",
+        "dialogueSize": 22,
+        "nameSize": 30,
+        "choiceSize": 22,
+        "showQuickMenu": true
+      },
+      "layout": {
+        "textbox": {
+          "x": 0,
+          "y": 0.743,
+          "w": 1,
+          "h": 0.257
+        },
+        "namebox": {
+          "x": 0.16,
+          "y": 0.705
+        },
+        "dialogue": {
+          "x": 0.21,
+          "y": 0.81,
+          "w": 0.58
+        },
+        "choices": {
+          "x": 0.5,
+          "y": 0.42,
+          "w": 0.62
+        }
+      },
+      "layers": [],
+      "quickButtons": [
+        {
+          "id": "q_rollback",
+          "label": "되감기",
+          "visible": true,
+          "x": 0.347,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_history",
+          "label": "기록",
+          "visible": true,
+          "x": 0.397,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_skip",
+          "label": "스킵",
+          "visible": true,
+          "x": 0.436,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_auto",
+          "label": "자동",
+          "visible": true,
+          "x": 0.475,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_save",
+          "label": "저장",
+          "visible": true,
+          "x": 0.514,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_load",
+          "label": "불러오기",
+          "visible": false,
+          "x": 0.553,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_prefs",
+          "label": "설정",
+          "visible": true,
+          "x": 0.614,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        }
+      ],
+      "quickStyle": {
+        "color": "#aaaaaa",
+        "hoverColor": "#ffffff",
+        "size": 14
+      },
+      "title": {
+        "backgroundPath": "assets/gui/main_menu.jpg",
+        "overlayPath": "assets/gui/overlay/main_menu.png",
+        "useOverlay": true,
+        "logoImagePath": "",
+        "showTitleText": true,
+        "titleText": "Golden Tutorial",
+        "subtitleText": "",
+        "showVersion": true,
+        "titleColor": "#ffffff",
+        "titleSize": 52,
+        "subtitleSize": 22,
+        "menuTextColor": "#cbd5e1",
+        "menuHoverColor": "#ffffff",
+        "menuFontSize": 24,
+        "buttonIdleImage": "assets/gui/button/idle_background.png",
+        "buttonHoverImage": "assets/gui/button/hover_background.png",
+        "mainMenuBgmId": "",
+        "buttons": [
+          {
+            "id": "start",
+            "label": "시작하기",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.4,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "load",
+            "label": "불러오기",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.453,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "preferences",
+            "label": "환경설정",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.507,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "about",
+            "label": "정보",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.56,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "help",
+            "label": "도움말",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.613,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "quit",
+            "label": "종료",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.667,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          }
+        ],
+        "logoBox": {
+          "x": 0.62,
+          "y": 0.2,
+          "w": 0.3,
+          "h": 0.2
+        },
+        "titlePos": {
+          "x": 0.6,
+          "y": 0.66
+        },
+        "subtitlePos": {
+          "x": 0.6,
+          "y": 0.76
+        },
+        "versionPos": {
+          "x": 0.6,
+          "y": 0.81
+        },
+        "menuPos": {
+          "x": 0.06,
+          "y": 0.4
+        },
+        "menuDirection": "vertical",
+        "layers": []
+      },
+      "gameMenus": {
+        "history": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "기록",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "historyMode": "menu",
+          "panel": {
+            "x": 0.12,
+            "y": 0.08,
+            "w": 0.76,
+            "h": 0.8
+          },
+          "panelColor": "#000000b3",
+          "panelImage": ""
+        },
+        "save": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "저장",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "slots": {
+            "layout": "grid3x2",
+            "slotW": 0.215,
+            "slotH": 0.275,
+            "spacing": 18,
+            "listCount": 10,
+            "idleImage": "assets/gui/button/slot_idle_background.png",
+            "hoverImage": "assets/gui/button/slot_hover_background.png",
+            "thumb": {
+              "x": 0.05,
+              "y": 0.06,
+              "w": 0.9,
+              "h": 0.68
+            },
+            "timeBox": {
+              "x": 0.05,
+              "y": 0.78
+            },
+            "nameBox": {
+              "x": 0.05,
+              "y": 0.89
+            },
+            "textColor": "#cccccc",
+            "textSize": 14,
+            "showName": true
+          }
+        },
+        "load": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "불러오기",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "slots": {
+            "layout": "grid3x2",
+            "slotW": 0.215,
+            "slotH": 0.275,
+            "spacing": 18,
+            "listCount": 10,
+            "idleImage": "assets/gui/button/slot_idle_background.png",
+            "hoverImage": "assets/gui/button/slot_hover_background.png",
+            "thumb": {
+              "x": 0.05,
+              "y": 0.06,
+              "w": 0.9,
+              "h": 0.68
+            },
+            "timeBox": {
+              "x": 0.05,
+              "y": 0.78
+            },
+            "nameBox": {
+              "x": 0.05,
+              "y": 0.89
+            },
+            "textColor": "#cccccc",
+            "textSize": 14,
+            "showName": true
+          }
+        },
+        "preferences": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "설정",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": []
+        }
+      },
+      "pluginLayers": {}
+    },
+    {
+      "id": "preset_renpy_star",
+      "name": "별빛 대화창 GUI (Tutorial 변형)",
+      "description": "tutorial/game/gui/startextbox.png 이미지를 활용한 연출용 UI 프리셋",
+      "author": "Ren'Py Official",
+      "version": "8.6.1",
+      "isBuiltinBase": false,
+      "slots": {
+        "textbox": "assets/gui/startextbox.png",
+        "namebox": "assets/gui/namebox.png",
+        "choiceIdle": "assets/gui/button/choice_idle_background.png",
+        "choiceHover": "assets/gui/button/choice_hover_background.png",
+        "nvl": "assets/gui/nvl.png",
+        "frame": "assets/gui/frame.png",
+        "mainMenuBg": "assets/gui/main_menu.jpg",
+        "mainMenuOverlay": "assets/gui/overlay/main_menu.png",
+        "gameMenuOverlay": "assets/gui/overlay/game_menu.png",
+        "notifyBg": "assets/gui/notify.png"
+      },
+      "text": {
+        "dialogueColor": "#fef3c7",
+        "nameColor": "#fcd34d",
+        "choiceColor": "#e2e8f0",
+        "choiceHoverColor": "#fde68a",
+        "dialogueSize": 23,
+        "nameSize": 30,
+        "choiceSize": 22,
+        "showQuickMenu": true
+      },
+      "layout": {
+        "textbox": {
+          "x": 0,
+          "y": 0.743,
+          "w": 1,
+          "h": 0.257
+        },
+        "namebox": {
+          "x": 0.16,
+          "y": 0.705
+        },
+        "dialogue": {
+          "x": 0.21,
+          "y": 0.81,
+          "w": 0.58
+        },
+        "choices": {
+          "x": 0.5,
+          "y": 0.42,
+          "w": 0.62
+        }
+      },
+      "layers": [],
+      "quickButtons": [
+        {
+          "id": "q_rollback",
+          "label": "되감기",
+          "visible": true,
+          "x": 0.347,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_history",
+          "label": "기록",
+          "visible": true,
+          "x": 0.397,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_skip",
+          "label": "스킵",
+          "visible": true,
+          "x": 0.436,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_auto",
+          "label": "자동",
+          "visible": true,
+          "x": 0.475,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_save",
+          "label": "저장",
+          "visible": true,
+          "x": 0.514,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_load",
+          "label": "불러오기",
+          "visible": false,
+          "x": 0.553,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "q_prefs",
+          "label": "설정",
+          "visible": true,
+          "x": 0.614,
+          "y": 0.965,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        }
+      ],
+      "quickStyle": {
+        "color": "#aaaaaa",
+        "hoverColor": "#ffffff",
+        "size": 14
+      },
+      "title": {
+        "backgroundPath": "assets/gui/main_menu.jpg",
+        "overlayPath": "assets/gui/overlay/main_menu.png",
+        "useOverlay": true,
+        "logoImagePath": "",
+        "showTitleText": true,
+        "titleText": "새 비주얼 노벨",
+        "subtitleText": "",
+        "showVersion": true,
+        "titleColor": "#ffffff",
+        "titleSize": 52,
+        "subtitleSize": 22,
+        "menuTextColor": "#cbd5e1",
+        "menuHoverColor": "#ffffff",
+        "menuFontSize": 24,
+        "buttonIdleImage": "assets/gui/button/idle_background.png",
+        "buttonHoverImage": "assets/gui/button/hover_background.png",
+        "mainMenuBgmId": "",
+        "buttons": [
+          {
+            "id": "start",
+            "label": "시작하기",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.4,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "load",
+            "label": "불러오기",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.453,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "preferences",
+            "label": "환경설정",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.507,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "about",
+            "label": "정보",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.56,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "help",
+            "label": "도움말",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.613,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "quit",
+            "label": "종료",
+            "visible": true,
+            "x": 0.06,
+            "y": 0.667,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          }
+        ],
+        "logoBox": {
+          "x": 0.62,
+          "y": 0.2,
+          "w": 0.3,
+          "h": 0.2
+        },
+        "titlePos": {
+          "x": 0.6,
+          "y": 0.66
+        },
+        "subtitlePos": {
+          "x": 0.6,
+          "y": 0.76
+        },
+        "versionPos": {
+          "x": 0.6,
+          "y": 0.81
+        },
+        "menuPos": {
+          "x": 0.06,
+          "y": 0.4
+        },
+        "menuDirection": "vertical",
+        "layers": []
+      },
+      "gameMenus": {
+        "history": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "기록",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "historyMode": "menu",
+          "panel": {
+            "x": 0.12,
+            "y": 0.08,
+            "w": 0.76,
+            "h": 0.8
+          },
+          "panelColor": "#000000b3",
+          "panelImage": ""
+        },
+        "save": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "저장",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "slots": {
+            "layout": "grid3x2",
+            "slotW": 0.215,
+            "slotH": 0.275,
+            "spacing": 18,
+            "listCount": 10,
+            "idleImage": "assets/gui/button/slot_idle_background.png",
+            "hoverImage": "assets/gui/button/slot_hover_background.png",
+            "thumb": {
+              "x": 0.05,
+              "y": 0.06,
+              "w": 0.9,
+              "h": 0.68
+            },
+            "timeBox": {
+              "x": 0.05,
+              "y": 0.78
+            },
+            "nameBox": {
+              "x": 0.05,
+              "y": 0.89
+            },
+            "textColor": "#cccccc",
+            "textSize": 14,
+            "showName": true
+          }
+        },
+        "load": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "불러오기",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": [],
+          "slots": {
+            "layout": "grid3x2",
+            "slotW": 0.215,
+            "slotH": 0.275,
+            "spacing": 18,
+            "listCount": 10,
+            "idleImage": "assets/gui/button/slot_idle_background.png",
+            "hoverImage": "assets/gui/button/slot_hover_background.png",
+            "thumb": {
+              "x": 0.05,
+              "y": 0.06,
+              "w": 0.9,
+              "h": 0.68
+            },
+            "timeBox": {
+              "x": 0.05,
+              "y": 0.78
+            },
+            "nameBox": {
+              "x": 0.05,
+              "y": 0.89
+            },
+            "textColor": "#cccccc",
+            "textSize": 14,
+            "showName": true
+          }
+        },
+        "preferences": {
+          "background": "assets/gui/main_menu.jpg",
+          "overlay": "assets/gui/overlay/game_menu.png",
+          "useOverlay": true,
+          "showTitle": true,
+          "titleText": "설정",
+          "titlePos": {
+            "x": 0.04,
+            "y": 0.04
+          },
+          "titleColor": "#99ccff",
+          "titleSize": 32,
+          "content": {
+            "x": 0.27,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.83
+          },
+          "buttons": [
+            {
+              "id": "nav_history",
+              "label": "기록",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_save",
+              "label": "저장",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.35,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_prefs",
+              "label": "설정",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.45,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_main",
+              "label": "타이틀로",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.5,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.55,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.6,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.65,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "nav_return",
+              "label": "돌아가기",
+              "visible": true,
+              "x": 0.04,
+              "y": 0.9,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "buttonStyle": {
+            "color": "#888888",
+            "hoverColor": "#ffffff",
+            "size": 22
+          },
+          "layers": []
+        }
+      },
+      "pluginLayers": {}
+    }
+  ],
+  "variables": [
+    {
+      "name": "affection",
+      "type": "number",
+      "defaultValue": 0,
+      "description": "에일린의 호감도"
+    },
+    {
+      "name": "met_eileen",
+      "type": "boolean",
+      "defaultValue": false
+    },
+    {
+      "name": "tries",
+      "type": "number",
+      "defaultValue": 0,
+      "description": "퀴즈 시도 횟수"
+    },
+    {
+      "name": "player_name",
+      "type": "string",
+      "defaultValue": "여행자"
+    },
+    {
+      "name": "tutorial_clears",
+      "type": "number",
+      "defaultValue": 0,
+      "persistent": true,
+      "description": "튜토리얼을 끝까지 본 횟수"
+    }
+  ],
+  "plugins": [],
+  "nodes": [
+    {
+      "id": "n_start",
+      "type": "start",
+      "position": {
+        "x": 80,
+        "y": 180
+      },
+      "data": {
+        "labelName": "start",
+        "title": "게임 시작",
+        "isEntry": true
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_0",
+      "type": "bg",
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "data": {
+        "bgId": "bg_washington",
+        "fallbackColor": "#111827",
+        "transition": "dissolve",
+        "duration": 0.8
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_1",
+      "type": "bgm",
+      "position": {
+        "x": 380,
+        "y": 80
+      },
+      "data": {
+        "action": "play",
+        "audioId": "au_sunflower",
+        "fadeIn": 1,
+        "fadeOut": 0.5,
+        "volume": 0.7,
+        "loop": true
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_2",
+      "type": "character",
+      "position": {
+        "x": 680,
+        "y": 80
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_vhappy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_3",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "렌노드 스튜디오에 오신 걸 환영해요! 저는 안내를 맡은 에일린이에요."
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_4",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "이 튜토리얼은 전부 노드로 만들어져 있어요. 노드 에디터에서 노드를 하나씩 눌러 보면 어떻게 만들었는지 볼 수 있어요."
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_5",
+      "type": "start",
+      "position": {
+        "x": 1580,
+        "y": 80
+      },
+      "data": {
+        "labelName": "tutorial_menu",
+        "title": "과정 선택 메뉴",
+        "isEntry": false
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_6",
+      "type": "character",
+      "position": {
+        "x": 1880,
+        "y": 80
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_happy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tm_7",
+      "type": "choice",
+      "position": {
+        "x": 80,
+        "y": 270
+      },
+      "data": {
+        "promptText": "어떤 과정을 볼까요?",
+        "speakerId": "char_eileen",
+        "options": [
+          {
+            "id": "m1",
+            "text": "01. 각 노드 설명"
+          },
+          {
+            "id": "m2",
+            "text": "02. 간단한 노드 활용"
+          },
+          {
+            "id": "m3",
+            "text": "03. 심화 과정"
+          },
+          {
+            "id": "m4",
+            "text": "튜토리얼 끝내기"
+          }
+        ]
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb8_0",
+      "type": "scriptSwitch",
+      "position": {
+        "x": 380,
+        "y": 460
+      },
+      "data": {
+        "targetScriptId": "script_tut01"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb9_0",
+      "type": "scriptSwitch",
+      "position": {
+        "x": 380,
+        "y": 650
+      },
+      "data": {
+        "targetScriptId": "script_tut02"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb10_0",
+      "type": "scriptSwitch",
+      "position": {
+        "x": 380,
+        "y": 840
+      },
+      "data": {
+        "targetScriptId": "script_tut03"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb11_0",
+      "type": "character",
+      "position": {
+        "x": 380,
+        "y": 1030
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_vhappy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb11_1",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 1030
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "수고하셨어요. 이제 직접 노드를 이어 붙여 나만의 이야기를 만들어 보세요!"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "tmb11_2",
+      "type": "end",
+      "position": {
+        "x": 980,
+        "y": 1030
+      },
+      "data": {
+        "endingTitle": "튜토리얼 끝"
+      },
+      "scriptId": "script_main"
+    },
+    {
+      "id": "n_sstart_script_tut01",
+      "type": "scriptStart",
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "data": {
+        "title": "01. 각 노드 설명"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_0",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "01 과정에서는 노드를 하나씩 소개할게요. 지금 보이는 대사가 바로 텍스트 노드예요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "{b}굵게{/b}, {color=#ff5c77}색깔{/color}, {size=+8}크기{/size}처럼 글자 효과도 넣을 수 있어요. 대사 입력칸에서 @를 눌러 보세요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_2",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "NVL 모드 제어 노드는 화면 전체에 소설처럼 글을 쌓는 방식을 켜고 끄고 비워요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_3",
+      "type": "nvlMode",
+      "position": {
+        "x": 1280,
+        "y": 80
+      },
+      "data": {
+        "action": "show"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_4",
+      "type": "dialogue",
+      "position": {
+        "x": 1580,
+        "y": 80
+      },
+      "data": {
+        "speakerId": null,
+        "text": "이렇게 화면 전체에 글이 한 줄씩 쌓여요.",
+        "nvl": true
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_5",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 80
+      },
+      "data": {
+        "speakerId": null,
+        "text": "긴 독백이나 편지를 보여 줄 때 좋아요.",
+        "nvl": true
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_6",
+      "type": "nvlMode",
+      "position": {
+        "x": 80,
+        "y": 270
+      },
+      "data": {
+        "action": "clear"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_7",
+      "type": "nvlMode",
+      "position": {
+        "x": 380,
+        "y": 270
+      },
+      "data": {
+        "action": "hide"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_8",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 270
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "선택지 노드는 플레이어가 고른 답에 따라 이야기를 나눠요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_9",
+      "type": "choice",
+      "position": {
+        "x": 980,
+        "y": 270
+      },
+      "data": {
+        "promptText": "산과 바다 중 어디가 좋아요?",
+        "speakerId": "char_eileen",
+        "options": [
+          {
+            "id": "c1",
+            "text": "산"
+          },
+          {
+            "id": "c2",
+            "text": "바다"
+          }
+        ]
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1b10_0",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 460
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "산을 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1b11_0",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 650
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "바다를 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_c",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "텍스트 입력 노드는 플레이어가 쓴 글을 변수에 저장해요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_d",
+      "type": "input",
+      "position": {
+        "x": 380,
+        "y": 840
+      },
+      "data": {
+        "prompt": "이름을 알려 주세요.",
+        "variable": "player_name",
+        "defaultValue": "여행자",
+        "maxLength": 14
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_e",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "반가워요, [player_name] 님! 대사에 [변수 이름]을 쓰면 저장한 값이 들어가요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_f",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "이벤트 노드는 변수 값을 바꿔요. 지금 호감도(affection)를 1 올릴게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_g",
+      "type": "event",
+      "position": {
+        "x": 1280,
+        "y": 840
+      },
+      "data": {
+        "title": "호감도 +1",
+        "operations": [
+          {
+            "id": "o1",
+            "variable": "affection",
+            "valueType": "number",
+            "operator": "+=",
+            "value": 1,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_h",
+      "type": "dialogue",
+      "position": {
+        "x": 1580,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "IF 조건 노드는 변수 값에 따라 길을 나눠요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_i",
+      "type": "if",
+      "position": {
+        "x": 1880,
+        "y": 840
+      },
+      "data": {
+        "title": "호감도 1 이상?",
+        "condition": {
+          "variable": "affection",
+          "operator": ">=",
+          "valueType": "number",
+          "value": 1,
+          "persistent": false
+        }
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1b19_0",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 1220
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "호감도가 1 이상이라 이 대사가 나왔어요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1b20_0",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "호감도가 아직 0이라 이 대사가 나왔어요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_l",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 1600
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "BGM 노드는 배경음악을 시작·교체·중지해요. 음악을 바꿔 볼게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_m",
+      "type": "bgm",
+      "position": {
+        "x": 380,
+        "y": 1600
+      },
+      "data": {
+        "action": "swap",
+        "audioId": "au_allstars",
+        "fadeIn": 1,
+        "fadeOut": 1,
+        "volume": 0.7,
+        "loop": true
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_n",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 1600
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "효과음 노드는 배경음악을 그대로 둔 채 소리를 한 번 재생해요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_o",
+      "type": "sfx",
+      "position": {
+        "x": 980,
+        "y": 1600
+      },
+      "data": {
+        "audioId": "au_punch",
+        "volume": 0.9,
+        "loop": false
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_p",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 1600
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "보이스 노드는 캐릭터 음성 채널로 재생하고, 다음 대사로 넘어가면 멈춰요. 여기서는 시계 소리로 대신할게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_q",
+      "type": "voice",
+      "position": {
+        "x": 1580,
+        "y": 1600
+      },
+      "data": {
+        "action": "play",
+        "audioId": "au_clock",
+        "volume": 1
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_r",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 1600
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "들렸나요? 이 대사를 넘기면 보이스가 멈춰요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_s",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 1790
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "캐릭터 노드는 캐릭터를 등장시키거나 퇴장시켜요. 친구를 불러 볼게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_t",
+      "type": "characterMove",
+      "position": {
+        "x": 380,
+        "y": 1790
+      },
+      "data": {
+        "characterId": "char_eileen",
+        "positionPreset": "left2",
+        "xalign": 0.24,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "duration": 0.5,
+        "easing": "ease"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_u",
+      "type": "character",
+      "position": {
+        "x": 680,
+        "y": 1790
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_lucy",
+        "spriteId": "char_lucy_happy",
+        "positionPreset": "right2",
+        "xalign": 0.76,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_v",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 1790
+      },
+      "data": {
+        "speakerId": "char_lucy",
+        "text": "안녕! 나는 루시야. 캐릭터 노드로 등장했어."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_w",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 1790
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "캐릭터 애니메이션 노드는 점프나 흔들기 같은 움직임을 반복해요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_x",
+      "type": "characterAnim",
+      "position": {
+        "x": 1580,
+        "y": 1790
+      },
+      "data": {
+        "characterId": "char_lucy",
+        "animation": "jump",
+        "repeatCount": 2,
+        "duration": 0.18,
+        "intensity": 44
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_y",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 1790
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "캐릭터 이동 노드는 위치를 부드럽게 옮겨요. 방금 제가 왼쪽으로 옮겨 간 것도 이 노드예요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_z",
+      "type": "character",
+      "position": {
+        "x": 80,
+        "y": 1980
+      },
+      "data": {
+        "action": "hide",
+        "characterId": "char_lucy",
+        "spriteId": "char_lucy_happy",
+        "positionPreset": "right2",
+        "xalign": 0.76,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_10",
+      "type": "characterMove",
+      "position": {
+        "x": 380,
+        "y": 1980
+      },
+      "data": {
+        "characterId": "char_eileen",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "duration": 0.5,
+        "easing": "ease"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_11",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 1980
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "배경 노드는 배경을 바꾸고 전환 효과를 줘요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_12",
+      "type": "bg",
+      "position": {
+        "x": 980,
+        "y": 1980
+      },
+      "data": {
+        "bgId": "bg_whitehouse",
+        "fallbackColor": "#111827",
+        "transition": "fadeout",
+        "duration": 0.8
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_13",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 1980
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "화면 연출 노드는 화면을 흔들거나 번쩍이게 해요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_14",
+      "type": "cameraEffect",
+      "position": {
+        "x": 1580,
+        "y": 1980
+      },
+      "data": {
+        "effect": "vpunch",
+        "zoom": 1.2,
+        "duration": 0.45
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_15",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 1980
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "대기 노드는 정한 시간만큼 멈춰요. 1초 기다릴게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_16",
+      "type": "pause",
+      "position": {
+        "x": 80,
+        "y": 2170
+      },
+      "data": {
+        "seconds": 1,
+        "hard": false
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_17",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 2170
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "알림 팝업 노드는 화면 위쪽에 짧은 메시지를 띄워요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_18",
+      "type": "notify",
+      "position": {
+        "x": 680,
+        "y": 2170
+      },
+      "data": {
+        "message": "알림 팝업 예시예요!"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_19",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 2170
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "비디오 컷신 노드는 webm 영상을 재생해요. 클릭하면 건너뛸 수 있어요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1a",
+      "type": "video",
+      "position": {
+        "x": 1280,
+        "y": 2170
+      },
+      "data": {
+        "videoId": "vid_launch"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1b",
+      "type": "dialogue",
+      "position": {
+        "x": 1580,
+        "y": 2170
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "UI 변경 노드는 GUI 프리셋을 바꿔요. 별빛 대화창으로 바꿔 볼게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1c",
+      "type": "uiChange",
+      "position": {
+        "x": 1880,
+        "y": 2170
+      },
+      "data": {
+        "presetId": "preset_renpy_star"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1d",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 2360
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "대화창 모양이 바뀌었죠? 원래대로 돌려 놓을게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1e",
+      "type": "uiChange",
+      "position": {
+        "x": 380,
+        "y": 2360
+      },
+      "data": {
+        "presetId": "preset_renpy_default"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1f",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 2360
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "라벨 노드는 이름을 붙인 지점이고, 점프 노드는 그 라벨로 바로 이동해요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1g",
+      "type": "jump",
+      "position": {
+        "x": 980,
+        "y": 2360
+      },
+      "data": {
+        "targetLabel": "tut01_after_jump"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1h",
+      "type": "start",
+      "position": {
+        "x": 1280,
+        "y": 2360
+      },
+      "data": {
+        "labelName": "tut01_after_jump",
+        "title": "점프 도착 지점",
+        "isEntry": false
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1i",
+      "type": "dialogue",
+      "position": {
+        "x": 1580,
+        "y": 2360
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "점프 노드로 이 라벨까지 건너왔어요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1j",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 2360
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "서브루틴 호출 노드는 라벨을 실행한 뒤 원래 자리로 돌아와요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1k",
+      "type": "call",
+      "position": {
+        "x": 80,
+        "y": 2550
+      },
+      "data": {
+        "targetLabel": "tut01_wave"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1l",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 2550
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "서브루틴에서 돌아왔어요!"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1m",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 2550
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "코드 노드는 Ren'Py 코드를 그대로 실행해요. 노드로 없는 기능도 쓸 수 있어요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1n",
+      "type": "code",
+      "position": {
+        "x": 980,
+        "y": 2550
+      },
+      "data": {
+        "title": "알림 코드",
+        "code": "$ renpy.notify(\"코드 노드가 실행됐어요\")"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1o",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 2550
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "메모 노드는 작업용 메모라서 게임에는 나오지 않아요. 노드 에디터에서 이 근처의 메모를 찾아보세요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1p",
+      "type": "memo",
+      "position": {
+        "x": 1580,
+        "y": 2550
+      },
+      "data": {
+        "title": "메모 노드 예시",
+        "content": "메모 노드는 코드에 들어가지 않아요. 장면 설명이나 할 일을 적어 두세요.",
+        "color": "apricot"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1q",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 2550
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "스크립트 전환 노드는 다른 챕터의 시작 지점으로 이동하고, 종료 노드는 게임을 끝내거나 서브루틴에서 돌아가요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1r",
+      "type": "bg",
+      "position": {
+        "x": 80,
+        "y": 2740
+      },
+      "data": {
+        "bgId": "bg_washington",
+        "fallbackColor": "#111827",
+        "transition": "dissolve",
+        "duration": 0.6
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1s",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 2740
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "01 과정을 마쳤어요. 과정 선택 메뉴로 돌아갈게요."
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1_1t",
+      "type": "jump",
+      "position": {
+        "x": 680,
+        "y": 2740
+      },
+      "data": {
+        "targetLabel": "tutorial_menu"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1s_0",
+      "type": "start",
+      "position": {
+        "x": 80,
+        "y": 3120
+      },
+      "data": {
+        "labelName": "tut01_wave",
+        "title": "손 흔들기 서브루틴",
+        "isEntry": false
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1s_1",
+      "type": "characterAnim",
+      "position": {
+        "x": 380,
+        "y": 3120
+      },
+      "data": {
+        "characterId": "char_eileen",
+        "animation": "sway",
+        "repeatCount": 2,
+        "duration": 0.25,
+        "intensity": 30
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1s_2",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 3120
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "(서브루틴 안에서 손을 흔드는 중이에요.)"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "t1s_3",
+      "type": "end",
+      "position": {
+        "x": 980,
+        "y": 3120
+      },
+      "data": {
+        "endingTitle": "서브루틴 끝 (return)"
+      },
+      "scriptId": "script_tut01"
+    },
+    {
+      "id": "n_sstart_script_tut02",
+      "type": "scriptStart",
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "data": {
+        "title": "02. 간단한 노드 활용"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_0",
+      "type": "bg",
+      "position": {
+        "x": 380,
+        "y": 80
+      },
+      "data": {
+        "bgId": "bg_washington",
+        "fallbackColor": "#111827",
+        "transition": "dissolve",
+        "duration": 0.6
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_1",
+      "type": "character",
+      "position": {
+        "x": 680,
+        "y": 80
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_happy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_2",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "02 과정에서는 노드를 엮어 짧은 장면을 만들어 볼게요. 각 노드가 어떻게 이어져 있는지 살펴보세요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_3",
+      "type": "input",
+      "position": {
+        "x": 1280,
+        "y": 80
+      },
+      "data": {
+        "prompt": "당신의 이름은?",
+        "variable": "player_name",
+        "defaultValue": "여행자",
+        "maxLength": 14
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_4",
+      "type": "event",
+      "position": {
+        "x": 1580,
+        "y": 80
+      },
+      "data": {
+        "title": "첫 만남 기록",
+        "operations": [
+          {
+            "id": "o2",
+            "variable": "met_eileen",
+            "valueType": "boolean",
+            "operator": "=",
+            "value": true,
+            "persistent": false
+          },
+          {
+            "id": "o3",
+            "variable": "affection",
+            "valueType": "number",
+            "operator": "=",
+            "value": 0,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_5",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "[player_name] 님, 오늘은 뭘 할까요?"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_6",
+      "type": "choice",
+      "position": {
+        "x": 80,
+        "y": 270
+      },
+      "data": {
+        "promptText": "",
+        "speakerId": null,
+        "options": [
+          {
+            "id": "w1",
+            "text": "같이 산책하자"
+          },
+          {
+            "id": "w2",
+            "text": "그냥 쉬자"
+          }
+        ]
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b7_0",
+      "type": "event",
+      "position": {
+        "x": 380,
+        "y": 460
+      },
+      "data": {
+        "title": "호감도 +2",
+        "operations": [
+          {
+            "id": "o4",
+            "variable": "affection",
+            "valueType": "number",
+            "operator": "+=",
+            "value": 2,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b7_1",
+      "type": "characterAnim",
+      "position": {
+        "x": 680,
+        "y": 460
+      },
+      "data": {
+        "characterId": "char_eileen",
+        "animation": "bounce",
+        "repeatCount": 2,
+        "duration": 0.2,
+        "intensity": 36
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b7_2",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 460
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "좋아요! 같이 걸어요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b8_0",
+      "type": "event",
+      "position": {
+        "x": 380,
+        "y": 650
+      },
+      "data": {
+        "title": "호감도 +1",
+        "operations": [
+          {
+            "id": "o5",
+            "variable": "affection",
+            "valueType": "number",
+            "operator": "+=",
+            "value": 1,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b8_1",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 650
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "그것도 좋죠. 잠깐 쉬어 가요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_9",
+      "type": "if",
+      "position": {
+        "x": 80,
+        "y": 840
+      },
+      "data": {
+        "title": "호감도 2 이상?",
+        "condition": {
+          "variable": "affection",
+          "operator": ">=",
+          "valueType": "number",
+          "value": 2,
+          "persistent": false
+        }
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b10_0",
+      "type": "notify",
+      "position": {
+        "x": 380,
+        "y": 1030
+      },
+      "data": {
+        "message": "에일린의 호감도가 크게 올랐다!"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b10_1",
+      "type": "character",
+      "position": {
+        "x": 680,
+        "y": 1030
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_vhappy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b10_2",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 1030
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "오늘 정말 즐거웠어요, [player_name] 님!"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2b11_0",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 1220
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "다음에는 같이 산책해요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_c",
+      "type": "character",
+      "position": {
+        "x": 80,
+        "y": 1410
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_happy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_d",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "입력, 변수, 선택지, 조건을 이렇게 엮으면 플레이어마다 다른 장면이 돼요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_e",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "02 과정을 마쳤어요. 과정 선택 메뉴로 돌아갈게요."
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "t2_f",
+      "type": "jump",
+      "position": {
+        "x": 980,
+        "y": 1410
+      },
+      "data": {
+        "targetLabel": "tutorial_menu"
+      },
+      "scriptId": "script_tut02"
+    },
+    {
+      "id": "n_sstart_script_tut03",
+      "type": "scriptStart",
+      "position": {
+        "x": 80,
+        "y": 80
+      },
+      "data": {
+        "title": "03. 심화 과정"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_0",
+      "type": "bg",
+      "position": {
+        "x": 380,
+        "y": 80
+      },
+      "data": {
+        "bgId": "bg_cave",
+        "fallbackColor": "#111827",
+        "transition": "fadeout",
+        "duration": 0.8
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_1",
+      "type": "character",
+      "position": {
+        "x": 680,
+        "y": 80
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_happy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_2",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 80
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "03 과정은 심화예요. 먼저 라벨과 점프로 정답을 맞힐 때까지 반복하는 퀴즈를 만들어요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_3",
+      "type": "event",
+      "position": {
+        "x": 1280,
+        "y": 80
+      },
+      "data": {
+        "title": "시도 횟수 초기화",
+        "operations": [
+          {
+            "id": "o6",
+            "variable": "tries",
+            "valueType": "number",
+            "operator": "=",
+            "value": 0,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_4",
+      "type": "start",
+      "position": {
+        "x": 1580,
+        "y": 80
+      },
+      "data": {
+        "labelName": "quiz_loop",
+        "title": "퀴즈 반복 지점",
+        "isEntry": false
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_5",
+      "type": "choice",
+      "position": {
+        "x": 1880,
+        "y": 80
+      },
+      "data": {
+        "promptText": "렌파이에서 다른 라벨로 이동하는 명령은 무엇일까요?",
+        "speakerId": "char_eileen",
+        "options": [
+          {
+            "id": "q1",
+            "text": "show"
+          },
+          {
+            "id": "q2",
+            "text": "jump"
+          }
+        ]
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b6_0",
+      "type": "event",
+      "position": {
+        "x": 80,
+        "y": 460
+      },
+      "data": {
+        "title": "시도 +1",
+        "operations": [
+          {
+            "id": "o7",
+            "variable": "tries",
+            "valueType": "number",
+            "operator": "+=",
+            "value": 1,
+            "persistent": false
+          }
+        ]
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b6_1",
+      "type": "character",
+      "position": {
+        "x": 380,
+        "y": 460
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_concerned",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b6_2",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 460
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "아쉬워요. 점프 노드로 퀴즈 처음으로 돌아갈게요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b6_3",
+      "type": "jump",
+      "position": {
+        "x": 980,
+        "y": 460
+      },
+      "data": {
+        "targetLabel": "quiz_loop"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b7_0",
+      "type": "character",
+      "position": {
+        "x": 80,
+        "y": 650
+      },
+      "data": {
+        "action": "show",
+        "characterId": "char_eileen",
+        "spriteId": "char_eileen_vhappy",
+        "positionPreset": "center",
+        "xalign": 0.5,
+        "yalign": 1,
+        "flipX": false,
+        "scale": 1,
+        "transition": "dissolve"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b7_1",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 650
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "정답이에요!"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_8",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "코드 노드에서는 조건문 같은 Ren'Py 문법을 직접 쓸 수 있어요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_9",
+      "type": "code",
+      "position": {
+        "x": 380,
+        "y": 840
+      },
+      "data": {
+        "title": "한 번에 맞혔는지 확인",
+        "code": "if v_tries == 0:\n    ch_e \"한 번에 맞혔네요. 대단해요!\"\nelse:\n    ch_e \"[v_tries]번 틀렸지만 결국 맞혔어요.\""
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_a",
+      "type": "dialogue",
+      "position": {
+        "x": 680,
+        "y": 840
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "선택지 항목에는 조건을 걸 수 있어요. 아래 첫 번째 선택지는 호감도가 1 이상일 때만 보여요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_b",
+      "type": "choice",
+      "position": {
+        "x": 980,
+        "y": 840
+      },
+      "data": {
+        "promptText": "하나를 골라 주세요.",
+        "speakerId": "char_eileen",
+        "options": [
+          {
+            "id": "b1",
+            "text": "비밀 이야기 듣기",
+            "hasCondition": true,
+            "condition": {
+              "variable": "affection",
+              "operator": ">=",
+              "valueType": "number",
+              "value": 1,
+              "persistent": false
+            }
+          },
+          {
+            "id": "b2",
+            "text": "다음으로 넘어가기"
+          }
+        ]
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b12_0",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 1030
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "호감도를 올린 사람에게만 보이는 선택지였어요. 고마워요!"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3b13_0",
+      "type": "dialogue",
+      "position": {
+        "x": 1280,
+        "y": 1220
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "좋아요, 다음으로 가요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_e",
+      "type": "dialogue",
+      "position": {
+        "x": 80,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "서브루틴은 여러 번 불러 쓸 수 있어요. 같은 응원 서브루틴을 두 번 호출할게요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_f",
+      "type": "call",
+      "position": {
+        "x": 380,
+        "y": 1410
+      },
+      "data": {
+        "targetLabel": "tut03_cheer"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_g",
+      "type": "call",
+      "position": {
+        "x": 680,
+        "y": 1410
+      },
+      "data": {
+        "targetLabel": "tut03_cheer"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_h",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "영구 변수는 게임을 다시 시작해도 남아요. 튜토리얼을 끝까지 본 횟수를 하나 올릴게요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_i",
+      "type": "event",
+      "position": {
+        "x": 1280,
+        "y": 1410
+      },
+      "data": {
+        "title": "완주 횟수 +1 (영구)",
+        "operations": [
+          {
+            "id": "o8",
+            "variable": "tutorial_clears",
+            "valueType": "number",
+            "operator": "+=",
+            "value": 1,
+            "persistent": true
+          }
+        ]
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_j",
+      "type": "dialogue",
+      "position": {
+        "x": 1580,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "지금까지 이 과정을 [tutorial_clears]번 끝까지 봤어요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_k",
+      "type": "dialogue",
+      "position": {
+        "x": 1880,
+        "y": 1410
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "코드 닥터 버튼을 누르면 노드와 코드의 오타나 문법 실수를 찾아 줘요. 직접 만들 때 꼭 써 보세요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_l",
+      "type": "bg",
+      "position": {
+        "x": 80,
+        "y": 1600
+      },
+      "data": {
+        "bgId": "bg_washington",
+        "fallbackColor": "#111827",
+        "transition": "dissolve",
+        "duration": 0.6
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_m",
+      "type": "dialogue",
+      "position": {
+        "x": 380,
+        "y": 1600
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "모든 과정을 마쳤어요! 과정 선택 메뉴로 돌아갈게요."
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3_n",
+      "type": "jump",
+      "position": {
+        "x": 680,
+        "y": 1600
+      },
+      "data": {
+        "targetLabel": "tutorial_menu"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3s_0",
+      "type": "start",
+      "position": {
+        "x": 80,
+        "y": 1980
+      },
+      "data": {
+        "labelName": "tut03_cheer",
+        "title": "응원 서브루틴",
+        "isEntry": false
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3s_1",
+      "type": "sfx",
+      "position": {
+        "x": 380,
+        "y": 1980
+      },
+      "data": {
+        "audioId": "au_punch",
+        "volume": 0.7,
+        "loop": false
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3s_2",
+      "type": "characterAnim",
+      "position": {
+        "x": 680,
+        "y": 1980
+      },
+      "data": {
+        "characterId": "char_eileen",
+        "animation": "jump",
+        "repeatCount": 1,
+        "duration": 0.18,
+        "intensity": 40
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3s_3",
+      "type": "dialogue",
+      "position": {
+        "x": 980,
+        "y": 1980
+      },
+      "data": {
+        "speakerId": "char_eileen",
+        "text": "힘내요!"
+      },
+      "scriptId": "script_tut03"
+    },
+    {
+      "id": "t3s_4",
+      "type": "end",
+      "position": {
+        "x": 1280,
+        "y": 1980
+      },
+      "data": {
+        "endingTitle": "서브루틴 끝 (return)"
+      },
+      "scriptId": "script_tut03"
+    }
+  ],
+  "edges": [
+    {
+      "id": "te_0",
+      "source": "n_start",
+      "target": "tm_0",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1",
+      "source": "tm_0",
+      "target": "tm_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2",
+      "source": "tm_1",
+      "target": "tm_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3",
+      "source": "tm_2",
+      "target": "tm_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_4",
+      "source": "tm_3",
+      "target": "tm_4",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_5",
+      "source": "tm_4",
+      "target": "tm_5",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_6",
+      "source": "tm_5",
+      "target": "tm_6",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_7",
+      "source": "tm_6",
+      "target": "tm_7",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_8",
+      "source": "tm_7",
+      "target": "tmb8_0",
+      "sourceHandle": "opt-m1"
+    },
+    {
+      "id": "te_9",
+      "source": "tm_7",
+      "target": "tmb9_0",
+      "sourceHandle": "opt-m2"
+    },
+    {
+      "id": "te_a",
+      "source": "tm_7",
+      "target": "tmb10_0",
+      "sourceHandle": "opt-m3"
+    },
+    {
+      "id": "te_b",
+      "source": "tm_7",
+      "target": "tmb11_0",
+      "sourceHandle": "opt-m4"
+    },
+    {
+      "id": "te_c",
+      "source": "tmb11_0",
+      "target": "tmb11_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_d",
+      "source": "tmb11_1",
+      "target": "tmb11_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_e",
+      "source": "n_sstart_script_tut01",
+      "target": "t1_0",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_f",
+      "source": "t1_0",
+      "target": "t1_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_g",
+      "source": "t1_1",
+      "target": "t1_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_h",
+      "source": "t1_2",
+      "target": "t1_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_i",
+      "source": "t1_3",
+      "target": "t1_4",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_j",
+      "source": "t1_4",
+      "target": "t1_5",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_k",
+      "source": "t1_5",
+      "target": "t1_6",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_l",
+      "source": "t1_6",
+      "target": "t1_7",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_m",
+      "source": "t1_7",
+      "target": "t1_8",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_n",
+      "source": "t1_8",
+      "target": "t1_9",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_o",
+      "source": "t1_9",
+      "target": "t1b10_0",
+      "sourceHandle": "opt-c1"
+    },
+    {
+      "id": "te_p",
+      "source": "t1_9",
+      "target": "t1b11_0",
+      "sourceHandle": "opt-c2"
+    },
+    {
+      "id": "te_q",
+      "source": "t1b10_0",
+      "target": "t1_c",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_r",
+      "source": "t1b11_0",
+      "target": "t1_c",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_s",
+      "source": "t1_c",
+      "target": "t1_d",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_t",
+      "source": "t1_d",
+      "target": "t1_e",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_u",
+      "source": "t1_e",
+      "target": "t1_f",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_v",
+      "source": "t1_f",
+      "target": "t1_g",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_w",
+      "source": "t1_g",
+      "target": "t1_h",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_x",
+      "source": "t1_h",
+      "target": "t1_i",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_y",
+      "source": "t1_i",
+      "target": "t1b19_0",
+      "sourceHandle": "true"
+    },
+    {
+      "id": "te_z",
+      "source": "t1_i",
+      "target": "t1b20_0",
+      "sourceHandle": "false"
+    },
+    {
+      "id": "te_10",
+      "source": "t1b19_0",
+      "target": "t1_l",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_11",
+      "source": "t1b20_0",
+      "target": "t1_l",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_12",
+      "source": "t1_l",
+      "target": "t1_m",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_13",
+      "source": "t1_m",
+      "target": "t1_n",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_14",
+      "source": "t1_n",
+      "target": "t1_o",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_15",
+      "source": "t1_o",
+      "target": "t1_p",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_16",
+      "source": "t1_p",
+      "target": "t1_q",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_17",
+      "source": "t1_q",
+      "target": "t1_r",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_18",
+      "source": "t1_r",
+      "target": "t1_s",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_19",
+      "source": "t1_s",
+      "target": "t1_t",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1a",
+      "source": "t1_t",
+      "target": "t1_u",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1b",
+      "source": "t1_u",
+      "target": "t1_v",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1c",
+      "source": "t1_v",
+      "target": "t1_w",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1d",
+      "source": "t1_w",
+      "target": "t1_x",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1e",
+      "source": "t1_x",
+      "target": "t1_y",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1f",
+      "source": "t1_y",
+      "target": "t1_z",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1g",
+      "source": "t1_z",
+      "target": "t1_10",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1h",
+      "source": "t1_10",
+      "target": "t1_11",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1i",
+      "source": "t1_11",
+      "target": "t1_12",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1j",
+      "source": "t1_12",
+      "target": "t1_13",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1k",
+      "source": "t1_13",
+      "target": "t1_14",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1l",
+      "source": "t1_14",
+      "target": "t1_15",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1m",
+      "source": "t1_15",
+      "target": "t1_16",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1n",
+      "source": "t1_16",
+      "target": "t1_17",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1o",
+      "source": "t1_17",
+      "target": "t1_18",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1p",
+      "source": "t1_18",
+      "target": "t1_19",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1q",
+      "source": "t1_19",
+      "target": "t1_1a",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1r",
+      "source": "t1_1a",
+      "target": "t1_1b",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1s",
+      "source": "t1_1b",
+      "target": "t1_1c",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1t",
+      "source": "t1_1c",
+      "target": "t1_1d",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1u",
+      "source": "t1_1d",
+      "target": "t1_1e",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1v",
+      "source": "t1_1e",
+      "target": "t1_1f",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1w",
+      "source": "t1_1f",
+      "target": "t1_1g",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1x",
+      "source": "t1_1h",
+      "target": "t1_1i",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1y",
+      "source": "t1_1i",
+      "target": "t1_1j",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_1z",
+      "source": "t1_1j",
+      "target": "t1_1k",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_20",
+      "source": "t1_1k",
+      "target": "t1_1l",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_21",
+      "source": "t1_1l",
+      "target": "t1_1m",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_22",
+      "source": "t1_1m",
+      "target": "t1_1n",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_23",
+      "source": "t1_1n",
+      "target": "t1_1o",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_24",
+      "source": "t1_1o",
+      "target": "t1_1q",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_25",
+      "source": "t1_1q",
+      "target": "t1_1r",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_26",
+      "source": "t1_1r",
+      "target": "t1_1s",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_27",
+      "source": "t1_1s",
+      "target": "t1_1t",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_28",
+      "source": "t1s_0",
+      "target": "t1s_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_29",
+      "source": "t1s_1",
+      "target": "t1s_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2a",
+      "source": "t1s_2",
+      "target": "t1s_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2b",
+      "source": "n_sstart_script_tut02",
+      "target": "t2_0",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2c",
+      "source": "t2_0",
+      "target": "t2_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2d",
+      "source": "t2_1",
+      "target": "t2_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2e",
+      "source": "t2_2",
+      "target": "t2_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2f",
+      "source": "t2_3",
+      "target": "t2_4",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2g",
+      "source": "t2_4",
+      "target": "t2_5",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2h",
+      "source": "t2_5",
+      "target": "t2_6",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2i",
+      "source": "t2_6",
+      "target": "t2b7_0",
+      "sourceHandle": "opt-w1"
+    },
+    {
+      "id": "te_2j",
+      "source": "t2b7_0",
+      "target": "t2b7_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2k",
+      "source": "t2b7_1",
+      "target": "t2b7_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2l",
+      "source": "t2_6",
+      "target": "t2b8_0",
+      "sourceHandle": "opt-w2"
+    },
+    {
+      "id": "te_2m",
+      "source": "t2b8_0",
+      "target": "t2b8_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2n",
+      "source": "t2b7_2",
+      "target": "t2_9",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2o",
+      "source": "t2b8_1",
+      "target": "t2_9",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2p",
+      "source": "t2_9",
+      "target": "t2b10_0",
+      "sourceHandle": "true"
+    },
+    {
+      "id": "te_2q",
+      "source": "t2b10_0",
+      "target": "t2b10_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2r",
+      "source": "t2b10_1",
+      "target": "t2b10_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2s",
+      "source": "t2_9",
+      "target": "t2b11_0",
+      "sourceHandle": "false"
+    },
+    {
+      "id": "te_2t",
+      "source": "t2b10_2",
+      "target": "t2_c",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2u",
+      "source": "t2b11_0",
+      "target": "t2_c",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2v",
+      "source": "t2_c",
+      "target": "t2_d",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2w",
+      "source": "t2_d",
+      "target": "t2_e",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2x",
+      "source": "t2_e",
+      "target": "t2_f",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2y",
+      "source": "n_sstart_script_tut03",
+      "target": "t3_0",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_2z",
+      "source": "t3_0",
+      "target": "t3_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_30",
+      "source": "t3_1",
+      "target": "t3_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_31",
+      "source": "t3_2",
+      "target": "t3_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_32",
+      "source": "t3_3",
+      "target": "t3_4",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_33",
+      "source": "t3_4",
+      "target": "t3_5",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_34",
+      "source": "t3_5",
+      "target": "t3b6_0",
+      "sourceHandle": "opt-q1"
+    },
+    {
+      "id": "te_35",
+      "source": "t3b6_0",
+      "target": "t3b6_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_36",
+      "source": "t3b6_1",
+      "target": "t3b6_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_37",
+      "source": "t3b6_2",
+      "target": "t3b6_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_38",
+      "source": "t3_5",
+      "target": "t3b7_0",
+      "sourceHandle": "opt-q2"
+    },
+    {
+      "id": "te_39",
+      "source": "t3b7_0",
+      "target": "t3b7_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3a",
+      "source": "t3b7_1",
+      "target": "t3_8",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3b",
+      "source": "t3_8",
+      "target": "t3_9",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3c",
+      "source": "t3_9",
+      "target": "t3_a",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3d",
+      "source": "t3_a",
+      "target": "t3_b",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3e",
+      "source": "t3_b",
+      "target": "t3b12_0",
+      "sourceHandle": "opt-b1"
+    },
+    {
+      "id": "te_3f",
+      "source": "t3_b",
+      "target": "t3b13_0",
+      "sourceHandle": "opt-b2"
+    },
+    {
+      "id": "te_3g",
+      "source": "t3b12_0",
+      "target": "t3_e",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3h",
+      "source": "t3b13_0",
+      "target": "t3_e",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3i",
+      "source": "t3_e",
+      "target": "t3_f",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3j",
+      "source": "t3_f",
+      "target": "t3_g",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3k",
+      "source": "t3_g",
+      "target": "t3_h",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3l",
+      "source": "t3_h",
+      "target": "t3_i",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3m",
+      "source": "t3_i",
+      "target": "t3_j",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3n",
+      "source": "t3_j",
+      "target": "t3_k",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3o",
+      "source": "t3_k",
+      "target": "t3_l",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3p",
+      "source": "t3_l",
+      "target": "t3_m",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3q",
+      "source": "t3_m",
+      "target": "t3_n",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3r",
+      "source": "t3s_0",
+      "target": "t3s_1",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3s",
+      "source": "t3s_1",
+      "target": "t3s_2",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3t",
+      "source": "t3s_2",
+      "target": "t3s_3",
+      "sourceHandle": null
+    },
+    {
+      "id": "te_3u",
+      "source": "t3s_3",
+      "target": "t3s_4",
+      "sourceHandle": null
+    }
+  ],
+  "scripts": [
+    {
+      "id": "script_main",
+      "fileName": "script.rpy",
+      "title": "메인 스크립트"
+    },
+    {
+      "id": "script_tut01",
+      "fileName": "tutorial_01.rpy",
+      "title": "01. 각 노드 설명"
+    },
+    {
+      "id": "script_tut02",
+      "fileName": "tutorial_02.rpy",
+      "title": "02. 간단한 노드 활용"
+    },
+    {
+      "id": "script_tut03",
+      "fileName": "tutorial_03.rpy",
+      "title": "03. 심화 과정"
+    }
+  ],
+  "fonts": [],
+  "images": [],
+  "animations": {},
+  "rawFiles": [],
+  "createdAt": "2026-01-01T00:00:00.000Z"
+}

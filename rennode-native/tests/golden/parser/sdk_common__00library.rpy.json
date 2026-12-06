@@ -1,0 +1,156 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00library.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# This is kind of a catch-all file for things that are defined in the library,\n# but don't merit their own files.\ninit 9999:\n    # Re-run the errorhandling setup, so we can adjust the styles to the new size\n    # of the screen.\n    call _errorhandling\n\ninit -1700 python:\n\n    # Should we debug the equality operations?\n    config.debug_equality = False\n\n    class DictEquality(object):\n        \"\"\"\n        Declares two objects equal if their types are the same, and\n        their internal dictionaries are equal.\n        \"\"\"\n\n        def __eq__(self, o):\n\n            try:\n                if self is o:\n                    return True\n\n                if _type(self) is _type(o):\n                    return (self.__dict__ == o.__dict__)\n\n                return False\n\n            except Exception:\n                if config.debug_equality:\n                    raise\n\n                return False\n\n        def __ne__(self, o):\n            return not (self == o)\n\n        def __hash__(self):\n            rv = hash(_type(self))\n\n            for v in self.__dict__.values():\n                rv ^= hash(v)\n\n            return rv\n\n    class FieldEquality(object):\n        \"\"\"\n        Declares two objects equal if their types are the same, and\n        the listed fields are equal.\n        \"\"\"\n\n        # The lists of fields to use.\n        equality_fields = [ ]\n        identity_fields = [ ]\n\n        def __eq__(self, o):\n\n            try:\n\n                if self is o:\n                    return True\n\n                if _type(self) is not _type(o):\n                    return False\n\n                for k in self.equality_fields:\n                    if self.__dict__[k] != o.__dict__[k]:\n                        return False\n\n                for k in self.identity_fields:\n                    if self.__dict__[k] is not o.__dict__[k]:\n                        return False\n\n                return True\n\n            except Exception:\n\n                if config.debug_equality:\n                    raise\n\n                return False\n\n        def __ne__(self, o):\n            return not (self == o)\n\n        def __hash__(self):\n            rv = hash(_type(self))\n\n            for k in self.equality_fields:\n                rv ^= hash(self.__dict__[k])\n\n            for k in self.identity_fields:\n                rv ^= hash(id(self.__dict__[k]))\n\n            return rv\n\ninit -1700 python:\n\n    # basics: True if the skip indicator should be shown.\n    config.skip_indicator = True\n\n    # This is updated to give the user an idea of where a save is\n    # taking place.\n    save_name = ''\n\n    ##########################################################################\n    # Alias the preferences object.\n\n    # This is for compatibility with default preferences.foo = True.\n    preferences = _preferences\n\n    ##########################################################################\n    # Empty window\n\n    def _default_empty_window():\n\n        who = None\n        multiple = None\n\n        try:\n\n            scry = renpy.scry()\n\n            window_hide = renpy.get_statement_name() == \"window hide\"\n\n            # When running in a say statement or menu-with-caption, scry for\n            # the next say statement, and get the window from that.\n            if (scry.say or scry.menu_with_caption or store._window_next) and not window_hide:\n                who = None\n\n                for i in range(20):\n                    if scry.say:\n                        who = scry.who\n                        multiple = scry.multiple\n                        break\n\n                    scry = scry.next()\n                    if scry is None:\n                        break\n\n            else:\n                who = _last_say_who\n                who = renpy.eval_who(who)\n\n        except Exception:\n            pass\n\n        if who is None:\n            who = narrator\n\n        if isinstance(who, NVLCharacter):\n            nvl_show_core()\n        elif not isinstance(store.narrator, NVLCharacter):\n            store.narrator.empty_window(multiple=multiple)\n        else:\n            store._narrator.empty_window(multiple=multiple)\n\n    config.empty_window = _default_empty_window\n\n\n    ##########################################################################\n    # Extend\n\n    config.extend_interjection = \"{fast}\"\n\n    class _Extend(object):\n\n        def get_who(self):\n\n            who = _last_say_who\n            who = renpy.eval_who(who)\n\n            if who is None:\n                who = narrator\n            elif isinstance(who, str):\n                who = Character(who, kind=name_only)\n\n            return who\n\n        def __call__(self, what, interact=True, *args, **kwargs):\n            who = self.get_who()\n\n            # This ensures extend works even with NVL mode.\n            who.do_extend()\n\n            what = _last_say_what + config.extend_interjection + _last_raw_what\n\n            args = args + _last_say_args\n            kw = dict(_last_say_kwargs)\n            kw.update(kwargs)\n            kw[\"interact\"] = interact and kw.get(\"interact\", True)\n\n            renpy.exports.say(who, what, *args, **kw)\n            store._last_say_what = what\n\n        record_say = False\n\n        @property\n        def warp(self):\n            return renpy.exports.can_warp_say(self.get_who())\n\n        def get_extend_text(self, what):\n            return config.extend_interjection + what\n\n        @property\n        def statement_name(self):\n            who = self.get_who()\n            return getattr(who, \"statement_name\", \"say\")\n\n    extend = _Extend()\n\n\n    ##########################################################################\n    # Skip indicator\n\n    style.skip_indicator = Style(style.default, heavy=True, help='The skip indicator.')\n    style.skip_indicator.xpos = 10\n    style.skip_indicator.ypos = 10\n\n    def _skip_indicator():\n\n        if renpy.has_screen(\"skip_indicator\"):\n\n            if config.skipping and not renpy.get_screen(\"skip_indicator\"):\n                renpy.show_screen(\"skip_indicator\")\n            elif not config.skipping and renpy.get_screen(\"skip_indicator\"):\n                renpy.hide_screen(\"skip_indicator\")\n\n            return\n\n        ### skip_indicator default\n        # (text) The style and placement of the skip indicator.\n\n        if config.skip_indicator is True:\n\n            if config.skipping:\n                ui.text(_(u\"Skip Mode\"), style='skip_indicator')\n\n            return\n\n        if not config.skip_indicator:\n            return\n\n        if not config.skipping:\n            return\n\n        ui.add(renpy.easy.displayable(config.skip_indicator))\n\n    config.overlay_functions.append(_skip_indicator)\n\n\n    ##########################################################################\n    # Predictions\n\n    # A list of labels we predict at start time.\n    config.predict_start_labels = [ \"start\" ]\n\n    # Prediction of statements.\n    def _predict_statements(current):\n\n        if main_menu:\n            rv = list(config.predict_start_labels)\n            rv.append(current)\n            return rv\n\n        return [ current ]\n\n    config.predict_statements_callback = _predict_statements\n\n\n    ##########################################################################\n    # Name-only say statements.\n\n    # This character is copied when a name-only say statement is called.\n    name_only = adv\n\n    def predict_say(who, what):\n        who = Character(who, kind=name_only)\n        try:\n            who.predict(what)\n        except Exception:\n            pass\n\n    def say(who, what, interact=True, *args, **kwargs):\n        who = Character(who, kind=name_only)\n        who(what, interact=interact, *args, **kwargs)\n\n    say.warp = True\n\n\n    ##########################################################################\n    # Misc.\n\n    # Should we display tiles in places of transparency while in developer\n    # mode?\n    config.transparent_tile = True\n\n    # Use DejaVuSans-Bold when appropriate.\n    config.font_replacement_map[\"DejaVuSans.ttf\", True, False] = (\"DejaVuSans-Bold.ttf\", False, False)\n\n    # License text.\n    renpy.license = _(\"This program contains free software under a number of licenses, including the MIT License and GNU Lesser General Public License. A complete list of software, including links to full source code, can be found {a=https://www.renpy.org/l/license}here{/a}.\")\n\ninit -1000 python:\n\n    # Not used, may be in old save files.\n    config.missing_background = \"black\"\n\n    # Set developer to the auto default.\n    config.original_developer = \"auto\"\n\n    if config.script_version:\n        config.developer = False\n        config.default_developer = False\n    else:\n        config.developer = True\n        config.default_developer = True\n\n    # Lock the library object.\n    config.locked = True\n\n    # Record the builtins.\n    renpy.lint.renpy_builtins = set(globals())\n\n    for i in \"\"\"\nadv\nalt\nanim\nblinds\ncenter\ndefault\ndefault_transition\ndissolve\nease\neaseinbottom\neaseinleft\neaseinright\neaseintop\neaseoutbottom\neaseoutleft\neaseoutright\neaseouttop\nfade\nhpunch\nirisin\nirisout\nleft\nmenu\nmouse_visible\nmove\nmoveinbottom\nmoveinleft\nmoveinright\nmoveintop\nmoveoutbottom\nmoveoutleft\nmoveoutright\nmoveouttop\nname_only\nnvl\nnvl_variant\noffscreenleft\noffscreenright\npixellate\npushdown\npushleft\npushright\npushup\nright\nsave_name\nslideawaydown\nslideawayleft\nslideawayright\nslideawayup\nslidedown\nslideleft\nslideright\nslideup\nsquares\nsuppress_overlay\nsv\ntop\ntopleft\ntopright\ntruecenter\nvpunch\nwipedown\nwipeleft\nwiperight\nwipeup\nzoomin\nzoominout\nzoomout\n\n_autosave\n_confirm_quit\n_dismiss_pause\n_game_menu_screen\n_ignore_action\n_quit_slot\n_rollback\n_skipping\n_window_subtitle\n_scene_show_hide_transition\n\"\"\".split():\n\n        # _history, history_list, and _version are set later, so aren't included.\n        renpy.lint.renpy_builtins.remove(i)\n\n    del i\n\n# After init, make some changes based on if config.developer is True.\ninit 1700 python hide:\n\n    if config.developer:\n\n        if config.debug_sound is None:\n            config.debug_sound = True\n\n        renpy.load_module(\"_developer/developer\")\n        renpy.load_module(\"_developer/inspector\")\n\n    if config.window_title is None:\n        config.window_title = config.name or \"A Ren'Py Game\"\n\n# This is used to ensure a fixed click-to-continue indicator is shown on\n# its own layer.\nscreen _ctc:\n    add ctc\n\n# Creates the data structure that history is stored in.\ndefault _history = True\n\ndefault _history_list = [ ]",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "_renpy_return",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Used by renpy.return_statement() to return."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "return _return",
+          "code": "return _return"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "_developer",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Entry point for the developer screen. The rest of it is loaded from",
+          "# _developer.rpym"
+        ]
+      },
+      {
+        "id": "c1_4",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "not config.developer"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "title": "$ _enter_menu()",
+          "code": "$ _enter_menu()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 435
+        },
+        "data": {
+          "title": "jump expression \"_developer_screen\"",
+          "code": "jump expression \"_developer_screen\""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": "true",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": "false",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "_renpy_return",
+      "_developer"
+    ],
+    "codeNodeCount": 3
+  },
+  "newCharacters": []
+}

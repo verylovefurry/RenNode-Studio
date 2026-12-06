@@ -1,0 +1,1520 @@
+{
+  "input": "out/gen_coverage/scripts/tutorial_01.rpy",
+  "project": "out/gen_coverage/normalized.json",
+  "scriptId": "script_tut01",
+  "stripped": "\nlabel chapter_tutorial_01:\n    ch_e \"01 과정에서는 노드를 하나씩 소개할게요. 지금 보이는 대사가 바로 텍스트 노드예요.\"\n    ch_e \"{b}굵게{/b}, {color=#ff5c77}색깔{/color}, {size=+8}크기{/size}처럼 글자 효과도 넣을 수 있어요. 대사 입력칸에서 @를 눌러 보세요.\"\n    ch_e \"NVL 모드 제어 노드는 화면 전체에 소설처럼 글을 쌓는 방식을 켜고 끄고 비워요.\"\n    nvl show\n    rn_nvl_narrator \"이렇게 화면 전체에 글이 한 줄씩 쌓여요.\"\n    rn_nvl_narrator \"긴 독백이나 편지를 보여 줄 때 좋아요.\"\n    nvl clear\n    nvl hide\n    ch_e \"선택지 노드는 플레이어가 고른 답에 따라 이야기를 나눠요.\"\n    menu:\n        ch_e \"산과 바다 중 어디가 좋아요?\"\n        \"산\":\n            ch_e \"산을 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요.\"\n            jump _rn_t1_c\n        \"바다\":\n            ch_e \"바다를 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요.\"\n            jump _rn_t1_c\n\nlabel _rn_t1_c:\n    ch_e \"텍스트 입력 노드는 플레이어가 쓴 글을 변수에 저장해요.\"\n    $ v_player_name = renpy.input(\"이름을 알려 주세요.\", default=\"여행자\", length=14).strip() or \"여행자\" # player_name\n    ch_e \"반가워요, [v_player_name] 님! 대사에 [[변수 이름]을 쓰면 저장한 값이 들어가요.\"\n    ch_e \"이벤트 노드는 변수 값을 바꿔요. 지금 호감도(affection)를 1 올릴게요.\"\n    # [이벤트] 호감도 +1\n    $ v_affection += 1 # affection\n    ch_e \"IF 조건 노드는 변수 값에 따라 길을 나눠요.\"\n    if v_affection >= 1:\n        ch_e \"호감도가 1 이상이라 이 대사가 나왔어요.\"\n        jump _rn_t1_l\n    else:\n        ch_e \"호감도가 아직 0이라 이 대사가 나왔어요.\"\n        jump _rn_t1_l\n\nlabel _rn_t1_l:\n    ch_e \"BGM 노드는 배경음악을 시작·교체·중지해요. 음악을 바꿔 볼게요.\"\n    play music \"assets/audio/renpyallstars.ogg\" fadeout 1 fadein 1 volume 0.7 # 교체: Ren'Py All Stars\n    ch_e \"효과음 노드는 배경음악을 그대로 둔 채 소리를 한 번 재생해요.\"\n    play sound \"assets/audio/punch.opus\" volume 0.9 # 효과음: punch\n    ch_e \"보이스 노드는 캐릭터 음성 채널로 재생하고, 다음 대사로 넘어가면 멈춰요. 여기서는 시계 소리로 대신할게요.\"\n    voice \"assets/audio/tower_clock.ogg\" # 보이스: tower clock\n    ch_e \"들렸나요? 이 대사를 넘기면 보이스가 멈춰요.\"\n    ch_e \"캐릭터 노드는 캐릭터를 등장시키거나 퇴장시켜요. 친구를 불러 볼게요.\"\n    show ch_e at rn_move_ease(xp=0.24, yp=1.00, sc=1.00, xf=1.0, dur=0.50)\n    show ch_l sp_happy at rn_pos(xp=0.76, yp=1.00, sc=1.00, xf=1.0) with dissolve\n    ch_l \"안녕! 나는 루시야. 캐릭터 노드로 등장했어.\"\n    ch_e \"캐릭터 애니메이션 노드는 점프나 흔들기 같은 움직임을 반복해요.\"\n    show ch_l at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    ch_e \"캐릭터 이동 노드는 위치를 부드럽게 옮겨요. 방금 제가 왼쪽으로 옮겨 간 것도 이 노드예요.\"\n    hide ch_l with dissolve\n    show ch_e at rn_move_ease(xp=0.50, yp=1.00, sc=1.00, xf=1.0, dur=0.50)\n    ch_e \"배경 노드는 배경을 바꾸고 전환 효과를 줘요.\"\n    scene bg_whitehouse with Fade(0.40, 0.1, 0.40)\n    ch_e \"화면 연출 노드는 화면을 흔들거나 번쩍이게 해요.\"\n    with vpunch\n    ch_e \"대기 노드는 정한 시간만큼 멈춰요. 1초 기다릴게요.\"\n    $ renpy.pause(1.00, hard=False)\n    ch_e \"알림 팝업 노드는 화면 위쪽에 짧은 메시지를 띄워요.\"\n    $ renpy.notify(\"알림 팝업 예시예요!\")\n    ch_e \"비디오 컷신 노드는 webm 영상을 재생해요. 클릭하면 건너뛸 수 있어요.\"\n    # (비디오 에셋 미선택)\n    ch_e \"UI 변경 노드는 GUI 프리셋을 바꿔요. 별빛 대화창으로 바꿔 볼게요.\"\n    $ rn_active_ui = \"preset_renpy_star\" # UI 변경: 별빛 대화창 GUI (Tutorial 변형)\n    ch_e \"대화창 모양이 바뀌었죠? 원래대로 돌려 놓을게요.\"\n    $ rn_active_ui = \"preset_renpy_default\" # UI 변경: Ren'Py 기본 GUI (Tutorial)\n    ch_e \"라벨 노드는 이름을 붙인 지점이고, 점프 노드는 그 라벨로 바로 이동해요.\"\n    jump tut01_after_jump\n\nlabel tut01_after_jump:\n    # [섹션] 점프 도착 지점\n    ch_e \"점프 노드로 이 라벨까지 건너왔어요.\"\n    ch_e \"서브루틴 호출 노드는 라벨을 실행한 뒤 원래 자리로 돌아와요.\"\n    call tut01_wave\n    ch_e \"서브루틴에서 돌아왔어요!\"\n    ch_e \"코드 노드는 Ren'Py 코드를 그대로 실행해요. 노드로 없는 기능도 쓸 수 있어요.\"\n    $ renpy.notify(\"코드 노드가 실행됐어요\")\n    ch_e \"메모 노드는 작업용 메모라서 게임에는 나오지 않아요. 노드 에디터에서 이 근처의 메모를 찾아보세요.\"\n    ch_e \"스크립트 전환 노드는 다른 챕터의 시작 지점으로 이동하고, 종료 노드는 게임을 끝내거나 서브루틴에서 돌아가요.\"\n    scene bg_washington with Dissolve(0.60)\n    ch_e \"01 과정을 마쳤어요. 과정 선택 메뉴로 돌아갈게요.\"\n    jump tutorial_menu\n\nlabel tut01_wave:\n    # [섹션] 손 흔들기 서브루틴\n    show ch_e at rn_anim_sway(cnt=2, dur=0.25, amp=30)\n    $ renpy.pause(1.00, hard=False)\n    ch_e \"(서브루틴 안에서 손을 흔드는 중이에요.)\"\n    # [엔딩] 서브루틴 끝 (return)\n    return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_tutorial_01",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "01 과정에서는 노드를 하나씩 소개할게요. 지금 보이는 대사가 바로 텍스트 노드예요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "{b}굵게{/b}, {color=#ff5c77}색깔{/color}, {size=+8}크기{/size}처럼 글자 효과도 넣을 수 있어요. 대사 입력칸에서 @를 눌러 보세요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "NVL 모드 제어 노드는 화면 전체에 소설처럼 글을 쌓는 방식을 켜고 끄고 비워요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_5",
+        "type": "nvlMode",
+        "position": {
+          "x": 1280,
+          "y": 80
+        },
+        "data": {
+          "action": "show"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "이렇게 화면 전체에 글이 한 줄씩 쌓여요.",
+          "nvl": true
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "긴 독백이나 편지를 보여 줄 때 좋아요.",
+          "nvl": true
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_8",
+        "type": "nvlMode",
+        "position": {
+          "x": 80,
+          "y": 255
+        },
+        "data": {
+          "action": "clear"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_9",
+        "type": "nvlMode",
+        "position": {
+          "x": 380,
+          "y": 255
+        },
+        "data": {
+          "action": "hide"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_10",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 255
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "선택지 노드는 플레이어가 고른 답에 따라 이야기를 나눠요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_11",
+        "type": "choice",
+        "position": {
+          "x": 980,
+          "y": 255
+        },
+        "data": {
+          "promptText": "산과 바다 중 어디가 좋아요?",
+          "speakerId": "char_eileen",
+          "options": [
+            {
+              "id": "cv_11_o1",
+              "text": "산"
+            },
+            {
+              "id": "cv_11_o2",
+              "text": "바다"
+            }
+          ]
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_12",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 255
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "산을 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_13",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 255
+        },
+        "data": {
+          "targetLabel": "_rn_t1_c"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 255
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "바다를 골랐군요. 갈래마다 다른 노드를 이어 붙이면 돼요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_15",
+        "type": "jump",
+        "position": {
+          "x": 80,
+          "y": 430
+        },
+        "data": {
+          "targetLabel": "_rn_t1_c"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_16",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "labelName": "_rn_t1_c",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_17",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "텍스트 입력 노드는 플레이어가 쓴 글을 변수에 저장해요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_18",
+        "type": "input",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "prompt": "이름을 알려 주세요.",
+          "variable": "player_name",
+          "defaultValue": "여행자",
+          "maxLength": 14
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_19",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "반가워요, [player_name] 님! 대사에 [변수 이름]을 쓰면 저장한 값이 들어가요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_20",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "이벤트 노드는 변수 값을 바꿔요. 지금 호감도(affection)를 1 올릴게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_21",
+        "type": "event",
+        "position": {
+          "x": 1580,
+          "y": 745
+        },
+        "data": {
+          "title": "호감도 +1",
+          "operations": [
+            {
+              "variable": "affection",
+              "valueType": "number",
+              "operator": "+=",
+              "value": 1,
+              "persistent": false,
+              "id": "op1"
+            }
+          ]
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_22",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "IF 조건 노드는 변수 값에 따라 길을 나눠요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_23",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 920
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "affection",
+            "operator": ">=",
+            "valueType": "number",
+            "value": 1,
+            "persistent": false
+          }
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_24",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "호감도가 1 이상이라 이 대사가 나왔어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_25",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 920
+        },
+        "data": {
+          "targetLabel": "_rn_t1_l"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_26",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "호감도가 아직 0이라 이 대사가 나왔어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_27",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 920
+        },
+        "data": {
+          "targetLabel": "_rn_t1_l"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_28",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1235
+        },
+        "data": {
+          "labelName": "_rn_t1_l",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_29",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "BGM 노드는 배경음악을 시작·교체·중지해요. 음악을 바꿔 볼게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_30",
+        "type": "bgm",
+        "position": {
+          "x": 680,
+          "y": 1235
+        },
+        "data": {
+          "action": "swap",
+          "audioId": "au_allstars",
+          "fadeIn": 1,
+          "fadeOut": 1,
+          "volume": 0.7,
+          "loop": true
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_31",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "효과음 노드는 배경음악을 그대로 둔 채 소리를 한 번 재생해요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_32",
+        "type": "sfx",
+        "position": {
+          "x": 1280,
+          "y": 1235
+        },
+        "data": {
+          "audioId": "au_punch",
+          "volume": 0.9,
+          "loop": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_33",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "보이스 노드는 캐릭터 음성 채널로 재생하고, 다음 대사로 넘어가면 멈춰요. 여기서는 시계 소리로 대신할게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_34",
+        "type": "voice",
+        "position": {
+          "x": 1880,
+          "y": 1235
+        },
+        "data": {
+          "action": "play",
+          "audioId": "au_clock",
+          "volume": 1
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_35",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1410
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "들렸나요? 이 대사를 넘기면 보이스가 멈춰요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_36",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1410
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "캐릭터 노드는 캐릭터를 등장시키거나 퇴장시켜요. 친구를 불러 볼게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_37",
+        "type": "characterMove",
+        "position": {
+          "x": 680,
+          "y": 1410
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "positionPreset": "custom",
+          "xalign": 0.24,
+          "yalign": 1,
+          "scale": 1,
+          "flipX": false,
+          "duration": 0.5,
+          "easing": "ease"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_38",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 1410
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_lucy",
+          "spriteId": "char_lucy_happy",
+          "positionPreset": "custom",
+          "xalign": 0.76,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_39",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1410
+        },
+        "data": {
+          "speakerId": "char_lucy",
+          "text": "안녕! 나는 루시야. 캐릭터 노드로 등장했어.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_40",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1410
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "캐릭터 애니메이션 노드는 점프나 흔들기 같은 움직임을 반복해요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_41",
+        "type": "characterAnim",
+        "position": {
+          "x": 1880,
+          "y": 1410
+        },
+        "data": {
+          "characterId": "char_lucy",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_42",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "캐릭터 이동 노드는 위치를 부드럽게 옮겨요. 방금 제가 왼쪽으로 옮겨 간 것도 이 노드예요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_43",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 1585
+        },
+        "data": {
+          "action": "hide",
+          "characterId": "char_lucy",
+          "spriteId": "",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_44",
+        "type": "characterMove",
+        "position": {
+          "x": 680,
+          "y": 1585
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "scale": 1,
+          "flipX": false,
+          "duration": 0.5,
+          "easing": "ease"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_45",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "배경 노드는 배경을 바꾸고 전환 효과를 줘요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_46",
+        "type": "bg",
+        "position": {
+          "x": 1280,
+          "y": 1585
+        },
+        "data": {
+          "bgId": "bg_whitehouse",
+          "fallbackColor": "#111827",
+          "transition": "fadeout",
+          "duration": 0.8
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_47",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "화면 연출 노드는 화면을 흔들거나 번쩍이게 해요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_48",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1880,
+          "y": 1585
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_49",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "대기 노드는 정한 시간만큼 멈춰요. 1초 기다릴게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_50",
+        "type": "pause",
+        "position": {
+          "x": 380,
+          "y": 1760
+        },
+        "data": {
+          "seconds": 1,
+          "hard": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_51",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "알림 팝업 노드는 화면 위쪽에 짧은 메시지를 띄워요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_52",
+        "type": "notify",
+        "position": {
+          "x": 980,
+          "y": 1760
+        },
+        "data": {
+          "message": "알림 팝업 예시예요!"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_53",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "비디오 컷신 노드는 webm 영상을 재생해요. 클릭하면 건너뛸 수 있어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_54",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "UI 변경 노드는 GUI 프리셋을 바꿔요. 별빛 대화창으로 바꿔 볼게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01",
+        "comments": [
+          "# (비디오 에셋 미선택)"
+        ]
+      },
+      {
+        "id": "cv_55",
+        "type": "uiChange",
+        "position": {
+          "x": 1880,
+          "y": 1760
+        },
+        "data": {
+          "presetId": "preset_renpy_star"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_56",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1935
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "대화창 모양이 바뀌었죠? 원래대로 돌려 놓을게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_57",
+        "type": "uiChange",
+        "position": {
+          "x": 380,
+          "y": 1935
+        },
+        "data": {
+          "presetId": "preset_renpy_default"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_58",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1935
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "라벨 노드는 이름을 붙인 지점이고, 점프 노드는 그 라벨로 바로 이동해요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_59",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1935
+        },
+        "data": {
+          "targetLabel": "tut01_after_jump"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_60",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2250
+        },
+        "data": {
+          "labelName": "tut01_after_jump",
+          "title": "점프 도착 지점",
+          "isEntry": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_61",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "점프 노드로 이 라벨까지 건너왔어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_62",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "서브루틴 호출 노드는 라벨을 실행한 뒤 원래 자리로 돌아와요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_63",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 2250
+        },
+        "data": {
+          "targetLabel": "tut01_wave"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_64",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "서브루틴에서 돌아왔어요!",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_65",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "코드 노드는 Ren'Py 코드를 그대로 실행해요. 노드로 없는 기능도 쓸 수 있어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_66",
+        "type": "notify",
+        "position": {
+          "x": 1880,
+          "y": 2250
+        },
+        "data": {
+          "message": "코드 노드가 실행됐어요"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_67",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2425
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "메모 노드는 작업용 메모라서 게임에는 나오지 않아요. 노드 에디터에서 이 근처의 메모를 찾아보세요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_68",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2425
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "스크립트 전환 노드는 다른 챕터의 시작 지점으로 이동하고, 종료 노드는 게임을 끝내거나 서브루틴에서 돌아가요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_69",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 2425
+        },
+        "data": {
+          "bgId": "bg_washington",
+          "fallbackColor": "#111827",
+          "transition": "dissolve",
+          "duration": 0.6
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_70",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2425
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "01 과정을 마쳤어요. 과정 선택 메뉴로 돌아갈게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_71",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 2425
+        },
+        "data": {
+          "targetLabel": "tutorial_menu"
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_72",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2740
+        },
+        "data": {
+          "labelName": "tut01_wave",
+          "title": "손 흔들기 서브루틴",
+          "isEntry": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_73",
+        "type": "characterAnim",
+        "position": {
+          "x": 380,
+          "y": 2740
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "animation": "sway",
+          "repeatCount": 2,
+          "duration": 0.25,
+          "intensity": 30
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_74",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2740
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "(서브루틴 안에서 손을 흔드는 중이에요.)",
+          "nvl": false
+        },
+        "scriptId": "script_tut01"
+      },
+      {
+        "id": "cv_75",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 2740
+        },
+        "data": {
+          "endingTitle": "서브루틴 끝 (return)"
+        },
+        "scriptId": "script_tut01"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_2",
+        "sourceHandle": null,
+        "target": "cv_3"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_11",
+        "sourceHandle": "opt-cv_11_o1",
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_11",
+        "sourceHandle": "opt-cv_11_o2",
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_10",
+        "sourceHandle": null,
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_23",
+        "sourceHandle": "true",
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_23",
+        "sourceHandle": "false",
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_29",
+        "sourceHandle": null,
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_34",
+        "sourceHandle": null,
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_37",
+        "sourceHandle": null,
+        "target": "cv_38"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e45",
+        "source": "cv_48",
+        "sourceHandle": null,
+        "target": "cv_49"
+      },
+      {
+        "id": "cv_e46",
+        "source": "cv_49",
+        "sourceHandle": null,
+        "target": "cv_50"
+      },
+      {
+        "id": "cv_e47",
+        "source": "cv_50",
+        "sourceHandle": null,
+        "target": "cv_51"
+      },
+      {
+        "id": "cv_e48",
+        "source": "cv_51",
+        "sourceHandle": null,
+        "target": "cv_52"
+      },
+      {
+        "id": "cv_e49",
+        "source": "cv_52",
+        "sourceHandle": null,
+        "target": "cv_53"
+      },
+      {
+        "id": "cv_e50",
+        "source": "cv_53",
+        "sourceHandle": null,
+        "target": "cv_54"
+      },
+      {
+        "id": "cv_e51",
+        "source": "cv_54",
+        "sourceHandle": null,
+        "target": "cv_55"
+      },
+      {
+        "id": "cv_e52",
+        "source": "cv_55",
+        "sourceHandle": null,
+        "target": "cv_56"
+      },
+      {
+        "id": "cv_e53",
+        "source": "cv_56",
+        "sourceHandle": null,
+        "target": "cv_57"
+      },
+      {
+        "id": "cv_e54",
+        "source": "cv_57",
+        "sourceHandle": null,
+        "target": "cv_58"
+      },
+      {
+        "id": "cv_e55",
+        "source": "cv_58",
+        "sourceHandle": null,
+        "target": "cv_59"
+      },
+      {
+        "id": "cv_e56",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e57",
+        "source": "cv_61",
+        "sourceHandle": null,
+        "target": "cv_62"
+      },
+      {
+        "id": "cv_e58",
+        "source": "cv_62",
+        "sourceHandle": null,
+        "target": "cv_63"
+      },
+      {
+        "id": "cv_e59",
+        "source": "cv_63",
+        "sourceHandle": null,
+        "target": "cv_64"
+      },
+      {
+        "id": "cv_e60",
+        "source": "cv_64",
+        "sourceHandle": null,
+        "target": "cv_65"
+      },
+      {
+        "id": "cv_e61",
+        "source": "cv_65",
+        "sourceHandle": null,
+        "target": "cv_66"
+      },
+      {
+        "id": "cv_e62",
+        "source": "cv_66",
+        "sourceHandle": null,
+        "target": "cv_67"
+      },
+      {
+        "id": "cv_e63",
+        "source": "cv_67",
+        "sourceHandle": null,
+        "target": "cv_68"
+      },
+      {
+        "id": "cv_e64",
+        "source": "cv_68",
+        "sourceHandle": null,
+        "target": "cv_69"
+      },
+      {
+        "id": "cv_e65",
+        "source": "cv_69",
+        "sourceHandle": null,
+        "target": "cv_70"
+      },
+      {
+        "id": "cv_e66",
+        "source": "cv_70",
+        "sourceHandle": null,
+        "target": "cv_71"
+      },
+      {
+        "id": "cv_e67",
+        "source": "cv_60",
+        "sourceHandle": null,
+        "target": "cv_61"
+      },
+      {
+        "id": "cv_e68",
+        "source": "cv_73",
+        "sourceHandle": null,
+        "target": "cv_74"
+      },
+      {
+        "id": "cv_e69",
+        "source": "cv_74",
+        "sourceHandle": null,
+        "target": "cv_75"
+      },
+      {
+        "id": "cv_e70",
+        "source": "cv_72",
+        "sourceHandle": null,
+        "target": "cv_73"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_tutorial_01",
+      "_rn_t1_c",
+      "_rn_t1_l",
+      "tut01_after_jump",
+      "tut01_wave"
+    ],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

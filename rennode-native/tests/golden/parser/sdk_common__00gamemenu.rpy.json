@@ -1,0 +1,909 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00gamemenu.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# This file contains functions relevant to the game menu.\ninit -1700 python:\n\n    ######################################################################\n    # First up, we define a bunch of configuration variables, which the\n    # user can change.\n\n    # menus: Music to play when entering the game menu.\n    config.game_menu_music = None\n\n    # menus: Sound played when entering the library without clicking a\n    # button.\n    config.enter_sound = None\n\n    # menus: Sound played when leaving the library without clicking a\n    # button.\n    config.exit_sound = None\n\n    # menus: Transition that occurs when entering the game menu.\n    config.enter_transition = None\n\n    # menus: Transition that occurs when leaving the game menu.\n    config.exit_transition = None\n\n    # menus: Transition that's used when going from one screen to another.\n    config.intra_transition = None\n\n    # menus: Transition that's used when going from the main to the game\n    # menu.\n    config.main_game_transition = None\n\n    # menus: Transition that's used when going from the game to the main\n    # menu.\n    config.game_main_transition = None\n\n    # menus: Transition that's used at the end of the game, when returning\n    # to the main menu.\n    config.end_game_transition = None\n\n    # basics: True if quicksave has been enabled.\n    config.has_quicksave = True\n\n    # A list of layers to clear when entering the main and game menus.\n    config.clear_layers = [ ]\n\n    # The _window_subtitle used inside menus.\n    config.menu_window_subtitle = ''\n\n    # Layers to clear when entering the menus.\n    config.menu_clear_layers = [ ]\n\n    # What we do on a game menu invocation.\n    config.game_menu_action = None\n\n    # The screen that we go to when entering the game menu.\n    _game_menu_screen = None\n\n    def _enter_menu():\n        config.skipping = None\n\n        renpy.movie_stop(only_fullscreen=True)\n        if not renpy.context()._menu:\n            renpy.take_screenshot((config.thumbnail_width, config.thumbnail_height), keep_existing=config.keep_screenshot_entering_menu)\n\n        for i in config.menu_clear_layers:\n            renpy.scene(layer=i)\n\n        renpy.context()._menu = True\n        renpy.context()._main_menu = main_menu\n\n        renpy.context_dynamic(\"main_menu\")\n        renpy.context_dynamic(\"_window_subtitle\")\n        renpy.context_dynamic(\"_window\")\n        renpy.context_dynamic(\"_history\")\n        renpy.context_dynamic(\"_menu\")\n\n        renpy.context_dynamic(\"_side_image_old\")\n        renpy.context_dynamic(\"_side_image_raw\")\n        renpy.context_dynamic(\"_side_image\")\n        renpy.context_dynamic(\"_side_image_attributes\")\n        renpy.context_dynamic(\"_side_image_attributes_reset\")\n\n        renpy.context_dynamic(\"mouse_visible\")\n        renpy.context_dynamic(\"suppress_overlay\")\n\n        store._window_subtitle = config.menu_window_subtitle\n        store._window = False\n        store._history = False\n        store._menu = True\n        store._side_image_attributes = None\n        store._side_image_attributes_reset = False\n\n        if not store.mouse_visible:\n            store.mouse_visible = True\n\n        store.suppress_overlay = True\n\n        ui.clear()\n\n        for i in config.clear_layers:\n            renpy.scene(layer=i)\n\n    def _invoke_game_menu():\n        if renpy.context()._menu:\n            if main_menu:\n                return\n            else:\n                renpy.jump(\"_noisy_return\")\n        else:\n            if config.game_menu_action:\n                renpy.display.behavior.run(config.game_menu_action)\n            else:\n                renpy.call_in_new_context('_game_menu')\n\ninit -1100 python:\n\n    # What we do on a quit, by default.\n    config.quit_action = Quit()\n\ndefault _menu = False\n\n# Run at the end of init, to set up autosaving based on the user's\n# choices.\ninit 1700 python:\n\n    if not config.has_autosave:\n        config.autosave_frequency = None\n\n# Entry points from the game into menu-space.\nlabel _game_menu(*args, _game_menu_screen=_game_menu_screen, **kwargs):\n    if not _game_menu_screen:\n        return\n\n    $ renpy.play(config.enter_sound)\n\n    call _enter_game_menu from _call__enter_game_menu_0\n\n    if renpy.has_label(\"game_menu\"):\n        jump expression \"game_menu\"\n\n    if renpy.has_screen(_game_menu_screen):\n        $ renpy.show_screen(_game_menu_screen, *args, _transient=True, **kwargs)\n        $ ui.interact()\n        jump _noisy_return\n\n    jump expression _game_menu_screen",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "_enter_game_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Factored this all into one place, to make our lives a bit easier."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "$ _enter_menu()",
+          "code": "$ _enter_menu()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "$ renpy.transition(config.enter_transition)",
+          "code": "$ renpy.transition(config.enter_transition)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"enter_game_menu\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "call expression \"enter_game_menu\" from _call_en…",
+          "code": "call expression \"enter_game_menu\" from _call_enter_game_menu_1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "if",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "config.game_menu_music"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "$ renpy.music.play(config.game_menu_music, if_c…",
+          "code": "$ renpy.music.play(config.game_menu_music, if_changed=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "_game_menu_save",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "targetLabel": "_enter_game_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"_save_screen\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "title": "jump expression \"_save_screen\"",
+          "code": "jump expression \"_save_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 610
+        },
+        "data": {
+          "title": "jump expression \"save_screen\"",
+          "code": "jump expression \"save_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "labelName": "_game_menu_load",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "_enter_game_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 925
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"_load_screen\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 925
+        },
+        "data": {
+          "title": "jump expression \"_load_screen\"",
+          "code": "jump expression \"_load_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 925
+        },
+        "data": {
+          "title": "jump expression \"load_screen\"",
+          "code": "jump expression \"load_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1240
+        },
+        "data": {
+          "labelName": "_game_menu_preferences",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 1240
+        },
+        "data": {
+          "targetLabel": "_enter_game_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 1240
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"_prefs_screen\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1240
+        },
+        "data": {
+          "title": "jump expression \"_prefs_screen\"",
+          "code": "jump expression \"_prefs_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1240
+        },
+        "data": {
+          "title": "jump expression \"preferences_screen\"",
+          "code": "jump expression \"preferences_screen\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1555
+        },
+        "data": {
+          "labelName": "_quit",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1555
+        },
+        "data": {
+          "title": "$ renpy.quit()",
+          "code": "$ renpy.quit()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1870
+        },
+        "data": {
+          "labelName": "_return_fast_skipping",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1870
+        },
+        "data": {
+          "title": "$ config.skipping = \"fast\"",
+          "code": "$ config.skipping = \"fast\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1870
+        },
+        "data": {
+          "targetLabel": "_return"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2185
+        },
+        "data": {
+          "labelName": "_return_skipping",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2185
+        },
+        "data": {
+          "title": "$ config.skipping = \"slow\"",
+          "code": "$ config.skipping = \"slow\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2185
+        },
+        "data": {
+          "targetLabel": "_return"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2500
+        },
+        "data": {
+          "labelName": "_noisy_return",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Make some noise, then return."
+        ]
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2500
+        },
+        "data": {
+          "title": "$ renpy.play(config.exit_sound)",
+          "code": "$ renpy.play(config.exit_sound)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2815
+        },
+        "data": {
+          "labelName": "_return",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Return to the game."
+        ]
+      },
+      {
+        "id": "c1_35",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 2815
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "main_menu"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2815
+        },
+        "data": {
+          "title": "$ renpy.transition(config.game_main_transition)",
+          "code": "$ renpy.transition(config.game_main_transition)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 2815
+        },
+        "data": {
+          "targetLabel": "_main_menu_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2815
+        },
+        "data": {
+          "title": "$ renpy.transition(config.exit_transition)",
+          "code": "$ renpy.transition(config.exit_transition)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 2815
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3130
+        },
+        "data": {
+          "labelName": "_confirm_quit",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 3130
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"confirm_quit\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3130
+        },
+        "data": {
+          "title": "jump expression \"confirm_quit\"",
+          "code": "jump expression \"confirm_quit\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 3130
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"_compat_confirm_quit\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3130
+        },
+        "data": {
+          "title": "jump expression \"_compat_confirm_quit\"",
+          "code": "jump expression \"_compat_confirm_quit\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3130
+        },
+        "data": {
+          "title": "jump expression \"_quit_prompt\"",
+          "code": "jump expression \"_quit_prompt\""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": "true",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_6",
+        "sourceHandle": "true",
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_4",
+        "sourceHandle": "false",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_6",
+        "sourceHandle": "false",
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": "true",
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_11",
+        "sourceHandle": "false",
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_16",
+        "sourceHandle": "true",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": "false",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_21",
+        "sourceHandle": "true",
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": "false",
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_35",
+        "sourceHandle": "true",
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_35",
+        "sourceHandle": "false",
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_41",
+        "sourceHandle": "true",
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_43",
+        "sourceHandle": "true",
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_43",
+        "sourceHandle": "false",
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_41",
+        "sourceHandle": "false",
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      }
+    ],
+    "warnings": [
+      "라벨 \"label _game_menu(*args, _game_menu_screen=_game_menu_screen, **kwargs):\"은(는) 매개변수/특수 문법이 있어 코드로 보존했습니다."
+    ],
+    "labels": [
+      "_enter_game_menu",
+      "_game_menu_save",
+      "_game_menu_load",
+      "_game_menu_preferences",
+      "_quit",
+      "_return_fast_skipping",
+      "_return_skipping",
+      "_noisy_return",
+      "_return",
+      "_confirm_quit"
+    ],
+    "codeNodeCount": 19
+  },
+  "newCharacters": []
+}

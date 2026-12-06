@@ -1,0 +1,6261 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\indepth_style.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "transform examplepos:\n    xalign 0.5\n    ypos 50\n\nscreen style0():\n\n    frame:\n        at examplepos\n\n        xpadding 20\n\n        ypadding 20\n\n        vbox:\n\n            spacing 10\n\n            textbutton _(\"Button 1\") action Return(True)\n\n            textbutton _(\"Button 2\"):\n                style \"empty\"\n                text_style \"empty\"\n\n                xminimum 240\n                ypadding 2\n\n                background RoundRect(\"#003c78\")\n                hover_background RoundRect(\"#0050a0\")\n\n                text_color \"#c8ffff\"\n                text_xalign 0.5\n\n                action Return(True)\n\nscreen general(style):\n    frame:\n        style style\n        text _(\"Orbiting Earth in the spaceship, I saw how beautiful our planet is.\\n–Yuri Gagarin\")\n\nscreen text(style, vertical=False):\n    frame:\n        xalign 0.5\n        ypos 50\n\n        if vertical:\n            left_padding 20\n            right_padding 35\n            bottom_padding 35\n\n            text _(\"Vertical\") style style\n        else:\n            xsize 400\n            text _(\"Far better it is to dare mighty things, to win glorious triumphs, even though checkered by failure, than to rank with those poor spirits who neither enjoy nor suffer much, because they live in the gray twilight that knows not victory nor defeat.\\n\\n–Theodore Roosevelt\"):\n                style style\n\nscreen button(style):\n\n    default selected = \"top\"\n\n    frame:\n        xalign 0.5\n        ypos 50\n        background \"#0004\"\n        xsize 350\n\n        has vbox:\n            xalign 0.5\n\n        textbutton _(\"Top Choice\"):\n            style style\n            action SetScreenVariable(\"selected\", \"top\")\n            text_style \"example_button_text\"\n\n        textbutton _(\"Bottom Choice\"):\n            style style\n            action SetScreenVariable(\"selected\", \"bottom\")\n            text_style \"example_button_text\"\n\nscreen bar(style):\n\n    default measure = 42.0\n\n    frame:\n        xalign 0.5\n        ypos 50\n        ypadding 20\n\n        has vbox:\n            spacing 20\n\n        bar:\n            value ScreenVariableValue(\"measure\", range=100.0)\n            style style\n            xsize 400\n\n\n        text \"[measure:.0f]/100\":\n            xalign 0.5\n\nscreen vbar(style):\n\n    default measure = 42.0\n\n    frame:\n        xalign 0.5\n        ypos 20\n        ypadding 20\n        xsize 140\n\n        has vbox:\n            spacing 20\n            xfill True\n\n        bar:\n            value ScreenVariableValue(\"measure\", range=100.0)\n            style style\n            ysize 250\n            xalign 0.5\n\n        text \"[measure:.0f]/100\":\n            xalign 0.5\n            textalign 0.5\n            min_width 100\n\nimage bar empty idle vertical = Transform(\"bar empty idle\", rotate=90, rotate_pad=False)\n\nimage bar empty hover vertical  = Transform(\"bar empty hover\", rotate=90, rotate_pad=False)\n\nimage bar full idle vertical = Transform(\"bar full idle\", rotate=90, rotate_pad=False)\n\nimage bar full hover vertical = Transform(\"bar full hover\", rotate=90, rotate_pad=False)\n\nstyle empty_only is default:\n    left_bar Frame(\"bar empty idle.png\", 4, 0)\n    hover_left_bar Frame(\"bar empty hover.png\", 4, 0)\n    right_bar Frame(\"bar empty idle.png\", 4, 0)\n    hover_right_bar Frame(\"bar empty hover.png\", 4, 0)\n    ysize 30\n\nstyle full_only is default:\n    left_bar Frame(\"bar full idle.png\", 4, 0)\n    hover_left_bar Frame(\"bar full hover.png\", 4, 0)\n    right_bar Frame(\"bar full idle.png\", 4, 0)\n    hover_right_bar Frame(\"bar full hover.png\", 4, 0)\n    ysize 30\n\nscreen hbox(style, wide, highlight=\"#fff2\"):\n    frame:\n        xalign 0.5\n        ypos 50\n        ypadding 20\n        xsize 500\n\n        frame:\n            style \"empty\"\n            background highlight\n\n            hbox:\n                style style\n                text _(\"First Child\") color \"#ffe0e0\"\n                text _(\"Second Child\") color \"#e0ffe0\"\n                text _(\"Third Child\") color \"#e0e0ff\"\n\n                if wide:\n                    text _(\"Fourth Child\") color \"#ffffe0\"\n                    text _(\"Fifth Child\") color \"#e0ffff\"\n                    text _(\"Sixth Child\") color \"#ffe0ff\"\n\nscreen vbox(style, highlight=\"#fff2\"):\n\n    frame:\n        xalign 0.5\n        ypos 50\n        ypadding 20\n        xsize 500\n\n        frame:\n            style \"empty\"\n            background highlight\n\n            vbox:\n                style style\n                text _(\"First Child\") xalign 0.5 color \"#ffe0e0\"\n                text _(\"Second Child\") xalign 0.5 color \"#e0ffe0\"\n                text _(\"Third Child\") xalign 0.5 color \"#e0e0ff\"\n\nscreen grid(style):\n\n    frame:\n        xalign 0.5\n        ypos 50\n        ypadding 20\n\n        grid 3 2:\n            style style\n\n            text _(\"First Child\") color \"#ffe0e0\"\n            text _(\"Second Child\") color \"#e0ffe0\"\n            text _(\"Third Child\") color \"#e0e0ff\"\n\n            text _(\"Fourth Child\") color \"#ffffe0\"\n            text _(\"Fifth Child\") color \"#e0ffff\"\n            text _(\"Sixth Child\") color \"#ffe0ff\"\n\nscreen fixed(style):\n\n    frame:\n        xalign 0.5\n        ypos 50\n        ypadding 20\n        xsize 500\n        ysize 400\n\n        frame:\n            style \"empty\"\n            background \"#fff2\"\n\n            fixed:\n                style style\n\n                add Transform(\"logo base\", zoom=.9):\n                    xpos 10\n                    ypos 10\n\n                text \"Ren'Py\":\n                    font \"DejaVuSans.ttf\"\n                    xpos 150\n                    ypos 220\n                    size 80\n                    outlines [ (2, \"#333\", 0, 0) ]",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "new_gui",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When you create a new project, Ren'Py will automatically create a GUI - a Graphical User Interface - for it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It defines the look of both in-game interface, like this text box, and out-of-game interface like the main and game menus.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The default GUI is meant to be nice enough for a simple project. With a few small changes, it's what you're seeing in this game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The GUI is also meant to be easy for an intermediate creator to customize. Customizing the GUI consists of changing the image files in the gui directory, and changing variables in gui.rpy.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "At the same time, even when customized, the default GUI might be too recognizable for an extremely polished game. That's why we've made it easy to totally replace.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We've put an extensive guide to customizing the GUI on the Ren'Py website. So if you want to learn more, visit the {a=https://www.renpy.org/doc/html/gui.html}GUI customization guide{/a}.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "styles",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "title": "show eileen happy at left",
+          "code": "show eileen happy at left"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py has a powerful style system that controls what displayables look like.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While the default GUI uses variables to provide styles with sensible defaults, if you're replacing the GUI or creating your own screens, you'll need to learn about styles yourself.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "labelName": "styles_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 925
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 925
+        },
+        "data": {
+          "promptText": "What would you like to know about styles?",
+          "speakerId": "imp_char1",
+          "options": [
+            {
+              "id": "c1_15_o1",
+              "text": "Style basics."
+            },
+            {
+              "id": "c1_15_o2",
+              "text": "General style properties."
+            },
+            {
+              "id": "c1_15_o3",
+              "text": "Text style properties."
+            },
+            {
+              "id": "c1_15_o4",
+              "text": "Window and Button style properties."
+            },
+            {
+              "id": "c1_15_o5",
+              "text": "Bar style properties."
+            },
+            {
+              "id": "c1_15_o6",
+              "text": "Box, Grid, and Fixed style properties."
+            },
+            {
+              "id": "c1_15_o7",
+              "text": "The Displayable Inspector."
+            },
+            {
+              "id": "c1_15_o8",
+              "text": "That's all I want to know."
+            }
+          ]
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "style_basics"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "style_general"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "call",
+        "position": {
+          "x": 1580,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "style_text"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "call",
+        "position": {
+          "x": 1880,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "style_button"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "call",
+        "position": {
+          "x": 80,
+          "y": 1100
+        },
+        "data": {
+          "targetLabel": "style_bar"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 1100
+        },
+        "data": {
+          "targetLabel": "style_box"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 1100
+        },
+        "data": {
+          "targetLabel": "style_inspector"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 1100
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1100
+        },
+        "data": {
+          "targetLabel": "styles_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1415
+        },
+        "data": {
+          "labelName": "style_basics",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1415
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Styles let a displayable look different from game to game, or even inside the same game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1415
+        },
+        "data": {
+          "title": "show screen style0",
+          "code": "show screen style0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1415
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1415
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Both of these buttons use the same displayables. But since different styles have been applied, the buttons look different from each other.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1415
+        },
+        "data": {
+          "title": "hide screen style0",
+          "code": "hide screen style0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1415
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1590
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Styles are a combination of information from four different places.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1590
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen style1():\n        text _(\"This text is colored green.\"):\n            style \"my_text\"\n            color \"#c0ffc0\"\n\n            at examplepos"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1590
+        },
+        "data": {
+          "title": "show screen style1",
+          "code": "show screen style1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1590
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1590
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first place Ren'Py can get style information from is part of a screen. Each displayable created by a screen can take a style name and style properties.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1590
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen textstyle():\n        frame:\n            textbutton _(\"Danger\"):\n                text_color \"#c04040\"\n                text_hover_color \"#ff0000\"\n                action Return(True)\n\n            at examplepos"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1590
+        },
+        "data": {
+          "title": "hide screen style1",
+          "code": "hide screen style1"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1765
+        },
+        "data": {
+          "title": "show screen textstyle",
+          "code": "show screen textstyle"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1765
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When a screen displayable contains text, style properties prefixed with text_ apply to that text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1765
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image style2 = Text(_(\"This text is colored red.\"), color=\"#ffc0c0\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1765
+        },
+        "data": {
+          "title": "show style2 at examplepos",
+          "code": "show style2 at examplepos"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1765
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1765
+        },
+        "data": {
+          "title": "hide screen textstyle",
+          "code": "hide screen textstyle"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1940
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The next is as part of a displayable created in an image statement. Style properties are just arguments to the displayable.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_48",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1940
+        },
+        "data": {
+          "title": "hide style2",
+          "code": "hide style2"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_49",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1940
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_50",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1940
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    define egreen = Character(\"Eileen\", who_color=\"#c8ffc8\", who_bold=True, what_color=\"#c8ffc8\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_51",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Style properties can also be given as arguments when defining a character.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_52",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Arguments beginning with who_ are style properties applied to the character's name, while those beginning with what_ are applied to the character's dialogue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_53",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Style properties that don't have a prefix are also applied to the character's name.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_54",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2115
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style blue_text:\n        color \"#c0c0ff\"\n\n    image style3 = Text(_(\"This text is colored blue.\"), style=\"blue_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_55",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2115
+        },
+        "data": {
+          "title": "show style3 at examplepos",
+          "code": "show style3 at examplepos"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_56",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2115
+        },
+        "data": {
+          "title": "e \"Finally, there is the style statement, which…",
+          "code": "e \"Finally, there is the style statement, which creates or changes a named style. By giving Text the style argument, we tell it to use the blue_text style.\" id style_basics_ac6a8414"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_57",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2115
+        },
+        "data": {
+          "title": "hide style3",
+          "code": "hide style3"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_58",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2115
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_59",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2115
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_60",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "A style property can inherit from a parent. If a style property is not given in a style, it comes from the parent of that style.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_61",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2290
+        },
+        "data": {
+          "title": "e \"By default the parent of the style has the s…",
+          "code": "e \"By default the parent of the style has the same name, with the prefix up to the first underscore removed. If the style does not have an underscore in its name, 'default' is used.\" id style_basics_49c5fbfe"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_62",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For example, blue_text inherits from text, which in turn inherits from default. The default style defines all properties, so it doesn't inherit from anything.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_63",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2290
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style blue_text is text:\n        color \"#c0c0ff\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_64",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The parent can be explicitly changed by giving the style statement an 'is' clause. In this case, we're explictly setting the style to the parent of text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_65",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2290
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_66",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each displayable has a default style name. By default, it's usually the lower-case displayable name, like 'text' for Text, or 'button' for buttons.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_67",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2465
+        },
+        "data": {
+          "title": "e \"In a screen, a displayable can be given the …",
+          "code": "e \"In a screen, a displayable can be given the style_prefix property to give a prefix for that displayable and its children.\" id style_basics_35db9a05"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_68",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For example, a text displayable with a style_prefix of 'help' will be given the style 'help_text'.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_69",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Lastly, when a displayable is a button, or inside a button, it can take style prefixes.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_70",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The prefixes idle_, hover_, and insensitive_ are used when the button is unfocused, focused, and unfocusable.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_71",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These can be preceded by selected_ to change how the button looks when it represents a selected value or screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_72",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2465
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style styled_button_text:\n        idle_color \"#c0c0c0\"\n        hover_color \"#ffffff\"\n        insensitive_color \"#303030\"\n        selected_idle_color \"#e0e080\"\n        selected_hover_color \"#ffffc0\"\n\n    screen style4():\n\n        default result = 1\n\n        frame:\n            style_prefix \"styled\"\n            xpadding 20\n            ypadding 20\n\n            at examplepos\n\n            vbox:\n                textbutton \"Button 1\" action SetScreenVariable(\"result\", 1)\n                textbutton \"Button 2\" action SetScreenVariable(\"result\", 2)\n                textbutton \"Button 3\" action None"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2465
+        },
+        "data": {
+          "title": "show screen style4",
+          "code": "show screen style4"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_74",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2640
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_75",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2640
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This screen shows the style prefixes in action. You can click on a button to select it, or click outside to advance.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_76",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2640
+        },
+        "data": {
+          "title": "hide screen style4",
+          "code": "hide screen style4"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_77",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2640
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_78",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2640
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_79",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2640
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Those are the basics of styles. If GUI customization isn't enough for you, styles let you customize just about everything in Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_80",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 2640
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_81",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3130
+        },
+        "data": {
+          "labelName": "style_general",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_82",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first group of style properties that we'll go over are the general style properties. These work with every displayable, or at least many different ones.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_83",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3130
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    style general is frame:\n        xalign 0.5\n        yalign 0.2"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_84",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3130
+        },
+        "data": {
+          "title": "show screen general(\"general\")",
+          "code": "show screen general(\"general\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_85",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3130
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_86",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Every displayable takes the position properties, which control where it can be placed on screen. Since I've already mentioned them, I won't repeat them here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_87",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3130
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style minmax_general:\n        xmaximum 400\n        yminimum 200"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_88",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3305
+        },
+        "data": {
+          "title": "show screen general(\"minmax_general\")",
+          "code": "show screen general(\"minmax_general\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_89",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3305
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_90",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The xmaximum and ymaximum properties set the maximum width and height of the displayable, respectively. This will cause Ren'Py to shrink things, if possible.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_91",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Sometimes, the shrunken size will be smaller than the size given by xmaximum and ymaximum.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_92",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Similarly, the xminimum and yminimum properties set the minimum width and height. If the displayable is smaller, Ren'Py will try to make it bigger.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_93",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3305
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style xysize_general:\n        xsize 400\n        ysize 200"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_94",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3305
+        },
+        "data": {
+          "title": "show screen general(\"xysize_general\")",
+          "code": "show screen general(\"xysize_general\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_95",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The xsize and ysize properties set the minimum and maximum size to the same value, fixing the size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_96",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These only works for displayables than can be resized. Some displayables, like images, can't be made bigger or smaller.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_97",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3480
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style area_general:\n        area (600, 20, 400, 200)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_98",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3480
+        },
+        "data": {
+          "title": "show screen general(\"area_general\")",
+          "code": "show screen general(\"area_general\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_99",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The area property takes a tuple - a parenthesis bounded list of four items. The first two give the position, and the second two the size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_100",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3480
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style alt_general:\n        alt _(\"\\\"Orbiting Earth in the spaceship, I saw how beautiful our planet is.\\\" Said by Yuri Gagarin.\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_101",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3480
+        },
+        "data": {
+          "title": "show screen general(\"alt_general\")",
+          "code": "show screen general(\"alt_general\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_102",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3655
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, the alt property changes the text used by self-voicing for the hearing impaired.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_103",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3655
+        },
+        "data": {
+          "title": "hide screen general",
+          "code": "hide screen general"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_104",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3655
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_105",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3655
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_106",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 3655
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_107",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3970
+        },
+        "data": {
+          "labelName": "style_text",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_108",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3970
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The text style properties apply to text and input displayables.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_109",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3970
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Text displayables can be created implicitly or explicitly. For example, a textbutton creates a text displayable with a style ending in button_text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_110",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3970
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These can also be set in gui.rpy by changing or defining variables with names like gui.button_text_size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_111",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3970
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style bold_text:\n        bold True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_112",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3970
+        },
+        "data": {
+          "title": "show screen text(\"bold_text\")",
+          "code": "show screen text(\"bold_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_113",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3970
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The bold style property makes the text bold. This can be done using an algorithm, rather than a different version of the font.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_114",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4145
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style color_text:\n        color \"#c0ffc0\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_115",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4145
+        },
+        "data": {
+          "title": "show screen text(\"color_text\")",
+          "code": "show screen text(\"color_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_116",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4145
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The color property changes the color of the text. It takes hex color codes, just like everything else in Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_117",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4145
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style first_indent_text:\n        first_indent 40"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_118",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4145
+        },
+        "data": {
+          "title": "show screen text(\"first_indent_text\")",
+          "code": "show screen text(\"first_indent_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_119",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4145
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first_indent style property determines how far the first line is indented.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_120",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4145
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style font_text:\n        font \"DejaVuSans-Bold.ttf\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_121",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4320
+        },
+        "data": {
+          "title": "show screen text(\"font_text\")",
+          "code": "show screen text(\"font_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_122",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4320
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The font style property changes the font the text uses. Ren'Py takes TrueType and OpenType fonts, and you'll have to include the font file as part of your visual novel.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_123",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4320
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style size_text:\n        size 14"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_124",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4320
+        },
+        "data": {
+          "title": "show screen text(\"size_text\")",
+          "code": "show screen text(\"size_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_125",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4320
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The size property changes the size of the text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_126",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4320
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style italic_text:\n        italic True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_127",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4320
+        },
+        "data": {
+          "title": "show screen text(\"italic_text\")",
+          "code": "show screen text(\"italic_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_128",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The italic property makes the text italic. Again, this is better done with a font, but for short amounts of text Ren'Py can do it for you.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_129",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4495
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style justify_text:\n        justify True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_130",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4495
+        },
+        "data": {
+          "title": "show screen text(\"justify_text\")",
+          "code": "show screen text(\"justify_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_131",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The justify property makes the text justified, lining all but the last line up on the left and the right side.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_132",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4495
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style kerning_text:\n        kerning -0.5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_133",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4495
+        },
+        "data": {
+          "title": "show screen text(\"kerning_text\")",
+          "code": "show screen text(\"kerning_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_134",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The kerning property kerns the text. When it's negative, characters are closer together. When positive, characters are farther apart.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_135",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4670
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style leading_spacing_text:\n        line_leading 5\n        line_spacing 7"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_136",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4670
+        },
+        "data": {
+          "title": "show screen text(\"leading_spacing_text\")",
+          "code": "show screen text(\"leading_spacing_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_137",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The line_leading and line_spacing properties put spacing before each line, and between lines, respectively.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_138",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4670
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style outlines_text:\n        outlines [ (1, \"#408040\", 0, 0) ]"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_139",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4670
+        },
+        "data": {
+          "title": "show screen text(\"outlines_text\")",
+          "code": "show screen text(\"outlines_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_140",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The outlines property puts outlines around text. This takes a list of tuples, which is a bit complicated.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_141",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But if you ignore the brackets and parenthesis, you have the width of the outline, the color, and then horizontal and vertical offsets.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_142",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4845
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style rest_indent_text:\n        rest_indent 40"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_143",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4845
+        },
+        "data": {
+          "title": "show screen text(\"rest_indent_text\")",
+          "code": "show screen text(\"rest_indent_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_144",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4845
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The rest_indent property controls the indentation of lines after the first one.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_145",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4845
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style center_text:\n        textalign 0.5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_146",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4845
+        },
+        "data": {
+          "title": "show screen text(\"center_text\")",
+          "code": "show screen text(\"center_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_147",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4845
+        },
+        "data": {
+          "title": "e \"The textalign property controls the position…",
+          "code": "e \"The textalign property controls the positioning of multiple lines of text inside the text displayable. For example, 0.5 means centered.\" id style_text_430c1959"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_148",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4845
+        },
+        "data": {
+          "title": "e \"It doesn't change the position of the text d…",
+          "code": "e \"It doesn't change the position of the text displayable itself. For that, you'll often want to set the textalign and xalign to the same value.\" id style_text_19aa0833"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_149",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5020
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style right_text:\n        textalign 1.0\n        yalign 1.0"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_150",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5020
+        },
+        "data": {
+          "title": "show screen text(\"right_text\")",
+          "code": "show screen text(\"right_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_151",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5020
+        },
+        "data": {
+          "title": "e \"When both textalign and xalign are set to 1.…",
+          "code": "e \"When both textalign and xalign are set to 1.0, the text is properly right-justified.\" id style_text_efc3c392"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_152",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5020
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style underline_text:\n        underline True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_153",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5020
+        },
+        "data": {
+          "title": "show screen text(\"underline_text\")",
+          "code": "show screen text(\"underline_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_154",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5020
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The underline property underlines the text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_155",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5020
+        },
+        "data": {
+          "title": "hide screen text",
+          "code": "hide screen text"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_156",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5195
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_157",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5195
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_158",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5195
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Those are the most common text style properties, but not the only ones. Here are a few more that you might need in special circumstances.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_159",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5195
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style antialias_text:\n        antialias False"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_160",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5195
+        },
+        "data": {
+          "title": "show screen text(\"antialias_text\")",
+          "code": "show screen text(\"antialias_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_161",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5195
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By default, text in Ren'Py is antialiased, to smooth the edges. The antialias property can turn that off, and make the text a little more jagged.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_162",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5195
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style adjust_true_text:\n        adjust_spacing True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_163",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5370
+        },
+        "data": {
+          "title": "show screen text(\"adjust_true_text\")",
+          "code": "show screen text(\"adjust_true_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_164",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5370
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The adjust_spacing property is a very subtle one, that only matters when a player resizes the window. When True, characters will be shifted a bit so the Text has the same relative spacing.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_165",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5370
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style adjust_true_text:\n        adjust_spacing False"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_166",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5370
+        },
+        "data": {
+          "title": "show screen text(\"adjust_false_text\")",
+          "code": "show screen text(\"adjust_false_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_167",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5370
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When False, the text won't jump around as much. But it can be a little wider or narrower based on screen size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_168",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5370
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style layout_nobreak_text:\n        layout \"nobreak\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_169",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5370
+        },
+        "data": {
+          "title": "show screen text(\"layout_nobreak_text\")",
+          "code": "show screen text(\"layout_nobreak_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_170",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5545
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The layout property has a few special values that control where lines are broken. The 'nobreak' value disables line breaks entirely, making the text wider.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_171",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5545
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style layout_subtitle_text:\n        layout \"subtitle\"\n        xalign 0.5\n        textalign 0.5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_172",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5545
+        },
+        "data": {
+          "title": "show screen text(\"layout_subtitle_text\")",
+          "code": "show screen text(\"layout_subtitle_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_173",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5545
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the layout property is set to 'subtitle', the line breaking algorithm is changed to try to make all lines even in length, as subtitles usually are.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_174",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5545
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style strikethrough_text:\n        strikethrough True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_175",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5545
+        },
+        "data": {
+          "title": "show screen text(\"strikethrough_text\")",
+          "code": "show screen text(\"strikethrough_text\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_176",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5545
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The strikethrough property draws a line through the text. It seems pretty unlikely you'd want to use this one.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_177",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5720
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style vertical_text:\n        vertical True\n        size 18"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_178",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5720
+        },
+        "data": {
+          "title": "show screen text(\"vertical_text\", True)",
+          "code": "show screen text(\"vertical_text\", True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_179",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5720
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The vertical style property places text in a vertical layout. It's meant for Asian languages with special fonts.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_180",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5720
+        },
+        "data": {
+          "title": "hide screen text",
+          "code": "hide screen text"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_181",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5720
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_182",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5720
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_183",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5720
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And those are the text style properties. There might be a lot of them, but we want to give you a lot of control over how you present text to your players.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_184",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 5895
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_185",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5895
+        },
+        "data": {
+          "title": "example example_button_text:",
+          "code": "example example_button_text:\n    style example_button_text:\n        xalign 0.5\n        color \"#404040\"\n        hover_color \"#4040c0\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_186",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6210
+        },
+        "data": {
+          "labelName": "style_button",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_187",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6210
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Next up, we have the window and button style properties. These apply to windows like the text window at the bottom of this screen and frames like the ones we show examples in.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_188",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6210
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These properties also apply to buttons, in-game and out-of-game. To Ren'Py, a button is a window you can click.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_189",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6210
+        },
+        "data": {
+          "title": "example example_button large:",
+          "code": "example example_button large:\n    style example_button is default:\n        idle_background Frame(\"idle_background.png\", 10, 10, tile=True)\n        hover_background Frame(\"hover_background.png\", 10, 10, tile=True)\n        xalign 0.5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_190",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6210
+        },
+        "data": {
+          "title": "show screen button('example_button')",
+          "code": "show screen button('example_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_191",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6210
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_192",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6210
+        },
+        "data": {
+          "title": "e \"I'll start off with this style, which everyt…",
+          "code": "e \"I'll start off with this style, which everything will inherit from. To make our lives easier, it inherits from the default style, rather than the customized buttons in this game's GUI.\" id style_button_9b53ce93"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_193",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6385
+        },
+        "data": {
+          "title": "e \"The first style property is the background p…",
+          "code": "e \"The first style property is the background property. It adds a background to a button or window. Since this is a button, idle and hover variants choose different backgrounds when focused.\" id style_button_aece4a8c"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_194",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6385
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We also center the two buttons, using the xalign position property.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_195",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6385
+        },
+        "data": {
+          "title": "show example example_button_text",
+          "code": "show example example_button_text"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_196",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 6385
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We've also customized the style of the button's text, using this style. It centers the text and makes it change color when hovered.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_197",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6385
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style oddly_padded_button is example_button:\n        left_padding 10\n        right_padding 40\n        top_padding 10\n        bottom_padding 5"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_198",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6385
+        },
+        "data": {
+          "title": "show screen button('oddly_padded_button')",
+          "code": "show screen button('oddly_padded_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_199",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 6385
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Without any padding around the text, the button looks odd. Ren'Py has padding properties that add space inside the button's background.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_200",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6560
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style padded_button is example_button:\n        xpadding 40\n        ypadding 10"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_201",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 6560
+        },
+        "data": {
+          "title": "show screen button('padded_button')",
+          "code": "show screen button('padded_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_202",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6560
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "More commonly used are the xpadding and ypadding style properties, which add the same padding to the left and right, or the top and bottom, respectively.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_203",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6560
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style margin_button is padded_button:\n        ymargin 10"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_204",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6560
+        },
+        "data": {
+          "title": "show screen button('margin_button')",
+          "code": "show screen button('margin_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_205",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 6560
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The margin style properties work the same way, except they add space outside the background. The full set exists: left_margin, right_margin, top_margin, bottom_margin, xmargin, and ymargin.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_206",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6560
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style sized_button is margin_button:\n        size_group \"example\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_207",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 6735
+        },
+        "data": {
+          "title": "show screen button('sized_button')",
+          "code": "show screen button('sized_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_208",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The size_group style property takes a string. Ren'Py will make sure that all the windows or buttons with the same size_group string are the same size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_209",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6735
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style xfill_button is margin_button:\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_210",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6735
+        },
+        "data": {
+          "title": "show screen button('xfill_button')",
+          "code": "show screen button('xfill_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_211",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6735
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Alternatively, the xfill and yfill style properties make a button take up all available space in the horizontal or vertical directions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_212",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6735
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style foreground_button is xfill_button:\n        foreground \"check_foreground.png\"\n        selected_foreground \"check_selected_foreground.png\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_213",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6735
+        },
+        "data": {
+          "title": "show screen button('foreground_button')",
+          "code": "show screen button('foreground_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_214",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The foreground property gives a displayable that is placed on top of the contents and background of the window or button.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_215",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "One way to use it is to provide extra decorations to a button that's serving as a checkbox. Another would be to use it with a Frame to provide a glossy shine that overlays the button's contents.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_216",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6910
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style beep_button is foreground_button:\n        hover_sound \"pong_beep.opus\"\n        activate_sound \"pong_boop.opus\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_217",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6910
+        },
+        "data": {
+          "title": "show screen button('beep_button')",
+          "code": "show screen button('beep_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_218",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6910
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are also a few style properties that only apply to buttons. The hover_sound and activate_sound properties play sound files when a button is focused and activated, respectively.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_219",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6910
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style focus_mask_button is beep_button:\n        focus_mask True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_220",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6910
+        },
+        "data": {
+          "title": "show screen button('focus_mask_button')",
+          "code": "show screen button('focus_mask_button')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_221",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7085
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, the focus_mask property applies to partially transparent buttons. When it's set to True, only areas of the button that aren't transparent cause a button to focus.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_222",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7085
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_223",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7085
+        },
+        "data": {
+          "title": "hide screen button",
+          "code": "hide screen button"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_224",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7085
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_225",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 7085
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_226",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 7400
+        },
+        "data": {
+          "labelName": "style_bar",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_227",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7400
+        },
+        "data": {
+          "title": "show screen bar(\"empty_only\")",
+          "code": "show screen bar(\"empty_only\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_228",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7400
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_229",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7400
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To demonstrate styles, let me first show two of the images we'll be using. This is the image we're using for parts of the bar that are empty.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_230",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7400
+        },
+        "data": {
+          "title": "show screen bar(\"full_only\")",
+          "code": "show screen bar(\"full_only\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_231",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 7400
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And here's what we use for parts of the bar that are full.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_232",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7400
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    style example_bar is default:\n        left_bar Frame(\"bar full idle.png\", 4, 0)\n        hover_left_bar Frame(\"bar full hover.png\", 4, 0)\n        right_bar Frame(\"bar empty idle.png\", 4, 0)\n        hover_right_bar Frame(\"bar empty hover.png\", 4, 0)\n        ysize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_233",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7575
+        },
+        "data": {
+          "title": "show screen bar('example_bar')",
+          "code": "show screen bar('example_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_234",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7575
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The left_bar and right_bar style properties, and their hover variants, give displayables for the left and right side of the bar. By default, the value is shown on the left.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_235",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7575
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Also by default, both the left and right displayables are rendered at the full width of the bar, and then cropped to the appropriate size.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_236",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7575
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We give the bar the ysize property to set how tall it is. We could also give it xsize to choose how wide, but here it's limited by the width of the frame it's in.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_237",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7575
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style invert_bar is default:\n        bar_invert True\n        left_bar Frame(\"bar empty idle.png\", 4, 0)\n        hover_left_bar Frame(\"bar empty hover.png\", 4, 0)\n        right_bar Frame(\"bar full idle.png\", 4, 0)\n        hover_right_bar Frame(\"bar full hover.png\", 4, 0)\n        ysize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_238",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7575
+        },
+        "data": {
+          "title": "show screen bar('invert_bar')",
+          "code": "show screen bar('invert_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_239",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 7575
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the bar_invert style property is True, the bar value is displayed on the right side of the bar. The left_bar and right_bar displayables might also need to be swapped.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_240",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7750
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style resizing_bar is default:\n        bar_resizing True\n        left_bar Frame(\"bar full idle.png\", 4, 0)\n        hover_left_bar Frame(\"bar full hover.png\", 4, 0)\n        right_bar Frame(\"bar empty idle.png\", 4, 0)\n        hover_right_bar Frame(\"bar empty hover.png\", 4, 0)\n        ysize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_241",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7750
+        },
+        "data": {
+          "title": "show screen bar('resizing_bar')",
+          "code": "show screen bar('resizing_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_242",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7750
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The bar_resizing style property causes the bar images to be resized to represent the value, rather than being rendered at full size and cropped.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_243",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7750
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    style thumb_bar is default:\n        thumb \"bar thumb idle.png\"\n        hover_thumb \"bar thumb hover.png\"\n        base_bar Frame(\"bar empty idle.png\", 4, 0)\n        hover_base_bar Frame(\"bar empty hover.png\", 4, 0)\n        ysize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_244",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7750
+        },
+        "data": {
+          "title": "show screen bar('thumb_bar')",
+          "code": "show screen bar('thumb_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_245",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7750
+        },
+        "data": {
+          "title": "e \"The thumb style property gives a thumb image…",
+          "code": "e \"The thumb style property gives a thumb image, that's placed based on the bar's value. In the case of a scrollbar, it's resized if possible.\" id style_bar_7d361bac"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_246",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 7750
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here, we use it with the base_bar style property, which sets both bar images to the same displayable.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_247",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    style gutter_bar is default:\n        left_gutter 4\n        right_gutter 4\n        thumb \"bar thumb idle.png\"\n        hover_thumb \"bar thumb hover.png\"\n        base_bar Frame(\"bar empty idle.png\", 4, 0)\n        hover_base_bar Frame(\"bar empty hover.png\", 4, 0)\n        ysize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_248",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7925
+        },
+        "data": {
+          "title": "show screen bar('gutter_bar')",
+          "code": "show screen bar('gutter_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_249",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The left_gutter and right_gutter properties set a gutter on the left or right size of the bar. The gutter is space the bar can't be dragged into, that can be used for borders.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_250",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7925
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style vertical_bar is default:\n        bar_vertical True\n        top_bar Frame(\"bar empty idle vertical\", 4, 0)\n        hover_top_bar Frame(\"bar empty hover vertical\", 4, 0)\n        bottom_bar Frame(\"bar full idle vertical\", 4, 0)\n        hover_bottom_bar Frame(\"bar full hover vertical\", 4, 0)\n        xsize 30"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_251",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7925
+        },
+        "data": {
+          "title": "hide screen bar",
+          "code": "hide screen bar"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_252",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7925
+        },
+        "data": {
+          "title": "show screen vbar('vertical_bar')",
+          "code": "show screen vbar('vertical_bar')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_253",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7925
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_254",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 8100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The bar_vertical style property displays a vertically oriented bar. All of the other properties change names - left_bar becomes top_bar, while right_bar becomes bottom_bar.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_255",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8100
+        },
+        "data": {
+          "title": "hide screen vbar",
+          "code": "hide screen vbar"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_256",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8100
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_257",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, there's one style we can't show here, and it's unscrollable. It controls what happens when a scrollbar can't be moved at all.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_258",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 8100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By default, it's shown. But if unscrollable is 'insensitive', the bar becomes insensitive. If it's 'hide', the bar is hidden, but still takes up space.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_259",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8100
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_260",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 8100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's it for the bar properties. By using them, a creator can customize bars, scrollbars, and sliders.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_261",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 8275
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_262",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 8590
+        },
+        "data": {
+          "labelName": "style_box",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_263",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8590
+        },
+        "data": {
+          "title": "show screen hbox('hbox', False, None)",
+          "code": "show screen hbox('hbox', False, None)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_264",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8590
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_265",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8590
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The hbox displayable is used to lay its children out horizontally. By default, there's no spacing between children, so they run together.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_266",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 8590
+        },
+        "data": {
+          "title": "hide screen hbox",
+          "code": "hide screen hbox"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_267",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8590
+        },
+        "data": {
+          "title": "show screen vbox('vbox', None)",
+          "code": "show screen vbox('vbox', None)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_268",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 8590
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_269",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 8765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Similarly, the vbox displayable is used to lay its children out vertically. Both support style properties that control placement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_270",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8765
+        },
+        "data": {
+          "title": "show screen vbox('vbox')",
+          "code": "show screen vbox('vbox')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_271",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8765
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_272",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To make the size of the box displayable obvious, I'll add a highlight to the box itself, and not the frame containing it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_273",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 8765
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style fill_vbox:\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_274",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8765
+        },
+        "data": {
+          "title": "show screen vbox('fill_vbox')",
+          "code": "show screen vbox('fill_vbox')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_275",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 8765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Boxes support the xfill and yfill style properties. These properties make a box expand to fill the available space, rather than the space of the largest child.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_276",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 8940
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style spacing_vbox:\n        spacing 10\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_277",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8940
+        },
+        "data": {
+          "title": "show screen vbox('spacing_vbox')",
+          "code": "show screen vbox('spacing_vbox')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_278",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 8940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The spacing style property takes a value in pixels, and adds that much spacing between each child of the box.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_279",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 8940
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style first_spacing_vbox is vbox:\n        first_spacing 10\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_280",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 8940
+        },
+        "data": {
+          "title": "show screen vbox('first_spacing_vbox')",
+          "code": "show screen vbox('first_spacing_vbox')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_281",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 8940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first_spacing style property is similar, but it only adds space between the first and second children. This is useful when the first child is a title that needs different spacing.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_282",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 8940
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style reverse_vbox:\n        box_reverse True\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_283",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 9115
+        },
+        "data": {
+          "title": "show screen vbox('reverse_vbox')",
+          "code": "show screen vbox('reverse_vbox')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_284",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 9115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The box_reverse style property reverses the order of entries in the box.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_285",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 9115
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style spacing_hbox:\n        spacing 20\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_286",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 9115
+        },
+        "data": {
+          "title": "hide screen vbox",
+          "code": "hide screen vbox"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_287",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 9115
+        },
+        "data": {
+          "title": "show screen hbox(\"spacing_hbox\", False)",
+          "code": "show screen hbox(\"spacing_hbox\", False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_288",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 9115
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_289",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 9115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We'll switch back to a horizontal box for our next example.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_290",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 9290
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style wrap_hbox:\n        box_wrap True\n        spacing 5\n        xfill True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_291",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 9290
+        },
+        "data": {
+          "title": "show screen hbox(\"wrap_hbox\", True)",
+          "code": "show screen hbox(\"wrap_hbox\", True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_292",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 9290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The box_wrap style property fills the box with children until it's full, then starts again on the next line.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_293",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 9290
+        },
+        "data": {
+          "title": "hide screen hbox",
+          "code": "hide screen hbox"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_294",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 9290
+        },
+        "data": {
+          "title": "show screen grid('spacing_grid')",
+          "code": "show screen grid('spacing_grid')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_295",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 9290
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_296",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 9290
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style spacing_grid:\n        xspacing 20\n        yspacing 50"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_297",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 9465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Grids bring with them two more style properties. The xspacing and yspacing properties control spacing in the horizontal and vertical directions, respectively.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_298",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 9465
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_299",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 9465
+        },
+        "data": {
+          "title": "hide screen grid",
+          "code": "hide screen grid"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_300",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 9465
+        },
+        "data": {
+          "title": "show screen fixed('fixed')",
+          "code": "show screen fixed('fixed')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_301",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 9465
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_302",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 9465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Lastly, we have the fixed layout. The fixed layout usually expands to fill all space, and shows its children from back to front.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_303",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 9465
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But of course, we have some style properties that can change that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_304",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 9640
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style fit_fixed:\n        xfit True\n        yfit True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_305",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 9640
+        },
+        "data": {
+          "title": "show screen fixed('fit_fixed')",
+          "code": "show screen fixed('fit_fixed')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_306",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 9640
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the xfit style property is True, the fixed lays out all its children as if it was full size, and then shrinks in width to fit them. The yfit style works the same way, but in height.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_307",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 9640
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    style reverse_fixed:\n        order_reverse True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_308",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 9640
+        },
+        "data": {
+          "title": "show screen fixed('reverse_fixed')",
+          "code": "show screen fixed('reverse_fixed')"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_309",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 9640
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The order_reverse style property changes the order in which the children are shown. Instead of back-to-front, they're displayed front-to-back.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_310",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 9640
+        },
+        "data": {
+          "title": "hide screen fixed",
+          "code": "hide screen fixed"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_311",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 9815
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_312",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 9815
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_313",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 9815
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_314",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 10130
+        },
+        "data": {
+          "labelName": "style_inspector",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_315",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Sometimes it's hard to figure out what style is being used for a particular displayable. The displayable inspector can help with that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_316",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To use it, place the mouse over a portion of the Ren'Py user interface, and hit shift+I. That's I for inspector.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_317",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py will pop up a list of displayables the mouse is over. Next to each is the name of the style that displayable uses.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_318",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can click on the name of the style to see where it gets its properties from.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_319",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By default, the inspector only shows interface elements like screens, and not images. Type shift+alt+I if you'd like to see images as well.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_320",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 10130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can try the inspector right now, by hovering this text and hitting shift+I.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_321",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 10305
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o1",
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o2",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o3",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o4",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o5",
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o6",
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o7",
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_15",
+        "sourceHandle": "opt-c1_15_o8",
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_43",
+        "sourceHandle": null,
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_44",
+        "sourceHandle": null,
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_45",
+        "sourceHandle": null,
+        "target": "c1_46"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_57",
+        "sourceHandle": null,
+        "target": "c1_58"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_60",
+        "sourceHandle": null,
+        "target": "c1_61"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_70",
+        "sourceHandle": null,
+        "target": "c1_71"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_78",
+        "sourceHandle": null,
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_79",
+        "sourceHandle": null,
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_89",
+        "sourceHandle": null,
+        "target": "c1_90"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_108",
+        "sourceHandle": null,
+        "target": "c1_109"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_111",
+        "sourceHandle": null,
+        "target": "c1_112"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e116",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e117",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e118",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e119",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e120",
+        "source": "c1_119",
+        "sourceHandle": null,
+        "target": "c1_120"
+      },
+      {
+        "id": "c1_e121",
+        "source": "c1_120",
+        "sourceHandle": null,
+        "target": "c1_121"
+      },
+      {
+        "id": "c1_e122",
+        "source": "c1_121",
+        "sourceHandle": null,
+        "target": "c1_122"
+      },
+      {
+        "id": "c1_e123",
+        "source": "c1_122",
+        "sourceHandle": null,
+        "target": "c1_123"
+      },
+      {
+        "id": "c1_e124",
+        "source": "c1_123",
+        "sourceHandle": null,
+        "target": "c1_124"
+      },
+      {
+        "id": "c1_e125",
+        "source": "c1_124",
+        "sourceHandle": null,
+        "target": "c1_125"
+      },
+      {
+        "id": "c1_e126",
+        "source": "c1_125",
+        "sourceHandle": null,
+        "target": "c1_126"
+      },
+      {
+        "id": "c1_e127",
+        "source": "c1_126",
+        "sourceHandle": null,
+        "target": "c1_127"
+      },
+      {
+        "id": "c1_e128",
+        "source": "c1_127",
+        "sourceHandle": null,
+        "target": "c1_128"
+      },
+      {
+        "id": "c1_e129",
+        "source": "c1_128",
+        "sourceHandle": null,
+        "target": "c1_129"
+      },
+      {
+        "id": "c1_e130",
+        "source": "c1_129",
+        "sourceHandle": null,
+        "target": "c1_130"
+      },
+      {
+        "id": "c1_e131",
+        "source": "c1_130",
+        "sourceHandle": null,
+        "target": "c1_131"
+      },
+      {
+        "id": "c1_e132",
+        "source": "c1_131",
+        "sourceHandle": null,
+        "target": "c1_132"
+      },
+      {
+        "id": "c1_e133",
+        "source": "c1_132",
+        "sourceHandle": null,
+        "target": "c1_133"
+      },
+      {
+        "id": "c1_e134",
+        "source": "c1_133",
+        "sourceHandle": null,
+        "target": "c1_134"
+      },
+      {
+        "id": "c1_e135",
+        "source": "c1_134",
+        "sourceHandle": null,
+        "target": "c1_135"
+      },
+      {
+        "id": "c1_e136",
+        "source": "c1_135",
+        "sourceHandle": null,
+        "target": "c1_136"
+      },
+      {
+        "id": "c1_e137",
+        "source": "c1_136",
+        "sourceHandle": null,
+        "target": "c1_137"
+      },
+      {
+        "id": "c1_e138",
+        "source": "c1_137",
+        "sourceHandle": null,
+        "target": "c1_138"
+      },
+      {
+        "id": "c1_e139",
+        "source": "c1_138",
+        "sourceHandle": null,
+        "target": "c1_139"
+      },
+      {
+        "id": "c1_e140",
+        "source": "c1_139",
+        "sourceHandle": null,
+        "target": "c1_140"
+      },
+      {
+        "id": "c1_e141",
+        "source": "c1_140",
+        "sourceHandle": null,
+        "target": "c1_141"
+      },
+      {
+        "id": "c1_e142",
+        "source": "c1_141",
+        "sourceHandle": null,
+        "target": "c1_142"
+      },
+      {
+        "id": "c1_e143",
+        "source": "c1_142",
+        "sourceHandle": null,
+        "target": "c1_143"
+      },
+      {
+        "id": "c1_e144",
+        "source": "c1_143",
+        "sourceHandle": null,
+        "target": "c1_144"
+      },
+      {
+        "id": "c1_e145",
+        "source": "c1_144",
+        "sourceHandle": null,
+        "target": "c1_145"
+      },
+      {
+        "id": "c1_e146",
+        "source": "c1_145",
+        "sourceHandle": null,
+        "target": "c1_146"
+      },
+      {
+        "id": "c1_e147",
+        "source": "c1_146",
+        "sourceHandle": null,
+        "target": "c1_147"
+      },
+      {
+        "id": "c1_e148",
+        "source": "c1_147",
+        "sourceHandle": null,
+        "target": "c1_148"
+      },
+      {
+        "id": "c1_e149",
+        "source": "c1_148",
+        "sourceHandle": null,
+        "target": "c1_149"
+      },
+      {
+        "id": "c1_e150",
+        "source": "c1_149",
+        "sourceHandle": null,
+        "target": "c1_150"
+      },
+      {
+        "id": "c1_e151",
+        "source": "c1_150",
+        "sourceHandle": null,
+        "target": "c1_151"
+      },
+      {
+        "id": "c1_e152",
+        "source": "c1_151",
+        "sourceHandle": null,
+        "target": "c1_152"
+      },
+      {
+        "id": "c1_e153",
+        "source": "c1_152",
+        "sourceHandle": null,
+        "target": "c1_153"
+      },
+      {
+        "id": "c1_e154",
+        "source": "c1_153",
+        "sourceHandle": null,
+        "target": "c1_154"
+      },
+      {
+        "id": "c1_e155",
+        "source": "c1_154",
+        "sourceHandle": null,
+        "target": "c1_155"
+      },
+      {
+        "id": "c1_e156",
+        "source": "c1_155",
+        "sourceHandle": null,
+        "target": "c1_156"
+      },
+      {
+        "id": "c1_e157",
+        "source": "c1_156",
+        "sourceHandle": null,
+        "target": "c1_157"
+      },
+      {
+        "id": "c1_e158",
+        "source": "c1_157",
+        "sourceHandle": null,
+        "target": "c1_158"
+      },
+      {
+        "id": "c1_e159",
+        "source": "c1_158",
+        "sourceHandle": null,
+        "target": "c1_159"
+      },
+      {
+        "id": "c1_e160",
+        "source": "c1_159",
+        "sourceHandle": null,
+        "target": "c1_160"
+      },
+      {
+        "id": "c1_e161",
+        "source": "c1_160",
+        "sourceHandle": null,
+        "target": "c1_161"
+      },
+      {
+        "id": "c1_e162",
+        "source": "c1_161",
+        "sourceHandle": null,
+        "target": "c1_162"
+      },
+      {
+        "id": "c1_e163",
+        "source": "c1_162",
+        "sourceHandle": null,
+        "target": "c1_163"
+      },
+      {
+        "id": "c1_e164",
+        "source": "c1_163",
+        "sourceHandle": null,
+        "target": "c1_164"
+      },
+      {
+        "id": "c1_e165",
+        "source": "c1_164",
+        "sourceHandle": null,
+        "target": "c1_165"
+      },
+      {
+        "id": "c1_e166",
+        "source": "c1_165",
+        "sourceHandle": null,
+        "target": "c1_166"
+      },
+      {
+        "id": "c1_e167",
+        "source": "c1_166",
+        "sourceHandle": null,
+        "target": "c1_167"
+      },
+      {
+        "id": "c1_e168",
+        "source": "c1_167",
+        "sourceHandle": null,
+        "target": "c1_168"
+      },
+      {
+        "id": "c1_e169",
+        "source": "c1_168",
+        "sourceHandle": null,
+        "target": "c1_169"
+      },
+      {
+        "id": "c1_e170",
+        "source": "c1_169",
+        "sourceHandle": null,
+        "target": "c1_170"
+      },
+      {
+        "id": "c1_e171",
+        "source": "c1_170",
+        "sourceHandle": null,
+        "target": "c1_171"
+      },
+      {
+        "id": "c1_e172",
+        "source": "c1_171",
+        "sourceHandle": null,
+        "target": "c1_172"
+      },
+      {
+        "id": "c1_e173",
+        "source": "c1_172",
+        "sourceHandle": null,
+        "target": "c1_173"
+      },
+      {
+        "id": "c1_e174",
+        "source": "c1_173",
+        "sourceHandle": null,
+        "target": "c1_174"
+      },
+      {
+        "id": "c1_e175",
+        "source": "c1_174",
+        "sourceHandle": null,
+        "target": "c1_175"
+      },
+      {
+        "id": "c1_e176",
+        "source": "c1_175",
+        "sourceHandle": null,
+        "target": "c1_176"
+      },
+      {
+        "id": "c1_e177",
+        "source": "c1_176",
+        "sourceHandle": null,
+        "target": "c1_177"
+      },
+      {
+        "id": "c1_e178",
+        "source": "c1_177",
+        "sourceHandle": null,
+        "target": "c1_178"
+      },
+      {
+        "id": "c1_e179",
+        "source": "c1_178",
+        "sourceHandle": null,
+        "target": "c1_179"
+      },
+      {
+        "id": "c1_e180",
+        "source": "c1_179",
+        "sourceHandle": null,
+        "target": "c1_180"
+      },
+      {
+        "id": "c1_e181",
+        "source": "c1_180",
+        "sourceHandle": null,
+        "target": "c1_181"
+      },
+      {
+        "id": "c1_e182",
+        "source": "c1_181",
+        "sourceHandle": null,
+        "target": "c1_182"
+      },
+      {
+        "id": "c1_e183",
+        "source": "c1_182",
+        "sourceHandle": null,
+        "target": "c1_183"
+      },
+      {
+        "id": "c1_e184",
+        "source": "c1_183",
+        "sourceHandle": null,
+        "target": "c1_184"
+      },
+      {
+        "id": "c1_e185",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e186",
+        "source": "c1_187",
+        "sourceHandle": null,
+        "target": "c1_188"
+      },
+      {
+        "id": "c1_e187",
+        "source": "c1_188",
+        "sourceHandle": null,
+        "target": "c1_189"
+      },
+      {
+        "id": "c1_e188",
+        "source": "c1_189",
+        "sourceHandle": null,
+        "target": "c1_190"
+      },
+      {
+        "id": "c1_e189",
+        "source": "c1_190",
+        "sourceHandle": null,
+        "target": "c1_191"
+      },
+      {
+        "id": "c1_e190",
+        "source": "c1_191",
+        "sourceHandle": null,
+        "target": "c1_192"
+      },
+      {
+        "id": "c1_e191",
+        "source": "c1_192",
+        "sourceHandle": null,
+        "target": "c1_193"
+      },
+      {
+        "id": "c1_e192",
+        "source": "c1_193",
+        "sourceHandle": null,
+        "target": "c1_194"
+      },
+      {
+        "id": "c1_e193",
+        "source": "c1_194",
+        "sourceHandle": null,
+        "target": "c1_195"
+      },
+      {
+        "id": "c1_e194",
+        "source": "c1_195",
+        "sourceHandle": null,
+        "target": "c1_196"
+      },
+      {
+        "id": "c1_e195",
+        "source": "c1_196",
+        "sourceHandle": null,
+        "target": "c1_197"
+      },
+      {
+        "id": "c1_e196",
+        "source": "c1_197",
+        "sourceHandle": null,
+        "target": "c1_198"
+      },
+      {
+        "id": "c1_e197",
+        "source": "c1_198",
+        "sourceHandle": null,
+        "target": "c1_199"
+      },
+      {
+        "id": "c1_e198",
+        "source": "c1_199",
+        "sourceHandle": null,
+        "target": "c1_200"
+      },
+      {
+        "id": "c1_e199",
+        "source": "c1_200",
+        "sourceHandle": null,
+        "target": "c1_201"
+      },
+      {
+        "id": "c1_e200",
+        "source": "c1_201",
+        "sourceHandle": null,
+        "target": "c1_202"
+      },
+      {
+        "id": "c1_e201",
+        "source": "c1_202",
+        "sourceHandle": null,
+        "target": "c1_203"
+      },
+      {
+        "id": "c1_e202",
+        "source": "c1_203",
+        "sourceHandle": null,
+        "target": "c1_204"
+      },
+      {
+        "id": "c1_e203",
+        "source": "c1_204",
+        "sourceHandle": null,
+        "target": "c1_205"
+      },
+      {
+        "id": "c1_e204",
+        "source": "c1_205",
+        "sourceHandle": null,
+        "target": "c1_206"
+      },
+      {
+        "id": "c1_e205",
+        "source": "c1_206",
+        "sourceHandle": null,
+        "target": "c1_207"
+      },
+      {
+        "id": "c1_e206",
+        "source": "c1_207",
+        "sourceHandle": null,
+        "target": "c1_208"
+      },
+      {
+        "id": "c1_e207",
+        "source": "c1_208",
+        "sourceHandle": null,
+        "target": "c1_209"
+      },
+      {
+        "id": "c1_e208",
+        "source": "c1_209",
+        "sourceHandle": null,
+        "target": "c1_210"
+      },
+      {
+        "id": "c1_e209",
+        "source": "c1_210",
+        "sourceHandle": null,
+        "target": "c1_211"
+      },
+      {
+        "id": "c1_e210",
+        "source": "c1_211",
+        "sourceHandle": null,
+        "target": "c1_212"
+      },
+      {
+        "id": "c1_e211",
+        "source": "c1_212",
+        "sourceHandle": null,
+        "target": "c1_213"
+      },
+      {
+        "id": "c1_e212",
+        "source": "c1_213",
+        "sourceHandle": null,
+        "target": "c1_214"
+      },
+      {
+        "id": "c1_e213",
+        "source": "c1_214",
+        "sourceHandle": null,
+        "target": "c1_215"
+      },
+      {
+        "id": "c1_e214",
+        "source": "c1_215",
+        "sourceHandle": null,
+        "target": "c1_216"
+      },
+      {
+        "id": "c1_e215",
+        "source": "c1_216",
+        "sourceHandle": null,
+        "target": "c1_217"
+      },
+      {
+        "id": "c1_e216",
+        "source": "c1_217",
+        "sourceHandle": null,
+        "target": "c1_218"
+      },
+      {
+        "id": "c1_e217",
+        "source": "c1_218",
+        "sourceHandle": null,
+        "target": "c1_219"
+      },
+      {
+        "id": "c1_e218",
+        "source": "c1_219",
+        "sourceHandle": null,
+        "target": "c1_220"
+      },
+      {
+        "id": "c1_e219",
+        "source": "c1_220",
+        "sourceHandle": null,
+        "target": "c1_221"
+      },
+      {
+        "id": "c1_e220",
+        "source": "c1_221",
+        "sourceHandle": null,
+        "target": "c1_222"
+      },
+      {
+        "id": "c1_e221",
+        "source": "c1_222",
+        "sourceHandle": null,
+        "target": "c1_223"
+      },
+      {
+        "id": "c1_e222",
+        "source": "c1_223",
+        "sourceHandle": null,
+        "target": "c1_224"
+      },
+      {
+        "id": "c1_e223",
+        "source": "c1_224",
+        "sourceHandle": null,
+        "target": "c1_225"
+      },
+      {
+        "id": "c1_e224",
+        "source": "c1_186",
+        "sourceHandle": null,
+        "target": "c1_187"
+      },
+      {
+        "id": "c1_e225",
+        "source": "c1_185",
+        "sourceHandle": null,
+        "target": "c1_186"
+      },
+      {
+        "id": "c1_e226",
+        "source": "c1_227",
+        "sourceHandle": null,
+        "target": "c1_228"
+      },
+      {
+        "id": "c1_e227",
+        "source": "c1_228",
+        "sourceHandle": null,
+        "target": "c1_229"
+      },
+      {
+        "id": "c1_e228",
+        "source": "c1_229",
+        "sourceHandle": null,
+        "target": "c1_230"
+      },
+      {
+        "id": "c1_e229",
+        "source": "c1_230",
+        "sourceHandle": null,
+        "target": "c1_231"
+      },
+      {
+        "id": "c1_e230",
+        "source": "c1_231",
+        "sourceHandle": null,
+        "target": "c1_232"
+      },
+      {
+        "id": "c1_e231",
+        "source": "c1_232",
+        "sourceHandle": null,
+        "target": "c1_233"
+      },
+      {
+        "id": "c1_e232",
+        "source": "c1_233",
+        "sourceHandle": null,
+        "target": "c1_234"
+      },
+      {
+        "id": "c1_e233",
+        "source": "c1_234",
+        "sourceHandle": null,
+        "target": "c1_235"
+      },
+      {
+        "id": "c1_e234",
+        "source": "c1_235",
+        "sourceHandle": null,
+        "target": "c1_236"
+      },
+      {
+        "id": "c1_e235",
+        "source": "c1_236",
+        "sourceHandle": null,
+        "target": "c1_237"
+      },
+      {
+        "id": "c1_e236",
+        "source": "c1_237",
+        "sourceHandle": null,
+        "target": "c1_238"
+      },
+      {
+        "id": "c1_e237",
+        "source": "c1_238",
+        "sourceHandle": null,
+        "target": "c1_239"
+      },
+      {
+        "id": "c1_e238",
+        "source": "c1_239",
+        "sourceHandle": null,
+        "target": "c1_240"
+      },
+      {
+        "id": "c1_e239",
+        "source": "c1_240",
+        "sourceHandle": null,
+        "target": "c1_241"
+      },
+      {
+        "id": "c1_e240",
+        "source": "c1_241",
+        "sourceHandle": null,
+        "target": "c1_242"
+      },
+      {
+        "id": "c1_e241",
+        "source": "c1_242",
+        "sourceHandle": null,
+        "target": "c1_243"
+      },
+      {
+        "id": "c1_e242",
+        "source": "c1_243",
+        "sourceHandle": null,
+        "target": "c1_244"
+      },
+      {
+        "id": "c1_e243",
+        "source": "c1_244",
+        "sourceHandle": null,
+        "target": "c1_245"
+      },
+      {
+        "id": "c1_e244",
+        "source": "c1_245",
+        "sourceHandle": null,
+        "target": "c1_246"
+      },
+      {
+        "id": "c1_e245",
+        "source": "c1_246",
+        "sourceHandle": null,
+        "target": "c1_247"
+      },
+      {
+        "id": "c1_e246",
+        "source": "c1_247",
+        "sourceHandle": null,
+        "target": "c1_248"
+      },
+      {
+        "id": "c1_e247",
+        "source": "c1_248",
+        "sourceHandle": null,
+        "target": "c1_249"
+      },
+      {
+        "id": "c1_e248",
+        "source": "c1_249",
+        "sourceHandle": null,
+        "target": "c1_250"
+      },
+      {
+        "id": "c1_e249",
+        "source": "c1_250",
+        "sourceHandle": null,
+        "target": "c1_251"
+      },
+      {
+        "id": "c1_e250",
+        "source": "c1_251",
+        "sourceHandle": null,
+        "target": "c1_252"
+      },
+      {
+        "id": "c1_e251",
+        "source": "c1_252",
+        "sourceHandle": null,
+        "target": "c1_253"
+      },
+      {
+        "id": "c1_e252",
+        "source": "c1_253",
+        "sourceHandle": null,
+        "target": "c1_254"
+      },
+      {
+        "id": "c1_e253",
+        "source": "c1_254",
+        "sourceHandle": null,
+        "target": "c1_255"
+      },
+      {
+        "id": "c1_e254",
+        "source": "c1_255",
+        "sourceHandle": null,
+        "target": "c1_256"
+      },
+      {
+        "id": "c1_e255",
+        "source": "c1_256",
+        "sourceHandle": null,
+        "target": "c1_257"
+      },
+      {
+        "id": "c1_e256",
+        "source": "c1_257",
+        "sourceHandle": null,
+        "target": "c1_258"
+      },
+      {
+        "id": "c1_e257",
+        "source": "c1_258",
+        "sourceHandle": null,
+        "target": "c1_259"
+      },
+      {
+        "id": "c1_e258",
+        "source": "c1_259",
+        "sourceHandle": null,
+        "target": "c1_260"
+      },
+      {
+        "id": "c1_e259",
+        "source": "c1_260",
+        "sourceHandle": null,
+        "target": "c1_261"
+      },
+      {
+        "id": "c1_e260",
+        "source": "c1_226",
+        "sourceHandle": null,
+        "target": "c1_227"
+      },
+      {
+        "id": "c1_e261",
+        "source": "c1_263",
+        "sourceHandle": null,
+        "target": "c1_264"
+      },
+      {
+        "id": "c1_e262",
+        "source": "c1_264",
+        "sourceHandle": null,
+        "target": "c1_265"
+      },
+      {
+        "id": "c1_e263",
+        "source": "c1_265",
+        "sourceHandle": null,
+        "target": "c1_266"
+      },
+      {
+        "id": "c1_e264",
+        "source": "c1_266",
+        "sourceHandle": null,
+        "target": "c1_267"
+      },
+      {
+        "id": "c1_e265",
+        "source": "c1_267",
+        "sourceHandle": null,
+        "target": "c1_268"
+      },
+      {
+        "id": "c1_e266",
+        "source": "c1_268",
+        "sourceHandle": null,
+        "target": "c1_269"
+      },
+      {
+        "id": "c1_e267",
+        "source": "c1_269",
+        "sourceHandle": null,
+        "target": "c1_270"
+      },
+      {
+        "id": "c1_e268",
+        "source": "c1_270",
+        "sourceHandle": null,
+        "target": "c1_271"
+      },
+      {
+        "id": "c1_e269",
+        "source": "c1_271",
+        "sourceHandle": null,
+        "target": "c1_272"
+      },
+      {
+        "id": "c1_e270",
+        "source": "c1_272",
+        "sourceHandle": null,
+        "target": "c1_273"
+      },
+      {
+        "id": "c1_e271",
+        "source": "c1_273",
+        "sourceHandle": null,
+        "target": "c1_274"
+      },
+      {
+        "id": "c1_e272",
+        "source": "c1_274",
+        "sourceHandle": null,
+        "target": "c1_275"
+      },
+      {
+        "id": "c1_e273",
+        "source": "c1_275",
+        "sourceHandle": null,
+        "target": "c1_276"
+      },
+      {
+        "id": "c1_e274",
+        "source": "c1_276",
+        "sourceHandle": null,
+        "target": "c1_277"
+      },
+      {
+        "id": "c1_e275",
+        "source": "c1_277",
+        "sourceHandle": null,
+        "target": "c1_278"
+      },
+      {
+        "id": "c1_e276",
+        "source": "c1_278",
+        "sourceHandle": null,
+        "target": "c1_279"
+      },
+      {
+        "id": "c1_e277",
+        "source": "c1_279",
+        "sourceHandle": null,
+        "target": "c1_280"
+      },
+      {
+        "id": "c1_e278",
+        "source": "c1_280",
+        "sourceHandle": null,
+        "target": "c1_281"
+      },
+      {
+        "id": "c1_e279",
+        "source": "c1_281",
+        "sourceHandle": null,
+        "target": "c1_282"
+      },
+      {
+        "id": "c1_e280",
+        "source": "c1_282",
+        "sourceHandle": null,
+        "target": "c1_283"
+      },
+      {
+        "id": "c1_e281",
+        "source": "c1_283",
+        "sourceHandle": null,
+        "target": "c1_284"
+      },
+      {
+        "id": "c1_e282",
+        "source": "c1_284",
+        "sourceHandle": null,
+        "target": "c1_285"
+      },
+      {
+        "id": "c1_e283",
+        "source": "c1_285",
+        "sourceHandle": null,
+        "target": "c1_286"
+      },
+      {
+        "id": "c1_e284",
+        "source": "c1_286",
+        "sourceHandle": null,
+        "target": "c1_287"
+      },
+      {
+        "id": "c1_e285",
+        "source": "c1_287",
+        "sourceHandle": null,
+        "target": "c1_288"
+      },
+      {
+        "id": "c1_e286",
+        "source": "c1_288",
+        "sourceHandle": null,
+        "target": "c1_289"
+      },
+      {
+        "id": "c1_e287",
+        "source": "c1_289",
+        "sourceHandle": null,
+        "target": "c1_290"
+      },
+      {
+        "id": "c1_e288",
+        "source": "c1_290",
+        "sourceHandle": null,
+        "target": "c1_291"
+      },
+      {
+        "id": "c1_e289",
+        "source": "c1_291",
+        "sourceHandle": null,
+        "target": "c1_292"
+      },
+      {
+        "id": "c1_e290",
+        "source": "c1_292",
+        "sourceHandle": null,
+        "target": "c1_293"
+      },
+      {
+        "id": "c1_e291",
+        "source": "c1_293",
+        "sourceHandle": null,
+        "target": "c1_294"
+      },
+      {
+        "id": "c1_e292",
+        "source": "c1_294",
+        "sourceHandle": null,
+        "target": "c1_295"
+      },
+      {
+        "id": "c1_e293",
+        "source": "c1_295",
+        "sourceHandle": null,
+        "target": "c1_296"
+      },
+      {
+        "id": "c1_e294",
+        "source": "c1_296",
+        "sourceHandle": null,
+        "target": "c1_297"
+      },
+      {
+        "id": "c1_e295",
+        "source": "c1_297",
+        "sourceHandle": null,
+        "target": "c1_298"
+      },
+      {
+        "id": "c1_e296",
+        "source": "c1_298",
+        "sourceHandle": null,
+        "target": "c1_299"
+      },
+      {
+        "id": "c1_e297",
+        "source": "c1_299",
+        "sourceHandle": null,
+        "target": "c1_300"
+      },
+      {
+        "id": "c1_e298",
+        "source": "c1_300",
+        "sourceHandle": null,
+        "target": "c1_301"
+      },
+      {
+        "id": "c1_e299",
+        "source": "c1_301",
+        "sourceHandle": null,
+        "target": "c1_302"
+      },
+      {
+        "id": "c1_e300",
+        "source": "c1_302",
+        "sourceHandle": null,
+        "target": "c1_303"
+      },
+      {
+        "id": "c1_e301",
+        "source": "c1_303",
+        "sourceHandle": null,
+        "target": "c1_304"
+      },
+      {
+        "id": "c1_e302",
+        "source": "c1_304",
+        "sourceHandle": null,
+        "target": "c1_305"
+      },
+      {
+        "id": "c1_e303",
+        "source": "c1_305",
+        "sourceHandle": null,
+        "target": "c1_306"
+      },
+      {
+        "id": "c1_e304",
+        "source": "c1_306",
+        "sourceHandle": null,
+        "target": "c1_307"
+      },
+      {
+        "id": "c1_e305",
+        "source": "c1_307",
+        "sourceHandle": null,
+        "target": "c1_308"
+      },
+      {
+        "id": "c1_e306",
+        "source": "c1_308",
+        "sourceHandle": null,
+        "target": "c1_309"
+      },
+      {
+        "id": "c1_e307",
+        "source": "c1_309",
+        "sourceHandle": null,
+        "target": "c1_310"
+      },
+      {
+        "id": "c1_e308",
+        "source": "c1_310",
+        "sourceHandle": null,
+        "target": "c1_311"
+      },
+      {
+        "id": "c1_e309",
+        "source": "c1_311",
+        "sourceHandle": null,
+        "target": "c1_312"
+      },
+      {
+        "id": "c1_e310",
+        "source": "c1_312",
+        "sourceHandle": null,
+        "target": "c1_313"
+      },
+      {
+        "id": "c1_e311",
+        "source": "c1_262",
+        "sourceHandle": null,
+        "target": "c1_263"
+      },
+      {
+        "id": "c1_e312",
+        "source": "c1_315",
+        "sourceHandle": null,
+        "target": "c1_316"
+      },
+      {
+        "id": "c1_e313",
+        "source": "c1_316",
+        "sourceHandle": null,
+        "target": "c1_317"
+      },
+      {
+        "id": "c1_e314",
+        "source": "c1_317",
+        "sourceHandle": null,
+        "target": "c1_318"
+      },
+      {
+        "id": "c1_e315",
+        "source": "c1_318",
+        "sourceHandle": null,
+        "target": "c1_319"
+      },
+      {
+        "id": "c1_e316",
+        "source": "c1_319",
+        "sourceHandle": null,
+        "target": "c1_320"
+      },
+      {
+        "id": "c1_e317",
+        "source": "c1_320",
+        "sourceHandle": null,
+        "target": "c1_321"
+      },
+      {
+        "id": "c1_e318",
+        "source": "c1_314",
+        "sourceHandle": null,
+        "target": "c1_315"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "new_gui",
+      "styles",
+      "styles_menu",
+      "style_basics",
+      "style_general",
+      "style_text",
+      "style_button",
+      "style_bar",
+      "style_box",
+      "style_inspector"
+    ],
+    "codeNodeCount": 186
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    },
+    {
+      "id": "imp_char2",
+      "displayName": "egreen",
+      "codeId": "egreen",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

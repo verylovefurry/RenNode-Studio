@@ -1,0 +1,3405 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\indepth_transitions.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# This file demonstrates the built-in transitions which are defined in\n# common/definitions.rpy, and also the new transitions given above.\nexample slow_dissolve:\n    define slow_dissolve = Dissolve(1.0)\n\nexample flashbulb:\n    define flashbulb = Fade(0.2, 0.0, 0.8, color='#fff')\n\n# Imagedissolve Transitions.\nexample circleirisout:\n    define circleirisout = ImageDissolve(\"imagedissolve circleiris.png\", 1.0, 8)\n\nexample circleirisin:\n    define circleirisin = ImageDissolve(\"imagedissolve circleiris.png\", 1.0, 8 , reverse=True)\n\nexample circlewipe:\n    define circlewipe = ImageDissolve(\"imagedissolve circlewipe.png\", 1.0, 8)\n\nexample dream:\n    define dream = ImageDissolve(\"imagedissolve dream.png\", 2.0, 64)\n\nexample teleport:\n    define teleport = ImageDissolve(\"imagedissolve teleport.png\", 1.0, 0)\n\nimage bg circleiris = \"imagedissolve circleiris\"\n\nimage bg teleport = \"imagedissolve teleport\"\n\nexample alphadissolve:\n\n    image alpha_control:\n        \"spotlight.png\"\n\n        anchor (.5, .5)\n\n        parallel:\n            zoom 0\n            linear .5 zoom .75\n            pause 2\n            linear 1.0 zoom 4.0\n\n        parallel:\n            xpos 0.0 ypos .6\n            linear 1.5 xpos 1.0\n            linear 1.0 xpos .5 ypos .2\n\n        pause .5\n        repeat\n\n    define alpha_example = AlphaDissolve(\"alpha_control\", delay=3.5)",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "demo_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py ships with a large number of built-in transitions, and also includes classes that let you define your own.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "menu demo_transitions_menu:",
+          "code": "menu demo_transitions_menu:\n\n    e \"What kind of transitions would you like demonstrated?\"\n\n    \"Simple Transitions\":\n\n        call demo_simple_transitions from _call_demo_simple_transitions_1\n\n    \"ImageDissolve Transitions\":\n\n        call demo_imagedissolve_transitions from _call_demo_imagedissolve_transitions_1\n\n    \"MoveTransition Transitions\":\n\n        call demo_movetransition from _call_demo_movetransition_1\n\n    \"CropMove Transitions\":\n\n        call demo_cropmove_transitions from _call_demo_cropmove_transitions_1\n\n    \"PushMove Transitions\":\n\n        call demo_pushmove_transitions from _call_demo_pushmove_transitions_1\n\n    \"AlphaDissolve Transitions\":\n\n        call demo_alphadissolve from _call_demo_alphadissolve\n\n    \"How about something else?\":\n\n        return"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "demo_transitions_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "demo_simple_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Okay, I can tell you about simple transitions. We call them simple because they don't take much in the way of configuration.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But don't let that get you down, since they're the transitions you'll probably use the most in a game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg whitehouse\n    with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'dissolve' transition is probably the most useful, blending one scene into another.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 435
+        },
+        "data": {
+          "title": "example slow_dissolve small:",
+          "code": "example slow_dissolve small:\n    show bg washington\n    with slow_dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 435
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'Dissolve' function lets you create your own dissolves, taking a different amount of time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg whitehouse\n    with fade"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'fade' transition fades to black, and then fades back in to the new scene.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you're going to stay at a black screen, you'll probably want to use 'dissolve' rather than 'fade'.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "title": "example flashbulb small:",
+          "code": "example flashbulb small:\n    with flashbulb"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can use 'Fade' to define your own fades. By changing the timing and the color faded to, you can use this for special effects, like flashbulbs.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 610
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg washington\n    with pixellate"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'pixellate' transition pixellates out the old scene, switches to the new scene, and then unpixellates that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It's probably not appropriate for most games, but we think it's kind of neat.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can use 'Pixellate' to change the details of the pixellation.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Motions can also be used as transitions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 785
+        },
+        "data": {
+          "speakerId": null,
+          "text": "...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 785
+        },
+        "data": {
+          "speakerId": null,
+          "text": "......",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 785
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    play audio \"punch.opus\"\n    with vpunch"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Hey! Pay attention.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I was about to demonstrate 'vpunch'... well, I guess I just did.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 960
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    play audio \"punch.opus\"\n    with hpunch"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We can also shake the screen horizontally, with 'hpunch'. These were defined using the 'Move' function.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There's also the 'move' transition, which is confusingly enough defined using the 'MoveTransition' function.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 960
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show eileen happy at right\n    with move\n    show eileen happy at center\n    with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'move' transition finds images that have changed placement, and slides them to their new place. It's an easy way to get motion in your game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 960
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's it for the simple transitions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 1135
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1450
+        },
+        "data": {
+          "labelName": "demo_imagedissolve_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Perhaps the most flexible kind of transition is the ImageDissolve, which lets you use an image to control a dissolve.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This lets us specify very complex transitions, fairly simply. Let's try some, and then I'll show you how they work.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are two ImageDissolve transitions built into Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1450
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene black\n    with blinds\n\n    scene bg washington\n    show eileen happy\n    with blinds"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'blinds' transition opens and closes what looks like vertical blinds.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1450
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene black\n    with squares\n\n    scene bg washington\n    show eileen happy\n    with squares"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'squares' transition uses these squares to show things.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I'm not sure why anyone would want to use it, but it was used in some translated games, so we added it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1625
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The most interesting transitions aren't in the standard library.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These ones require an image the size of the screen, and so we couldn't include them as the size of the screen can change from game to game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1625
+        },
+        "data": {
+          "title": "example circleirisin small:",
+          "code": "example circleirisin small:\n    scene black\n    with circleirisin"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_48",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We can hide things with a 'circleirisin'...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_49",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1800
+        },
+        "data": {
+          "title": "example circleirisout small:",
+          "code": "example circleirisout small:\n    scene bg washington\n    with circleirisout"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_50",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "... and show them again with a 'circleirisout'.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_51",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1800
+        },
+        "data": {
+          "title": "example circlewipe small:",
+          "code": "example circlewipe small:\n    show bg whitehouse\n    with circlewipe"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_52",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'circlewipe' transitions changes screens using a circular wipe effect.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_53",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1800
+        },
+        "data": {
+          "title": "example dream small:",
+          "code": "example dream small:\n    scene bg washington\n    with dream"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_54",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'dream' transition does this weird wavy dissolve, and does it relatively slowly.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_55",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1800
+        },
+        "data": {
+          "title": "example teleport small:",
+          "code": "example teleport small:\n    show eileen happy\n    with teleport"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_56",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1975
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The 'teleport' transition reveals the new scene one line at a time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_57",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1975
+        },
+        "data": {
+          "title": "show example circleirisout small",
+          "code": "show example circleirisout small"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_58",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1975
+        },
+        "data": {
+          "title": "scene bg circleiris",
+          "code": "scene bg circleiris"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_59",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1975
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_60",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1975
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This is the background picture used with the circleirisout transition.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_61",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1975
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When we use an ImageDissolve, the white will dissolve in first, followed by progressively darker colors. Let's try it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_62",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1975
+        },
+        "data": {
+          "title": "show bg washington",
+          "code": "show bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_63",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2150
+        },
+        "data": {
+          "title": "with circleirisout",
+          "code": "with circleirisout"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_64",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2150
+        },
+        "data": {
+          "title": "show example circleirisout small",
+          "code": "show example circleirisout small"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_65",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2150
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If we give ImageDissolve the 'reverse' parameter, black areas will dissolve in first.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_66",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2150
+        },
+        "data": {
+          "title": "show bg circleiris",
+          "code": "show bg circleiris"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_67",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2150
+        },
+        "data": {
+          "title": "with circleirisin",
+          "code": "with circleirisin"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_68",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2150
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This lets circleirisin and circleirisout use the same image.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_69",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2150
+        },
+        "data": {
+          "title": "show example teleport small",
+          "code": "show example teleport small"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_70",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2325
+        },
+        "data": {
+          "title": "show bg teleport",
+          "code": "show bg teleport"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_71",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2325
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_72",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2325
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The teleport transition uses a different image, one that dissolves things in one line at a time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2325
+        },
+        "data": {
+          "title": "show bg washington",
+          "code": "show bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_74",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2325
+        },
+        "data": {
+          "title": "with teleport",
+          "code": "with teleport"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_75",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2325
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "A dissolve only seems to affect parts of the scene that have changed...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_76",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2325
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_77",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2500
+        },
+        "data": {
+          "title": "with teleport",
+          "code": "with teleport"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_78",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2500
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "... which is how we apply the teleport effect to a single character.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_79",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2500
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_80",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 2500
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_81",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2815
+        },
+        "data": {
+          "labelName": "demo_cropmove_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_82",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2815
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The CropMove transition class provides a wide range of transition effects. It's not used very much in practice, though.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_83",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2815
+        },
+        "data": {
+          "title": "show eileen happy at offscreenleft",
+          "code": "show eileen happy at offscreenleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_84",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2815
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_85",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2815
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I'll stand offscreen, so you can see some of its modes. I'll read out the mode name after each transition.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_86",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2815
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with wiperight"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_87",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2815
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We first have wiperight...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_88",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2990
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with wipeleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_89",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2990
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...followed by wipeleft... ",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_90",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2990
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with wipeup"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_91",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2990
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...wipeup...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_92",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2990
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with wipedown"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_93",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2990
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...and wipedown.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_94",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2990
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Next, the slides.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_95",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3165
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with slideright"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_96",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3165
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Slideright...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_97",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3165
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with slideleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_98",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3165
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...slideleft...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_99",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3165
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with slideup"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_100",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3165
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...slideup...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_101",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3165
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with slidedown"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_102",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3340
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "and slidedown.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_103",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3340
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While the slide transitions slide in the new scene, the slideaways slide out the old scene.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_104",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3340
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with slideawayright"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_105",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3340
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Slideawayright...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_106",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3340
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with slideawayleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_107",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3340
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...slideawayleft...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_108",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3340
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with slideawayup"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_109",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3515
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "...slideawayup...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_110",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3515
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    with slideawaydown"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_111",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3515
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "and slideawaydown.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_112",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3515
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We also have a couple of transitions that use a rectangular iris.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_113",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3515
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg whitehouse\n    with irisout"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_114",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3515
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There's irisout...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_115",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3515
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    scene bg washington\n    show eileen happy\n    with irisin"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_116",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3690
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "... and irisin.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_117",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3690
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_118",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3690
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "It's enough to make you feel a bit dizzy.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_119",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 3690
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_120",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 4005
+        },
+        "data": {
+          "labelName": "demo_pushmove_transitions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_121",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4005
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The PushMove transitions use the new scene to push the old one out. Let's take a look.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_122",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4005
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    show bg whitehouse\n    hide eileen\n    with pushright"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_123",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4005
+        },
+        "data": {
+          "speakerId": null,
+          "text": "There's pushright...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_124",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4005
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    show bg washington\n    with pushleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_125",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4005
+        },
+        "data": {
+          "speakerId": null,
+          "text": "...pushleft...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_126",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4005
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    show bg whitehouse\n    with pushdown"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_127",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4180
+        },
+        "data": {
+          "speakerId": null,
+          "text": "...pushdown...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_128",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4180
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    show bg washington\n    show eileen happy\n    with pushup"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_129",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4180
+        },
+        "data": {
+          "speakerId": null,
+          "text": "... and pushup. And that's it the for the PushMove-based transitions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_130",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4180
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_131",
+        "type": "pause",
+        "position": {
+          "x": 1280,
+          "y": 4180
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_132",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 4180
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_133",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 4495
+        },
+        "data": {
+          "labelName": "demo_movetransition",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_134",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The most common MoveTransition is move, which slides around images that have changed position on the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_135",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4495
+        },
+        "data": {
+          "title": "example move:",
+          "code": "example move:\n\n    show eileen happy at left\n    with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_136",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Just like that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_137",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4495
+        },
+        "data": {
+          "title": "show example moveinout",
+          "code": "show example moveinout"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_138",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are also the moveout and movein transitions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_139",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4495
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The moveout transitions (moveoutleft, moveoutright, moveouttop, and moveoutbottom) slide hidden images off the appropriate side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_140",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The movein transitions (moveinleft, moveinright, moveintop, and moveinbottom) slide in new images.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_141",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Let's see them all in action.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_142",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4670
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_143",
+        "type": "pause",
+        "position": {
+          "x": 980,
+          "y": 4670
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_144",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4670
+        },
+        "data": {
+          "title": "example moveinout hide:",
+          "code": "example moveinout hide:\n    hide eileen happy\n    with moveoutleft\n\n    show eileen happy\n    with moveinbottom\n\n    hide eileen happy\n    with moveoutbottom\n\n    show eileen happy\n    with moveinright\n\n    hide eileen happy\n    with moveoutright\n\n    show eileen happy:\n        yzoom -1\n        xalign 0.5\n        yalign 0.0\n\n\n    with moveintop\n\n    hide eileen happy\n    with moveouttop\n\n    show eileen happy\n    with moveinleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_145",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "That's it for the moveins and moveouts.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_146",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4670
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, there are the zoomin and zoomout transitions, which show and hide things using a zoom.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_147",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4845
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    hide eileen happy\n    with zoomout\n\n    show eileen happy\n    with zoomin"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_148",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4845
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And that's all there is.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_149",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4845
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_150",
+        "type": "pause",
+        "position": {
+          "x": 980,
+          "y": 4845
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_151",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 4845
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_152",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 5160
+        },
+        "data": {
+          "labelName": "demo_alphadissolve",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_153",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5160
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The AlphaDissolve transition lets you use one displayable to combine two others. Click, and I'll show you an example.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_154",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 5160
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_155",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5160
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_156",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5160
+        },
+        "data": {
+          "title": "example alphadissolve large:",
+          "code": "example alphadissolve large:\n    scene bg washington\n    show eileen happy at center\n    with alpha_example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_157",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5160
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The AlphaDissolve displayable takes a control displayable, usually an ATL transform.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_158",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5160
+        },
+        "data": {
+          "title": "scene",
+          "code": "scene"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_159",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5335
+        },
+        "data": {
+          "title": "show alpha_control",
+          "code": "show alpha_control"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_160",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5335
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To be useful, the control displayable should be partially transparent.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_161",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5335
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "During an AlphaDissolve, the old screen is used to fill the transparent areas of the image, while the new screen fills the opaque areas.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_162",
+        "type": "bg",
+        "position": {
+          "x": 980,
+          "y": 5335
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_163",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5335
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For our spotlight example, the old screen is this all-black image.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_164",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5335
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_165",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5335
+        },
+        "data": {
+          "title": "show eileen happy at center",
+          "code": "show eileen happy at center"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_166",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5510
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The new screen is me just standing here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_167",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 5510
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_168",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5510
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_169",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5510
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_170",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5510
+        },
+        "data": {
+          "title": "show eileen happy at center",
+          "code": "show eileen happy at center"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_171",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5510
+        },
+        "data": {
+          "title": "with alpha_example",
+          "code": "with alpha_example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_172",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5510
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By combining them using AlphaDissolve, we can build a complicated effect out of simpler parts.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_173",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5685
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_174",
+        "type": "pause",
+        "position": {
+          "x": 380,
+          "y": 5685
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_175",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 5685
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_43",
+        "sourceHandle": null,
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_44",
+        "sourceHandle": null,
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_45",
+        "sourceHandle": null,
+        "target": "c1_46"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_57",
+        "sourceHandle": null,
+        "target": "c1_58"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_60",
+        "sourceHandle": null,
+        "target": "c1_61"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_70",
+        "sourceHandle": null,
+        "target": "c1_71"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_78",
+        "sourceHandle": null,
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_79",
+        "sourceHandle": null,
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_89",
+        "sourceHandle": null,
+        "target": "c1_90"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_106",
+        "sourceHandle": null,
+        "target": "c1_107"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_108",
+        "sourceHandle": null,
+        "target": "c1_109"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_111",
+        "sourceHandle": null,
+        "target": "c1_112"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e116",
+        "source": "c1_121",
+        "sourceHandle": null,
+        "target": "c1_122"
+      },
+      {
+        "id": "c1_e117",
+        "source": "c1_122",
+        "sourceHandle": null,
+        "target": "c1_123"
+      },
+      {
+        "id": "c1_e118",
+        "source": "c1_123",
+        "sourceHandle": null,
+        "target": "c1_124"
+      },
+      {
+        "id": "c1_e119",
+        "source": "c1_124",
+        "sourceHandle": null,
+        "target": "c1_125"
+      },
+      {
+        "id": "c1_e120",
+        "source": "c1_125",
+        "sourceHandle": null,
+        "target": "c1_126"
+      },
+      {
+        "id": "c1_e121",
+        "source": "c1_126",
+        "sourceHandle": null,
+        "target": "c1_127"
+      },
+      {
+        "id": "c1_e122",
+        "source": "c1_127",
+        "sourceHandle": null,
+        "target": "c1_128"
+      },
+      {
+        "id": "c1_e123",
+        "source": "c1_128",
+        "sourceHandle": null,
+        "target": "c1_129"
+      },
+      {
+        "id": "c1_e124",
+        "source": "c1_129",
+        "sourceHandle": null,
+        "target": "c1_130"
+      },
+      {
+        "id": "c1_e125",
+        "source": "c1_130",
+        "sourceHandle": null,
+        "target": "c1_131"
+      },
+      {
+        "id": "c1_e126",
+        "source": "c1_131",
+        "sourceHandle": null,
+        "target": "c1_132"
+      },
+      {
+        "id": "c1_e127",
+        "source": "c1_120",
+        "sourceHandle": null,
+        "target": "c1_121"
+      },
+      {
+        "id": "c1_e128",
+        "source": "c1_134",
+        "sourceHandle": null,
+        "target": "c1_135"
+      },
+      {
+        "id": "c1_e129",
+        "source": "c1_135",
+        "sourceHandle": null,
+        "target": "c1_136"
+      },
+      {
+        "id": "c1_e130",
+        "source": "c1_136",
+        "sourceHandle": null,
+        "target": "c1_137"
+      },
+      {
+        "id": "c1_e131",
+        "source": "c1_137",
+        "sourceHandle": null,
+        "target": "c1_138"
+      },
+      {
+        "id": "c1_e132",
+        "source": "c1_138",
+        "sourceHandle": null,
+        "target": "c1_139"
+      },
+      {
+        "id": "c1_e133",
+        "source": "c1_139",
+        "sourceHandle": null,
+        "target": "c1_140"
+      },
+      {
+        "id": "c1_e134",
+        "source": "c1_140",
+        "sourceHandle": null,
+        "target": "c1_141"
+      },
+      {
+        "id": "c1_e135",
+        "source": "c1_141",
+        "sourceHandle": null,
+        "target": "c1_142"
+      },
+      {
+        "id": "c1_e136",
+        "source": "c1_142",
+        "sourceHandle": null,
+        "target": "c1_143"
+      },
+      {
+        "id": "c1_e137",
+        "source": "c1_143",
+        "sourceHandle": null,
+        "target": "c1_144"
+      },
+      {
+        "id": "c1_e138",
+        "source": "c1_144",
+        "sourceHandle": null,
+        "target": "c1_145"
+      },
+      {
+        "id": "c1_e139",
+        "source": "c1_145",
+        "sourceHandle": null,
+        "target": "c1_146"
+      },
+      {
+        "id": "c1_e140",
+        "source": "c1_146",
+        "sourceHandle": null,
+        "target": "c1_147"
+      },
+      {
+        "id": "c1_e141",
+        "source": "c1_147",
+        "sourceHandle": null,
+        "target": "c1_148"
+      },
+      {
+        "id": "c1_e142",
+        "source": "c1_148",
+        "sourceHandle": null,
+        "target": "c1_149"
+      },
+      {
+        "id": "c1_e143",
+        "source": "c1_149",
+        "sourceHandle": null,
+        "target": "c1_150"
+      },
+      {
+        "id": "c1_e144",
+        "source": "c1_150",
+        "sourceHandle": null,
+        "target": "c1_151"
+      },
+      {
+        "id": "c1_e145",
+        "source": "c1_133",
+        "sourceHandle": null,
+        "target": "c1_134"
+      },
+      {
+        "id": "c1_e146",
+        "source": "c1_153",
+        "sourceHandle": null,
+        "target": "c1_154"
+      },
+      {
+        "id": "c1_e147",
+        "source": "c1_154",
+        "sourceHandle": null,
+        "target": "c1_155"
+      },
+      {
+        "id": "c1_e148",
+        "source": "c1_155",
+        "sourceHandle": null,
+        "target": "c1_156"
+      },
+      {
+        "id": "c1_e149",
+        "source": "c1_156",
+        "sourceHandle": null,
+        "target": "c1_157"
+      },
+      {
+        "id": "c1_e150",
+        "source": "c1_157",
+        "sourceHandle": null,
+        "target": "c1_158"
+      },
+      {
+        "id": "c1_e151",
+        "source": "c1_158",
+        "sourceHandle": null,
+        "target": "c1_159"
+      },
+      {
+        "id": "c1_e152",
+        "source": "c1_159",
+        "sourceHandle": null,
+        "target": "c1_160"
+      },
+      {
+        "id": "c1_e153",
+        "source": "c1_160",
+        "sourceHandle": null,
+        "target": "c1_161"
+      },
+      {
+        "id": "c1_e154",
+        "source": "c1_161",
+        "sourceHandle": null,
+        "target": "c1_162"
+      },
+      {
+        "id": "c1_e155",
+        "source": "c1_162",
+        "sourceHandle": null,
+        "target": "c1_163"
+      },
+      {
+        "id": "c1_e156",
+        "source": "c1_163",
+        "sourceHandle": null,
+        "target": "c1_164"
+      },
+      {
+        "id": "c1_e157",
+        "source": "c1_164",
+        "sourceHandle": null,
+        "target": "c1_165"
+      },
+      {
+        "id": "c1_e158",
+        "source": "c1_165",
+        "sourceHandle": null,
+        "target": "c1_166"
+      },
+      {
+        "id": "c1_e159",
+        "source": "c1_166",
+        "sourceHandle": null,
+        "target": "c1_167"
+      },
+      {
+        "id": "c1_e160",
+        "source": "c1_167",
+        "sourceHandle": null,
+        "target": "c1_168"
+      },
+      {
+        "id": "c1_e161",
+        "source": "c1_168",
+        "sourceHandle": null,
+        "target": "c1_169"
+      },
+      {
+        "id": "c1_e162",
+        "source": "c1_169",
+        "sourceHandle": null,
+        "target": "c1_170"
+      },
+      {
+        "id": "c1_e163",
+        "source": "c1_170",
+        "sourceHandle": null,
+        "target": "c1_171"
+      },
+      {
+        "id": "c1_e164",
+        "source": "c1_171",
+        "sourceHandle": null,
+        "target": "c1_172"
+      },
+      {
+        "id": "c1_e165",
+        "source": "c1_172",
+        "sourceHandle": null,
+        "target": "c1_173"
+      },
+      {
+        "id": "c1_e166",
+        "source": "c1_173",
+        "sourceHandle": null,
+        "target": "c1_174"
+      },
+      {
+        "id": "c1_e167",
+        "source": "c1_174",
+        "sourceHandle": null,
+        "target": "c1_175"
+      },
+      {
+        "id": "c1_e168",
+        "source": "c1_152",
+        "sourceHandle": null,
+        "target": "c1_153"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "demo_transitions",
+      "demo_simple_transitions",
+      "demo_imagedissolve_transitions",
+      "demo_cropmove_transitions",
+      "demo_pushmove_transitions",
+      "demo_movetransition",
+      "demo_alphadissolve"
+    ],
+    "codeNodeCount": 73
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

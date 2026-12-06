@@ -1,0 +1,867 @@
+{
+  "input": "out/gen_tutorial/scripts/tutorial_03.rpy",
+  "project": "out/gen_tutorial/normalized.json",
+  "scriptId": "script_tut03",
+  "stripped": "\nlabel chapter_tutorial_03:\n    scene bg_cave with Fade(0.40, 0.1, 0.40)\n    show ch_e sp_happy at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n    ch_e \"03 과정은 심화예요. 먼저 라벨과 점프로 정답을 맞힐 때까지 반복하는 퀴즈를 만들어요.\"\n    # [이벤트] 시도 횟수 초기화\n    $ v_tries = 0 # tries\n    jump quiz_loop\n\nlabel quiz_loop:\n    # [섹션] 퀴즈 반복 지점\n    menu:\n        ch_e \"렌파이에서 다른 라벨로 이동하는 명령은 무엇일까요?\"\n        \"show\":\n            # [이벤트] 시도 +1\n            $ v_tries += 1 # tries\n            show ch_e sp_concerned at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n            ch_e \"아쉬워요. 점프 노드로 퀴즈 처음으로 돌아갈게요.\"\n            jump quiz_loop\n        \"jump\":\n            show ch_e sp_vhappy at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n            ch_e \"정답이에요!\"\n            ch_e \"코드 노드에서는 조건문 같은 Ren'Py 문법을 직접 쓸 수 있어요.\"\n            if v_tries == 0:\n                ch_e \"한 번에 맞혔네요. 대단해요!\"\n            else:\n                ch_e \"[v_tries]번 틀렸지만 결국 맞혔어요.\"\n            ch_e \"선택지 항목에는 조건을 걸 수 있어요. 아래 첫 번째 선택지는 호감도가 1 이상일 때만 보여요.\"\n            menu:\n                ch_e \"하나를 골라 주세요.\"\n                \"비밀 이야기 듣기\" if v_affection >= 1:\n                    ch_e \"호감도를 올린 사람에게만 보이는 선택지였어요. 고마워요!\"\n                    jump _rn_t3_e\n                \"다음으로 넘어가기\":\n                    ch_e \"좋아요, 다음으로 가요.\"\n                    jump _rn_t3_e\n\nlabel _rn_t3_e:\n    ch_e \"서브루틴은 여러 번 불러 쓸 수 있어요. 같은 응원 서브루틴을 두 번 호출할게요.\"\n    call tut03_cheer\n    call tut03_cheer\n    ch_e \"영구 변수는 게임을 다시 시작해도 남아요. 튜토리얼을 끝까지 본 횟수를 하나 올릴게요.\"\n    # [이벤트] 완주 횟수 +1 (영구)\n    $ persistent.v_tutorial_clears += 1 # tutorial_clears\n    ch_e \"지금까지 이 과정을 [persistent.v_tutorial_clears]번 끝까지 봤어요.\"\n    ch_e \"코드 닥터 버튼을 누르면 노드와 코드의 오타나 문법 실수를 찾아 줘요. 직접 만들 때 꼭 써 보세요.\"\n    scene bg_washington with Dissolve(0.60)\n    ch_e \"모든 과정을 마쳤어요! 과정 선택 메뉴로 돌아갈게요.\"\n    jump tutorial_menu\n\nlabel tut03_cheer:\n    # [섹션] 응원 서브루틴\n    play sound \"assets/audio/punch.opus\" volume 0.7 # 효과음: punch\n    show ch_e at rn_anim_jump(cnt=1, dur=0.18, amp=40)\n    $ renpy.pause(0.36, hard=False)\n    ch_e \"힘내요!\"\n    # [엔딩] 서브루틴 끝 (return)\n    return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_tutorial_03",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_2",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "bgId": "bg_cave",
+          "fallbackColor": "#111827",
+          "transition": "fadeout",
+          "duration": 0.8
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_3",
+        "type": "character",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "03 과정은 심화예요. 먼저 라벨과 점프로 정답을 맞힐 때까지 반복하는 퀴즈를 만들어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_5",
+        "type": "event",
+        "position": {
+          "x": 1280,
+          "y": 80
+        },
+        "data": {
+          "title": "시도 횟수 초기화",
+          "operations": [
+            {
+              "variable": "tries",
+              "valueType": "number",
+              "operator": "=",
+              "value": 0,
+              "persistent": false,
+              "id": "op1"
+            }
+          ]
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_6",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 80
+        },
+        "data": {
+          "targetLabel": "quiz_loop"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "quiz_loop",
+          "title": "퀴즈 반복 지점",
+          "isEntry": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_8",
+        "type": "choice",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "promptText": "렌파이에서 다른 라벨로 이동하는 명령은 무엇일까요?",
+          "speakerId": "char_eileen",
+          "options": [
+            {
+              "id": "cv_8_o1",
+              "text": "show"
+            },
+            {
+              "id": "cv_8_o2",
+              "text": "jump"
+            }
+          ]
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_9",
+        "type": "event",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "title": "시도 +1",
+          "operations": [
+            {
+              "variable": "tries",
+              "valueType": "number",
+              "operator": "+=",
+              "value": 1,
+              "persistent": false,
+              "id": "op1"
+            }
+          ]
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_10",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 395
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_concerned",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_11",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "아쉬워요. 점프 노드로 퀴즈 처음으로 돌아갈게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_12",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 395
+        },
+        "data": {
+          "targetLabel": "quiz_loop"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_13",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 395
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_vhappy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_14",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "정답이에요!",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_15",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "코드 노드에서는 조건문 같은 Ren'Py 문법을 직접 쓸 수 있어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_16",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 570
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "tries",
+            "operator": "==",
+            "valueType": "number",
+            "value": 0,
+            "persistent": false
+          }
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_17",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "한 번에 맞혔네요. 대단해요!",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_18",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "[tries]번 틀렸지만 결국 맞혔어요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_19",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "선택지 항목에는 조건을 걸 수 있어요. 아래 첫 번째 선택지는 호감도가 1 이상일 때만 보여요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_20",
+        "type": "choice",
+        "position": {
+          "x": 1880,
+          "y": 570
+        },
+        "data": {
+          "promptText": "하나를 골라 주세요.",
+          "speakerId": "char_eileen",
+          "options": [
+            {
+              "id": "cv_20_o1",
+              "text": "비밀 이야기 듣기",
+              "hasCondition": true,
+              "condition": {
+                "variable": "affection",
+                "operator": ">=",
+                "valueType": "number",
+                "value": 1,
+                "persistent": false
+              }
+            },
+            {
+              "id": "cv_20_o2",
+              "text": "다음으로 넘어가기"
+            }
+          ]
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_21",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "호감도를 올린 사람에게만 보이는 선택지였어요. 고마워요!",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_22",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "targetLabel": "_rn_t3_e"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_23",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "좋아요, 다음으로 가요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_24",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 745
+        },
+        "data": {
+          "targetLabel": "_rn_t3_e"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_25",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1060
+        },
+        "data": {
+          "labelName": "_rn_t3_e",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_26",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "서브루틴은 여러 번 불러 쓸 수 있어요. 같은 응원 서브루틴을 두 번 호출할게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_27",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "tut03_cheer"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_28",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 1060
+        },
+        "data": {
+          "targetLabel": "tut03_cheer"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_29",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "영구 변수는 게임을 다시 시작해도 남아요. 튜토리얼을 끝까지 본 횟수를 하나 올릴게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_30",
+        "type": "event",
+        "position": {
+          "x": 1580,
+          "y": 1060
+        },
+        "data": {
+          "title": "완주 횟수 +1 (영구)",
+          "operations": [
+            {
+              "variable": "tutorial_clears",
+              "valueType": "number",
+              "operator": "+=",
+              "value": 1,
+              "persistent": true,
+              "id": "op1"
+            }
+          ]
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_31",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "지금까지 이 과정을 [persistent.v_tutorial_clears]번 끝까지 봤어요.",
+          "nvl": false,
+          "rawText": true
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_32",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "코드 닥터 버튼을 누르면 노드와 코드의 오타나 문법 실수를 찾아 줘요. 직접 만들 때 꼭 써 보세요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_33",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 1235
+        },
+        "data": {
+          "bgId": "bg_washington",
+          "fallbackColor": "#111827",
+          "transition": "dissolve",
+          "duration": 0.6
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_34",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "모든 과정을 마쳤어요! 과정 선택 메뉴로 돌아갈게요.",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_35",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1235
+        },
+        "data": {
+          "targetLabel": "tutorial_menu"
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_36",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1550
+        },
+        "data": {
+          "labelName": "tut03_cheer",
+          "title": "응원 서브루틴",
+          "isEntry": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_37",
+        "type": "sfx",
+        "position": {
+          "x": 380,
+          "y": 1550
+        },
+        "data": {
+          "audioId": "au_punch",
+          "volume": 0.7,
+          "loop": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_38",
+        "type": "characterAnim",
+        "position": {
+          "x": 680,
+          "y": 1550
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "animation": "jump",
+          "repeatCount": 1,
+          "duration": 0.18,
+          "intensity": 40
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_39",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1550
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "힘내요!",
+          "nvl": false
+        },
+        "scriptId": "script_tut03"
+      },
+      {
+        "id": "cv_40",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 1550
+        },
+        "data": {
+          "endingTitle": "서브루틴 끝 (return)"
+        },
+        "scriptId": "script_tut03"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_2",
+        "sourceHandle": null,
+        "target": "cv_3"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_10",
+        "sourceHandle": null,
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o1",
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_16",
+        "sourceHandle": "true",
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_16",
+        "sourceHandle": "false",
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_20",
+        "sourceHandle": "opt-cv_20_o1",
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_20",
+        "sourceHandle": "opt-cv_20_o2",
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_8",
+        "sourceHandle": "opt-cv_8_o2",
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_27",
+        "sourceHandle": null,
+        "target": "cv_28"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_29",
+        "sourceHandle": null,
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_34",
+        "sourceHandle": null,
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_37",
+        "sourceHandle": null,
+        "target": "cv_38"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_tutorial_03",
+      "quiz_loop",
+      "_rn_t3_e",
+      "tut03_cheer"
+    ],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

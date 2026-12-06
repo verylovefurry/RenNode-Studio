@@ -1,0 +1,276 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00layout.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit -1400 python:\n\n    # basics: The width of a thumbnail.\n    config.thumbnail_width = 66\n\n    # basics: The height of a thumbnail.\n    config.thumbnail_height = 50\n\n    # Should autosave be called when the game is about to quit?\n    config.autosave_on_quit = True\n\n    # Should the confirm screen be used?\n    config.confirm_screen = True\n\n    class Layout():\n        def __call__(self, func):\n            setattr(self, func.__name__, func)\n            return func\n\n    layout = _layout =  Layout()\n    del Layout\n\n    layout.compat_funcs = [ ]\n    layout.provided = set()\n\n    # This is used to jump to a label with a transition.\n    def _intra_jumps_core(label, transition):\n        renpy.transition(getattr(config, transition))\n        renpy.jump(label)\n\n    _intra_jumps = renpy.curry(_intra_jumps_core)\n\n    # These are obsoleted by screens, but used by layout code.\n    config.main_menu = [\n        (u\"Start Game\", \"start\", \"True\"),\n        (u\"Load Game\", _intra_jumps(\"load_screen\", \"main_game_transition\"), \"True\"),\n        (u\"Preferences\", _intra_jumps(\"preferences_screen\", \"main_game_transition\"), \"True\"),\n        (u\"Help\", _help, \"True\", \"config.help\"),\n        (u\"Quit\", ui.jumps(\"_quit\"), \"True\"),\n        ]\n\n    config.game_menu = [\n        ( None, u\"Return\", ui.jumps(\"_return\"), 'True'),\n        ( \"preferences\", u\"Preferences\", _intra_jumps(\"preferences_screen\", \"intra_transition\"), 'True' ),\n        ( \"save\", u\"Save Game\", _intra_jumps(\"save_screen\", \"intra_transition\"), 'not main_menu' ),\n        ( \"load\", u\"Load Game\", _intra_jumps(\"load_screen\", \"intra_transition\"), 'True'),\n        ( None, u\"Main Menu\", ui.callsinnewcontext(\"_main_menu_prompt\"), 'not main_menu' ),\n        ( \"help\", u\"Help\", _help, \"True\", \"config.help\"),\n        ( None, u\"Quit\", ui.callsinnewcontext(\"_quit_prompt\"), 'True' ),\n        ]\n\ninit -1400 python hide:\n\n    # Called to indicate that the given kind of layout has been\n    # provided.\n    @layout\n    def provides(kind):\n\n        if kind in layout.provided:\n            raise Exception(\"%s has already been provided by another layout function.\" % kind)\n\n        layout.provided.add(kind)\n\n    # Called by registered themes to have the default versions of\n    # various kinds of layouts provided, if a more specific version\n    # has not been requested by the user.\n    @layout\n    def defaults():\n\n        # Do nothing, in compatibility mode.\n        if 'compat' in layout.provided:\n            return\n\n        defaults = dict(\n            main_menu=layout.classic_main_menu,\n            load_save=layout.classic_load_save,\n            navigation=layout.classic_navigation,\n            yesno_prompt=layout.classic_yesno_prompt,\n            preferences=layout.classic_preferences,\n            joystick_preferences=layout.classic_joystick_preferences,\n            )\n\n        if renpy.has_screen(\"main_menu\"):\n            defaults[\"main_menu\"] = layout.screen_main_menu\n\n        if renpy.has_screen(\"load\") and renpy.has_screen(\"save\"):\n            defaults[\"load_save\"] = layout.screen_load_save\n\n        if config.confirm_screen and renpy.has_screen(\"confirm\"):\n            defaults[\"yesno_prompt\"] = layout.screen_yesno_prompt\n\n        if renpy.has_screen(\"yesno_prompt\"):\n            defaults[\"yesno_prompt\"] = layout.screen_yesno_prompt\n\n        if renpy.has_screen(\"preferences\"):\n            defaults[\"preferences\"] = layout.screen_preferences\n\n        if renpy.has_screen(\"joystick_preferences\"):\n            defaults[\"joystick_preferences\"] = layout.screen_joystick_preferences\n\n        for k, v in defaults.items():\n            if k not in layout.provided:\n                v()\n\n        if store._game_menu_screen is None:\n            if renpy.has_label(\"save_screen\"):\n                store._game_menu_screen = \"save_screen\"\n            elif renpy.has_label(\"preferences_screen\"):\n                store._game_menu_screen = \"preferences_screen\"\n\n\n    ##########################################################################\n    # These live on the layout object, and ease the construction of buttons,\n    # labels, and prompts. A sufficently aggressive layout might change\n    # these.\n\n    @layout\n    def button(label,\n               type=None,\n               selected=False,\n               enabled=True,\n               clicked=None,\n               hovered=None,\n               unhovered=None,\n               index=None,\n               **properties):\n        \"\"\"\n        label - The label of this button. Will be translated if necessary.\n        type - The type of this button. Used to generate the appropriate styles.\n        selected - Determines if this button should be selected.\n        enabled - Determines if this button should be enabled.\n        clicked - A function that is run when the button is clicked.\n        hovered - A function that is run when the button is hovered.\n        unhovered - A function that is run when the button is unhovered.\n        index - A style index. If None, label is used.\n        size_group - The size_group used by this button.\n        \"\"\"\n\n        if not enabled:\n            clicked = None\n\n        if selected and enabled:\n            role = \"selected_\"\n        else:\n            role = \"\"\n\n        if type:\n            button_style = type + \"_button\"\n            text_style = type + \"_button_text\"\n        else:\n            button_style = 'button'\n            text_style = 'button_text'\n\n        if index is None:\n            index = label\n\n        button_style = getattr(style, button_style)[index]\n        text_style = getattr(style, text_style)[index]\n\n        rv = ui.button(style=button_style, role=role, clicked=clicked, hovered=hovered, unhovered=unhovered, **properties)\n        ui.text(_(label), style=text_style)\n\n        return rv\n\n    @layout\n    def label(label, type, suffix=\"label\", index=None, **properties):\n\n        if index is None:\n            index = label\n\n        if type:\n            label_style = getattr(style, type + \"_\" + suffix)[index]\n            text_style = getattr(style, type + \"_\" + suffix + \"_text\")[index]\n        else:\n            label_style = style.label[index]\n            text_style = style.label_text[index]\n\n        ui.window(style=label_style, **properties)\n        ui.text(_(label), style=text_style)\n\n    @layout\n    def prompt(label, type, index=None, **properties):\n        return layout.label(label, type, \"prompt\", index, **properties)\n\n    @layout\n    def list(entries, clicked=None, hovered=None, unhovered=None, selected=None, **properties):\n\n        ui.window(style=style.list, **properties)\n        ui.vbox(style=style.list_box)\n\n        size_group = str(id(entries))\n\n        for i, (spacers, content) in enumerate(entries):\n            if clicked is not None:\n                new_clicked = renpy.curry(clicked)(i)\n            else:\n                new_clicked = None\n\n            if hovered is not None:\n                new_hovered = renpy.curry(hovered)(i)\n            else:\n                new_hovered = None\n\n            if unhovered is not None:\n                new_unhovered = renpy.curry(unhovered)(i)\n            else:\n                new_unhovered = None\n\n            if selected == i:\n                role = \"selected_\"\n            else:\n                role = \"\"\n\n            ui.button(style=style.list_row[i%2],\n                      clicked=new_clicked,\n                      hovered=new_hovered,\n                      unhovered=new_unhovered,\n                      role=role,\n                      size_group=size_group,\n                      )\n\n            ui.hbox(style=style.list_row_box)\n\n            for j in range(0, spacers):\n                ui.window(style=style.list_spacer)\n                ui.null()\n\n            ui.text(content, style=style.list_text)\n\n            ui.close() # row\n\n        ui.close() # vbox\n\n    ##########################################################################\n    # Misc.\n\n    @layout\n    def button_menu():\n\n        config.narrator_menu = True\n\n        style.menu.box_spacing = 2\n        style.menu_window.set_parent(style.default)\n        style.menu_window.xalign = 0.5\n        style.menu_window.yalign = 0.5\n        style.menu_choice.set_parent(style.button_text)\n        style.menu_choice.clear()\n        style.menu_choice_button.set_parent(style.button)\n        style.menu_choice_button.xminimum = int(config.screen_width * 0.75)\n        style.menu_choice_button.xmaximum = int(config.screen_width * 0.75)\n\n    store._button_menu = button_menu\n\n    ###########################################################################\n    # Compat layout.\n\n    @layout\n    def compat():\n        layout.provides('compat')\n        renpy.load_module(\"_compat/styles\")\n        renpy.load_module(\"_compat/library\")\n        renpy.load_module(\"_compat/mainmenu\")\n        renpy.load_module(\"_compat/gamemenu\")\n        renpy.load_module(\"_compat/preferences\")\n        renpy.load_module(\"_compat/themes\")\n\n    ###########################################################################\n    # Classic layout.\n\n    @layout\n    def classic_main_menu():\n        renpy.load_module(\"_layout/classic_main_menu\")\n\n    @layout\n    def classic_navigation():\n        renpy.load_module('_layout/classic_navigation')\n\n    @layout\n    def classic_load_save():\n        renpy.load_module('_layout/classic_load_save')\n\n    @layout\n    def classic_yesno_prompt():\n        renpy.load_module('_layout/classic_yesno_prompt')\n\n    @layout\n    def classic_preferences(center=False):\n        renpy.load_module('_layout/classic_preferences')\n\n        if center:\n            style.prefs_button.xalign = 0.5\n            style.prefs_slider.xalign = 0.5\n            style.prefs_jump_button.xalign = 0.5\n\n    @layout\n    def classic_joystick_preferences():\n        renpy.load_module('_layout/classic_joystick_preferences')\n\n    @layout\n    def two_column_preferences():\n        renpy.load_module(\"_layout/two_column_preferences\")\n\n    @layout\n    def one_column_preferences():\n        renpy.load_module(\"_layout/one_column_preferences\")\n\n    @layout\n    def grouped_main_menu(per_group=2, equal_size=True):\n        renpy.load_module(\"_layout/grouped_main_menu\")\n        config.main_menu_per_group = per_group\n\n        if equal_size:\n            style.mm_button.size_group = \"main_menu\"\n\n\n    @layout\n    def grouped_navigation(per_group=2, equal_size=True):\n        renpy.load_module(\"_layout/grouped_navigation\")\n        config.navigation_per_group = per_group\n\n        if equal_size:\n            style.gm_nav_button.size_group = \"navigation\"\n\n    @layout\n    def scrolling_load_save():\n        renpy.load_module(\"_layout/scrolling_load_save\")\n\n\n    @layout\n    def imagemap_main_menu(ground, selected, hotspots, idle=None, variant=None):\n        renpy.load_module(\"_layout/imagemap_main_menu\")\n\n        config.main_menu_ground[variant] = ground\n        config.main_menu_selected[variant] = selected\n        config.main_menu_hotspots[variant] = hotspots\n        config.main_menu_idle[variant] = idle\n\n    @layout\n    def imagemap_navigation(ground, idle, hover, selected_idle, selected_hover,\n                            hotspots):\n\n        renpy.load_module(\"_layout/imagemap_navigation\")\n\n        config.navigation_ground = ground\n        config.navigation_idle = idle\n        config.navigation_hover = hover\n        config.navigation_selected_idle = selected_idle\n        config.navigation_selected_hover = selected_hover\n        config.navigation_hotspots = hotspots\n\n    @layout\n    def imagemap_preferences(ground, idle, hover, selected_idle, selected_hover,\n                            hotspots):\n\n        renpy.load_module(\"_layout/imagemap_preferences\")\n\n        config.preferences_ground = ground\n        config.preferences_idle = idle\n        config.preferences_hover = hover\n        config.preferences_selected_idle = selected_idle\n        config.preferences_selected_hover = selected_hover\n        config.preferences_hotspots = hotspots\n\n    @layout\n    def imagemap_yesno_prompt(ground, idle, hover, hotspots, prompt_images={ }):\n\n        renpy.load_module(\"_layout/imagemap_yesno_prompt\")\n\n        config.yesno_prompt_ground = ground\n        config.yesno_prompt_idle = idle\n        config.yesno_prompt_hover = hover\n        config.yesno_prompt_hotspots = hotspots\n        config.yesno_prompt_message_images = prompt_images\n\n    @layout\n    def imagemap_load_save(ground, idle, hover, selected_idle, selected_hover,\n                           hotspots, variant=None):\n\n        renpy.load_module(\"_layout/imagemap_load_save\")\n\n        config.load_save_ground[variant] = ground\n        config.load_save_idle[variant] = idle\n        config.load_save_hover[variant] = hover\n        config.load_save_selected_idle[variant] = selected_idle\n        config.load_save_selected_hover[variant] = selected_hover\n        config.load_save_hotspots[variant] = hotspots\n\n    @layout\n    def screen_main_menu():\n        renpy.load_module(\"_layout/screen_main_menu\")\n\n    @layout\n    def screen_load_save():\n        renpy.load_module(\"_layout/screen_load_save\")\n\n    @layout\n    def screen_preferences():\n        renpy.load_module(\"_layout/screen_preferences\")\n\n    @layout\n    def screen_joystick_preferences():\n        renpy.load_module(\"_layout/screen_joystick_preferences\")\n\n    @layout\n    def screen_yesno_prompt():\n        renpy.load_module(\"_layout/screen_yesno_prompt\")\n\n    layout.ARE_YOU_SURE = \"Are you sure?\"\n    layout.DELETE_SAVE = \"Are you sure you want to delete this save?\"\n    layout.OVERWRITE_SAVE = \"Are you sure you want to overwrite your save?\"\n    layout.LOADING = \"Loading will lose unsaved progress.\\nAre you sure you want to do this?\"\n    layout.QUIT = \"Are you sure you want to quit?\"\n    layout.MAIN_MENU = \"Are you sure you want to return to the main menu?\\nThis will lose unsaved progress.\"\n    layout.CONTINUE = \"Are you sure you want to continue where you left off?\"\n    layout.END_REPLAY = \"Are you sure you want to end the replay?\"\n    layout.SLOW_SKIP = \"Are you sure you want to begin skipping?\"\n    layout.FAST_SKIP_SEEN = \"Are you sure you want to skip to the next choice?\"\n    layout.FAST_SKIP_UNSEEN = \"Are you sure you want to skip unseen dialogue to the next choice?\"\n\n    config.enter_yesno_transition = None\n    config.exit_yesno_transition = None\n\n    @layout\n    def invoke_yesno_prompt(*args):\n\n        _enter_menu()\n\n        if config.enter_yesno_transition:\n            renpy.transition(config.enter_yesno_transition)\n\n        rv = layout.yesno_prompt(*args)\n\n        if config.exit_yesno_transition:\n            renpy.transition(config.exit_yesno_transition)\n\n        return rv\n\n    @layout\n    def yesno_screen(message, yes=None, no=None, _screen=None, **kwargs):\n        \"\"\"\n        :undocumented:\n\n        renpy.confirm is a better alternative in a python context,\n        or the Confirm action in a screen context.\n        \"\"\"\n\n        if _screen and renpy.has_screen(_screen):\n            screen = _screen\n        elif config.confirm_screen and renpy.has_screen('confirm'):\n            screen = \"confirm\"\n        elif renpy.has_screen(\"yesno_prompt\"):\n            screen = \"yesno_prompt\"\n        else:\n            screen = None\n\n        if screen is not None:\n\n            yes_action = [ Hide(screen, config.exit_yesno_transition) ]\n            no_action = [ Hide(screen, config.exit_yesno_transition) ]\n\n            if yes is not None:\n                yes_action.append(yes)\n            if no is not None:\n                no_action.append(no)\n\n            if config.enter_yesno_transition:\n                renpy.transition(config.enter_yesno_transition)\n\n            renpy.show_screen(\n                screen,\n                message=message,\n                yes_action=yes_action,\n                no_action=no_action,\n                **kwargs)\n\n            renpy.restart_interaction()\n\n        elif renpy.invoke_in_new_context(layout.invoke_yesno_prompt, None, message):\n            if yes is not None:\n                renpy.run(yes)\n        else:\n            if no is not None:\n                renpy.run(no)\n\n\n    def __auto_save_extra_info():\n        return save_name\n\n    config.auto_save_extra_info = __auto_save_extra_info",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "_quit_prompt",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# These are used by layout-based code, and also by the screens code when a layout",
+          "# is used to invoke the screen."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "config.autosave_on_quit"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "$ renpy.force_autosave()",
+          "code": "$ renpy.force_autosave()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "layout.invoke_yesno_prompt(None, layout.QUIT)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "_quit"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "_main_menu_prompt",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "config.autosave_on_quit"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "title": "$ renpy.force_autosave()",
+          "code": "$ renpy.force_autosave()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "layout.yesno_prompt(None, layout.MAIN_MENU)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 435
+        },
+        "data": {
+          "title": "$ renpy.full_restart(transition=config.game_mai…",
+          "code": "$ renpy.full_restart(transition=config.game_main_transition)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 435
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": "true",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": "false",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": "true",
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": "true",
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": "false",
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_8",
+        "sourceHandle": "false",
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "_quit_prompt",
+      "_main_menu_prompt"
+    ],
+    "codeNodeCount": 3
+  },
+  "newCharacters": []
+}

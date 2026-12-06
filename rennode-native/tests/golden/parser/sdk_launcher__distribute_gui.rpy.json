@@ -1,0 +1,582 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\distribute_gui.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n    class PackageToggle(Action):\n        def __init__(self, name):\n            self.name = name\n\n        def get_selected(self):\n            return self.name in project.current.data['packages']\n\n        def __call__(self):\n            packages = project.current.data['packages']\n\n            if self.name in packages:\n                packages.remove(self.name)\n            else:\n                packages.append(self.name)\n\n            project.current.save_data()\n            renpy.restart_interaction()\n\n    class DataToggle(Action):\n        def __init__(self, field):\n            self.field = field\n\n        def get_selected(self):\n            return project.current.data[self.field]\n\n        def __call__(self):\n            project.current.data[self.field] = not project.current.data[self.field]\n\n            project.current.save_data()\n            renpy.restart_interaction()\n\n\n    DEFAULT_BUILD_INFO = \"\"\"\n\n## This section contains information about how to build your project into\n## distribution files.\ninit python:\n\n    ## The name that's used for directories and archive files. For example, if\n    ## this is 'mygame-1.0', the windows distribution will be in the\n    ## directory 'mygame-1.0-win', in the 'mygame-1.0-win.zip' file.\n    build.directory_name = \"PROJECTNAME-1.0\"\n\n    ## The name that's uses for executables - the program that users will run\n    ## to start the game. For example, if this is 'mygame', then on Windows,\n    ## users can click 'mygame.exe' to start the game.\n    build.executable_name = \"PROJECTNAME\"\n\n    ## If True, Ren'Py will include update information into packages. This\n    ## allows the updater to run.\n    build.include_update = False\n\n    ## File patterns:\n    ##\n    ## The following functions take file patterns. File patterns are case-\n    ## insensitive, and matched against the path relative to the base\n    ## directory, with and without a leading /. If multiple patterns match,\n    ## the first is used.\n    ##\n    ##\n    ## In a pattern:\n    ##\n    ## /\n    ##     Is the directory separator.\n    ## *\n    ##     Matches all characters, except the directory separator.\n    ## **\n    ##     Matches all characters, including the directory separator.\n    ##\n    ## For example:\n    ##\n    ## *.txt\n    ##     Matches txt files in the base directory.\n    ## game/**.ogg\n    ##     Matches ogg files in the game directory or any of its subdirectories.\n    ## **.psd\n    ##    Matches psd files anywhere in the project.\n\n    ## Classify files as None to exclude them from the built distributions.\n\n    build.classify('**~', None)\n    build.classify('**.bak', None)\n    build.classify('**/.**', None)\n    build.classify('**/#**', None)\n    build.classify('**/thumbs.db', None)\n\n    ## To archive files, classify them as 'archive'.\n\n    # build.classify('game/**.png', 'archive')\n    # build.classify('game/**.jpg', 'archive')\n\n    ## Files matching documentation patterns are duplicated in a mac app\n    ## build, so they appear in both the app and the zip file.\n\n    build.documentation('*.html')\n    build.documentation('*.txt')\n    \"\"\"\n\n# A screen that displays a file or directory name, and\n# lets the user change it,\n#\n# title\n#     The title of the link.\n# value\n#     The value of the field.\nscreen distribute_name:\n\n    add SEPARATOR2\n\n    frame:\n        style \"l_indent\"\n        has vbox\n\n        text title\n\n        add HALF_SPACER\n\n        frame:\n            style \"l_indent\"\n            text \"[value!q]\"\n\n    add SPACER\n\nscreen build_distributions:\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"Build Distributions: [project.current.display_name!q]\")\n\n            add HALF_SPACER\n\n            hbox:\n\n                # Left side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    use distribute_name(\n                        title=_(\"Directory Name:\"),\n                        value=project.current.dump[\"build\"][\"directory_name\"])\n\n                    use distribute_name(\n                        title=_(\"Executable Name:\"),\n                        value=project.current.dump[\"build\"][\"executable_name\"])\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Actions:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has vbox\n\n                            textbutton _(\"Edit options.rpy\") action editor.Edit(\"game/options.rpy\", check=True)\n                            textbutton _(\"Add from clauses to calls, once\") action Jump(\"add_from\")\n                            textbutton _(\"Update old-game\") action Jump(\"start_update_old_game\")\n                            textbutton _(\"Refresh\") action Jump(\"build_distributions\")\n\n                            add HALF_SPACER\n\n                            textbutton _(\"Upload to itch.io\") action Jump(\"itch\")\n\n                # Right side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Build Packages:\")\n\n                        add HALF_SPACER\n\n                        $ packages = project.current.dump[\"build\"][\"packages\"]\n\n                        for pkg in packages:\n                            if not pkg[\"hidden\"]:\n                                $ description = pkg[\"description\"]\n                                button:\n                                    action PackageToggle(pkg[\"name\"]) style \"l_checkbox\"\n                                    hbox:\n                                        spacing 3\n                                        text \"[description!q]\"\n                                        if pkg[\"dlc\"]:\n                                            text _(\"(DLC)\")\n\n                    add SPACER\n                    add HALF_SPACER\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Options:\")\n\n                        add HALF_SPACER\n\n                        if project.current.dump[\"build\"][\"include_update\"]:\n                            textbutton _(\"Build Updates\") action DataToggle(\"build_update\") style \"l_checkbox\"\n\n                        textbutton _(\"Add from clauses to calls\") action DataToggle(\"add_from\") style \"l_checkbox\"\n                        textbutton _(\"Force Recompile\") action DataToggle(\"force_recompile\") style \"l_checkbox\"\n\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n    textbutton _(\"Build\") action Jump(\"start_distribute\") style \"l_right_button\"",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "add_from_common",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    interface.processing(_(\"Adding from clauses to call statements that do not have them.\"))\n    project.current.launch([ \"add_from\" ], wait=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "add_from",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "add_from_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "build_distributions"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "start_update_old_game",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "update_old_game"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "build_distributions"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "add_update_pem",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    interface.info(\"You're trying to build an update, but an update.pem file doesn't exist.\\n\\nThis file is used to sign updates, and will be automatically created in your projects's base directory.\\n\\nYou'll need to back up update.pem and keep it safe.\", cancel=Jump(\"build_distributions\"))\n\n    import renpy.ecsign as ecdsa\n    key = ecdsa.SigningKey.generate(curve=ecdsa.NIST256p).to_pem()\n\n    with open(os.path.join(project.current.path, \"update.pem\"), \"wb\") as f:\n        f.write(key)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1380
+        },
+        "data": {
+          "labelName": "start_distribute",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 1380
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "project.current.dump[\"build\"][\"include_update\"] and not os.path.exists(os.path.join(project.current.path, \"update.pem\"))"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "add_update_pem"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 1380
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "project.current.data[\"add_from\"]"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "add_from_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "distribute"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1695
+        },
+        "data": {
+          "labelName": "build_update_dump",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1695
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    project.current.update_dump(True)\n\n    if project.current.dump.get(\"error\", False):\n        interface.error(_(\"Errors were detected when running the project. Please ensure the project runs without errors before building distributions.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 1695
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2010
+        },
+        "data": {
+          "labelName": "build_distributions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 2010
+        },
+        "data": {
+          "targetLabel": "build_update_dump"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2325
+        },
+        "data": {
+          "labelName": "post_build",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 2325
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "not project.current.dump[\"build\"][\"directory_name\"]"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2325
+        },
+        "data": {
+          "targetLabel": "build_missing"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2325
+        },
+        "data": {
+          "title": "call screen build_distributions",
+          "code": "call screen build_distributions"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2640
+        },
+        "data": {
+          "labelName": "build_missing",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2640
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    interface.yesno(_(\"Your project does not contain build information. Would you like to add build information to the end of options.rpy?\"), yes=Return(True), no=Jump(\"front_page\"))\n\n    project_name = project.current.name\n    project_name = project_name.replace(\" \", \"_\")\n    project_name = project_name.replace(\":\", \"\")\n    project_name = project_name.replace(\";\", \"\")\n\n    build_info = DEFAULT_BUILD_INFO.replace(\"PROJECTNAME\", project_name)\n\n    with open(os.path.join(project.current.path, \"game\", \"options.rpy\"), \"a\") as f:\n        f.write(build_info)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2640
+        },
+        "data": {
+          "targetLabel": "build_distributions"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_14",
+        "sourceHandle": "true",
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_16",
+        "sourceHandle": "true",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_14",
+        "sourceHandle": "false",
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_16",
+        "sourceHandle": "false",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_25",
+        "sourceHandle": "true",
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_25",
+        "sourceHandle": "false",
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "add_from_common",
+      "add_from",
+      "start_update_old_game",
+      "add_update_pem",
+      "start_distribute",
+      "build_update_dump",
+      "build_distributions",
+      "post_build",
+      "build_missing"
+    ],
+    "codeNodeCount": 5
+  },
+  "newCharacters": []
+}

@@ -1,0 +1,980 @@
+{
+  "input": "out/proj_mwx0pvcr/scripts/tutorial_director.rpy",
+  "project": "out/proj_mwx0pvcr/normalized.json",
+  "scriptId": "script_10",
+  "stripped": "\ndefine director.show_tags = { \"eileen\", \"lucy\" }\n\nlabel chapter_tutorial_director:\n    jump director\n\nlabel director:\n    e \"There are a few tools you can access by pressing the right commands on the keyboard.\"\n    e \"Typing Shift+R turns on autoreload mode. When it's enabled, your game will automatically reload when you edit a script file.\"\n    e \"Shift+O brings you to the console, which lets you enter Ren'Py and Python commands to try them out.\"\n    e \"Shift+D pops up a developer menu with access to these and other functions.\"\n    e \"The most powerful tool is the interactive director that lets you add images, music, and voice lines to your game from inside Ren'Py.\"\n    e \"The idea is that you can use an editor to write the script and logic of your visual novel, and then interactively add images in the right places.\"\n    if director_readonly:\n        show eileen concerned\n        e \"It looks like Ren'Py is installed read-only on your system, so you won't be able to try out the interactive director now.\"\n        e \"You'll need to make your own project, and try it out there. But I can tell you how to use it.\"\n        show eileen happy\n        jump _rn_c10_16\n    else:\n        e \"You can try the interactive director out right now, by using it to change this tutorial game.\"\n        e \"Be sure to click my dialogue at the bottom of the screen to advance the tutorial.\"\n        e \"If something goes wrong, don't worry. Quitting and restarting this tutorial will remove your changes and bring everything back to normal.\"\n        jump _rn_c10_16\n\nlabel _rn_c10_16:\n    stop music fadeout 1\n    scene\n    with dissolve\n    $ _director_enable = not director_readonly\n    e \"To get started, let's go back to a blank slate, with no images on the screen.\"\n    e \"You can show the director at any time by pressing the 'D' key on your keyboard. Ren'Py will reload, and you'll come back here. Try it now.\"\n    e \"Let's add a background. Click the '+' to pick where to add it, then the 'scene' statement and 'washington' for the image. Finally, click 'Add' to add it.\"\n    e \"Next, add a sprite. Click '+', then 'show', 'eileen', 'happy', and 'Add'. Once you've added it, dissolve it in by clicking the second '+', then 'with', 'dissolve', and 'Add'.\"\n    show eileen happy\n    e \"You can edit or remove statements with the pencil icon. You can move me to the right by editing the show statement, then clicking '(transform)', 'right', and 'Change'.\"\n    e \"Finally, you can use the play, queue, stop, and voice statements to manage audio. Try adding 'play', 'music', 'sunflower-slow-drag.ogg'.\"\n    $ director.state.show_director = False\n    $ _director_enable = False\n    if renpy.showing(\"lucy\"):\n        l \"Finally, I get some more screen time!\"\n        jump _rn_c10_31\n    else:\n        jump _rn_c10_31\n\nlabel _rn_c10_31:\n    queue music \"sunflower-slow-drag.ogg\"\n    scene bg washington\n    show eileen happy\n    with dissolve\n    e \"The changes you make with the director are permanent. They're saved to the script, and you can rollback or repeat this section to see them.\"\n    e \"However, we reset this tutorial when the game restarts, so you can try again from a clean slate. That won't happen with your own visual novel.\"\n    e \"I hope these tools make developing your visual novel that much easier.\"\n    hide example\n    $ reset_example()\n    jump chapter_tutorial_distribute\n",
+  "result": {
+    "preamble": "define director.show_tags = { \"eileen\", \"lucy\" }",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_tutorial_director",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_2",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "targetLabel": "director"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "director",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are a few tools you can access by pressing the right commands on the keyboard.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_5",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Typing Shift+R turns on autoreload mode. When it's enabled, your game will automatically reload when you edit a script file.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_6",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Shift+O brings you to the console, which lets you enter Ren'Py and Python commands to try them out.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Shift+D pops up a developer menu with access to these and other functions.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_8",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The most powerful tool is the interactive director that lets you add images, music, and voice lines to your game from inside Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_9",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The idea is that you can use an editor to write the script and logic of your visual novel, and then interactively add images in the right places.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_10",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "director_readonly"
+          }
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_11",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 570
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_6",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_12",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It looks like Ren'Py is installed read-only on your system, so you won't be able to try out the interactive director now.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_13",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You'll need to make your own project, and try it out there. But I can tell you how to use it.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_14",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 570
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_15",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 570
+        },
+        "data": {
+          "targetLabel": "_rn_c10_16"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_16",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You can try the interactive director out right now, by using it to change this tutorial game.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_17",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Be sure to click my dialogue at the bottom of the screen to advance the tutorial.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_18",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "If something goes wrong, don't worry. Quitting and restarting this tutorial will remove your changes and bring everything back to normal.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_19",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "targetLabel": "_rn_c10_16"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_20",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1060
+        },
+        "data": {
+          "labelName": "_rn_c10_16",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_21",
+        "type": "bgm",
+        "position": {
+          "x": 380,
+          "y": 1060
+        },
+        "data": {
+          "action": "stop",
+          "audioId": "",
+          "fadeIn": 0,
+          "fadeOut": 1,
+          "volume": 1,
+          "loop": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_22",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1060
+        },
+        "data": {
+          "title": "scene",
+          "code": "scene"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_23",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1060
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_24",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1060
+        },
+        "data": {
+          "title": "$ _director_enable = not director_readonly",
+          "code": "$ _director_enable = not director_readonly"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_25",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "To get started, let's go back to a blank slate, with no images on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You can show the director at any time by pressing the 'D' key on your keyboard. Ren'Py will reload, and you'll come back here. Try it now.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_27",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Let's add a background. Click the '+' to pick where to add it, then the 'scene' statement and 'washington' for the image. Finally, click 'Add' to add it.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_28",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Next, add a sprite. Click '+', then 'show', 'eileen', 'happy', and 'Add'. Once you've added it, dissolve it in by clicking the second '+', then 'with', 'dissolve', and 'Add'.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_29",
+        "type": "character",
+        "position": {
+          "x": 680,
+          "y": 1235
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_30",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You can edit or remove statements with the pencil icon. You can move me to the right by editing the show statement, then clicking '(transform)', 'right', and 'Change'.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_31",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1235
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, you can use the play, queue, stop, and voice statements to manage audio. Try adding 'play', 'music', 'sunflower-slow-drag.ogg'.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_32",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1235
+        },
+        "data": {
+          "title": "$ director.state.show_director = False",
+          "code": "$ director.state.show_director = False"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_33",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1235
+        },
+        "data": {
+          "title": "$ _director_enable = False",
+          "code": "$ _director_enable = False"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_34",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 1410
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.showing(\"lucy\")"
+          }
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_35",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1410
+        },
+        "data": {
+          "speakerId": "char_c",
+          "text": "Finally, I get some more screen time!",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_36",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1410
+        },
+        "data": {
+          "targetLabel": "_rn_c10_31"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_37",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1410
+        },
+        "data": {
+          "targetLabel": "_rn_c10_31"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_38",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1725
+        },
+        "data": {
+          "labelName": "_rn_c10_31",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_39",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1725
+        },
+        "data": {
+          "title": "queue music \"sunflower-slow-drag.ogg\"",
+          "code": "queue music \"sunflower-slow-drag.ogg\""
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_40",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 1725
+        },
+        "data": {
+          "bgId": "bg_4",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_41",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 1725
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_42",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1725
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_43",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1725
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The changes you make with the director are permanent. They're saved to the script, and you can rollback or repeat this section to see them.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_44",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1725
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "However, we reset this tutorial when the game restarts, so you can try again from a clean slate. That won't happen with your own visual novel.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_45",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1900
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "I hope these tools make developing your visual novel that much easier.",
+          "nvl": false
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_46",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1900
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_47",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1900
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "script_10"
+      },
+      {
+        "id": "cv_48",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1900
+        },
+        "data": {
+          "targetLabel": "chapter_tutorial_distribute"
+        },
+        "scriptId": "script_10"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_10",
+        "sourceHandle": "true",
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_10",
+        "sourceHandle": "false",
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_27",
+        "sourceHandle": null,
+        "target": "cv_28"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_29",
+        "sourceHandle": null,
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_34",
+        "sourceHandle": "true",
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_34",
+        "sourceHandle": "false",
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_tutorial_director",
+      "director",
+      "_rn_c10_16",
+      "_rn_c10_31"
+    ],
+    "codeNodeCount": 9
+  },
+  "newCharacters": []
+}

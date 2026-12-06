@@ -1,0 +1,900 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\script.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Hi there! This is the Ren'Py tutorial game. It's actually a fairly bad\n# example of Ren'Py programming style - the examples we present in the game\n# itself are good, but to make them easy to present we wind up doing\n# some non-standard high-level things.\n#\n# So feel free to poke around, but if you're really looking for an example\n# of good Ren'Py programming style, consider checking out The Question\n# instead.\n# Declare the characters.\ndefine e = Character(_('Eileen'), color=\"#c8ffc8\")\n\ninit python:\n\n    # A list of section and tutorial objects.\n    tutorials = [ ]\n\n    class Section(object):\n        \"\"\"\n        Represents a section of the tutorial menu.\n\n        `title`\n            The title of the section. This should be a translatable string.\n        \"\"\"\n\n        def __init__(self, title):\n            self.kind = \"section\"\n            self.title = title\n\n            tutorials.append(self)\n\n\n    class Tutorial(object):\n        \"\"\"\n        Represents a label that we can jump to.\n        \"\"\"\n\n        def __init__(self, label, title, move=True):\n            self.kind = \"tutorial\"\n            self.label = label\n            self.title = title\n\n            if move and (move != \"after\"):\n                self.move_before = True\n            else:\n                self.move_before = False\n\n            if move and (move != \"before\"):\n                self.move_after = True\n            else:\n                self.move_after = False\n\n            tutorials.append(self)\n\n\n    Section(_(\"Quickstart\"))\n\n    Tutorial(\"tutorial_playing\", _(\"Player Experience\"))\n    Tutorial(\"tutorial_create\", _(\"Creating a New Game\"))\n    Tutorial(\"tutorial_dialogue\", _(\"Writing Dialogue\"))\n    Tutorial(\"tutorial_images\", _(\"Adding Images\"))\n    Tutorial(\"tutorial_simple_positions\", _(\"Positioning Images\"))\n    Tutorial(\"tutorial_transitions\", _(\"Transitions\"))\n    Tutorial(\"tutorial_music\", _(\"Music and Sound Effects\"))\n    Tutorial(\"tutorial_menus\", _(\"Choices and Python\"))\n    Tutorial(\"tutorial_input\", _(\"Input and Interpolation\"))\n    Tutorial(\"tutorial_video\", _(\"Video Playback\"))\n    Tutorial(\"tutorial_nvlmode\", _(\"NVL Mode\"), move=None)\n    Tutorial(\"director\", _(\"Tools and the Interactive Director\"))\n    Tutorial(\"distribute\", _(\"Building Distributions\"))\n\n    Section(_(\"In Depth\"))\n\n    Tutorial(\"text\", _(\"Text Tags, Escapes, and Interpolation\"))\n    Tutorial(\"demo_character\", _(\"Character Objects\"))\n    Tutorial(\"simple_displayables\", _(\"Simple Displayables\"), move=None)\n    Tutorial(\"demo_transitions\", _(\"Transition Gallery\"))\n\n    # Positions and Transforms?\n    Tutorial(\"tutorial_positions\", _(\"Position Properties\"))\n\n    # Advanced Transforms?\n    Tutorial(\"tutorial_atl\", _(\"Transforms and Animation\"))\n    Tutorial(\"transform_properties\", _(\"Transform Properties\"))\n\n    Tutorial(\"new_gui\", _(\"GUI Customization\"))\n    Tutorial(\"styles\", _(\"Styles and Style Properties\"), move=None)\n    Tutorial(\"tutorial_screens\", _(\"Screen Basics\"), move=None)\n    Tutorial(\"screen_displayables\", _(\"Screen Displayables\"), move=None)\n\n    Tutorial(\"demo_minigame\", _(\"Minigames and CDDs\"))\n    Tutorial(\"translations\", _(\"Translations\"))\n\nscreen tutorials(adj):\n\n    frame:\n        xsize 640\n        xalign .5\n        ysize 485\n        ypos 30\n\n        has side \"c r b\"\n\n        viewport:\n            yadjustment adj\n            mousewheel True\n            draggable True\n\n            vbox:\n                for i in tutorials:\n\n                    if i.kind == \"tutorial\":\n\n                        textbutton i.title:\n                            action Return(i)\n                            left_padding 20\n                            xfill True\n\n                    else:\n\n                        null height 10\n                        text i.title alt \"\"\n                        null height 5\n\n        bar adjustment adj style \"vscrollbar\"\n\n        textbutton _(\"That's enough for now.\"):\n            xfill True\n            action Return(False)\n            top_margin 10\n\n# This is used to preserve the state of the scrollbar on the selection\n# screen.\ndefault tutorials_adjustment = ui.adjustment()\n\n# True if this is the first time through the tutorials.\ndefault tutorials_first_time = True",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "start",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# The game starts here.",
+          "#begin start"
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "scene bg washington",
+          "code": "scene bg washington"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "#end start"
+        ]
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "show eileen vhappy",
+          "code": "show eileen vhappy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "play music \"sunflower-slow-drag.ogg\"",
+          "code": "play music \"sunflower-slow-drag.ogg\""
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Start the background music playing."
+        ]
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Hi! My name is Eileen, and I'd like to welcome you to the Ren'Py tutorial.",
+          "nvl": false,
+          "windowAction": "show"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In this tutorial, we'll teach you the basics of Ren'Py, so you can make games of your own. We'll also demonstrate many features, so you can see what Ren'Py is capable of.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "tutorials",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "title": "show eileen happy at left",
+          "code": "show eileen happy at left"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "tutorials_first_time"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 610
+        },
+        "data": {
+          "title": "$ e(_(\"What would you like to see?\"), interact=…",
+          "code": "$ e(_(\"What would you like to see?\"), interact=False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 610
+        },
+        "data": {
+          "title": "$ e(_(\"Is there anything else you'd like to see…",
+          "code": "$ e(_(\"Is there anything else you'd like to see?\"), interact=False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 610
+        },
+        "data": {
+          "title": "$ tutorials_first_time = False",
+          "code": "$ tutorials_first_time = False"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 785
+        },
+        "data": {
+          "title": "$ renpy.choice_for_skipping()",
+          "code": "$ renpy.choice_for_skipping()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 785
+        },
+        "data": {
+          "title": "call screen tutorials(adj=tutorials_adjustment)",
+          "code": "call screen tutorials(adj=tutorials_adjustment)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 785
+        },
+        "data": {
+          "title": "$ tutorial = _return",
+          "code": "$ tutorial = _return"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 785
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "not tutorial"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 785
+        },
+        "data": {
+          "targetLabel": "end"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "if",
+        "position": {
+          "x": 1580,
+          "y": 785
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "tutorial.move_before"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 785
+        },
+        "data": {
+          "title": "show eileen happy at center",
+          "code": "show eileen happy at center"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 960
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 960
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 960
+        },
+        "data": {
+          "title": "call expression tutorial.label from _call_expre…",
+          "code": "call expression tutorial.label from _call_expression"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 960
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "tutorial.move_after"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 960
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 960
+        },
+        "data": {
+          "title": "show eileen happy at left",
+          "code": "show eileen happy at left"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 960
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "jump",
+        "position": {
+          "x": 80,
+          "y": 1135
+        },
+        "data": {
+          "targetLabel": "tutorials"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1450
+        },
+        "data": {
+          "labelName": "end",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1450
+        },
+        "data": {
+          "title": "show eileen happy at center",
+          "code": "show eileen happy at center"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1450
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1450
+        },
+        "data": {
+          "title": "show _finale behind eileen",
+          "code": "show _finale behind eileen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Thank you for viewing this tutorial.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you'd like to see a full Ren'Py game, select \"The Question\" in the launcher.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You can download new versions of Ren'Py from {a=https://www.renpy.org/}https://www.renpy.org/{/a}. For help and discussion, check out the {a=https://lemmasoft.renai.us/forums/}Lemma Soft Forums{/a}.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We'd like to thank Piroshki for contributing my sprites; Mugenjohncel for Lucy, the band, and drawn backgrounds; and Jake for the magic circle.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The background music is \"Sunflower Slow Drag\", by Scott Joplin and Scott Hayden, performed by the United States Marine Band. The concert music is by Alessio.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1625
+        },
+        "data": {
+          "title": "show eileen vhappy",
+          "code": "show eileen vhappy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "We look forward to seeing what you create with Ren'Py. Have fun!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1625
+        },
+        "data": {
+          "title": "window hide",
+          "code": "window hide"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 1625
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Returning from the top level quits the game."
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_12",
+        "sourceHandle": "true",
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_12",
+        "sourceHandle": "false",
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_19",
+        "sourceHandle": "true",
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_21",
+        "sourceHandle": "true",
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_19",
+        "sourceHandle": "false",
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_21",
+        "sourceHandle": "false",
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_26",
+        "sourceHandle": "true",
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_26",
+        "sourceHandle": "false",
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "start",
+      "tutorials",
+      "end"
+    ],
+    "codeNodeCount": 25
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

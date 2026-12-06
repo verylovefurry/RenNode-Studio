@@ -1,0 +1,592 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\indepth_translations.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "example translate_font:\n    translate japanese python:\n        gui.text_font = \"SourceHanSansLite.ttf\"\n        gui.name_text_font = \"SourceHanSansLite.ttf\"\n        gui.interface_text_font = \"SourceHanSansLite.ttf\"\n\n    translate japanese style default:\n        language \"japanese-strict\"",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "translations",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py includes support for translating your game into languages other than the one it was originally written in.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This includes the translation of every string in the game, including dialogue, menu choice, and interface strings, and of images and other assets.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While Ren'Py can find dialogue and menu choice strings for you, you'll have to indicate which other strings need translation.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "show example characters",
+          "code": "show example characters"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For example, here is how we define a character and her name.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "show example characters showtrans",
+          "code": "show example characters showtrans"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To mark Lucy's name as translatable, we surround it by parentheses preceded by a single underscore.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Notice how we don't translate the reddish color that we use for her name. That stays the same for all languages.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "title": "show launcher translate at launcher_place",
+          "code": "show launcher translate at launcher_place"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 295
+        },
+        "data": {
+          "title": "with moveinleft",
+          "code": "with moveinleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Once that's done, you can generate the translation files. That's done by going to the launcher, and clicking translate.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "After you type in the name of the language you'll be translating to, choosing Generate Translations will scan your game and create translation files.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The files will be generated in game/tl/language, where language is the name of the language you typed in.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You'll need to edit those files to include translations for everything in your game.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you want to localize image files, you can also place them in game/tl/language.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 470
+        },
+        "data": {
+          "title": "hide launcher",
+          "code": "hide launcher"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 470
+        },
+        "data": {
+          "title": "with moveoutleft",
+          "code": "with moveoutleft"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 470
+        },
+        "data": {
+          "title": "show example translate_font large",
+          "code": "show example translate_font large"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If the default fonts used by the game do not support the language you are translating to, you will have to change them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The translate python statement can be used to set the values of gui variables to change the font.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The translate style statement sets style properties more directly.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "If you need to add new files, such as font files, you can place them into the game/tl/language directory where Ren'Py will find them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 645
+        },
+        "data": {
+          "title": "show example language_picker large",
+          "code": "show example language_picker large"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, you'll have to add support for picking the language of the game. That usually goes into the preferences screen, found in screens.rpy.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's an excerpt of the preferences screen of this tutorial. The Language action tells Ren'Py to change the language. It takes a string giving a language name, or None.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 645
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The None language is special, as it's the default language that the visual novel was written in. Since this tutorial was written in English, Language(None) selects English.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 820
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "translations"
+    ],
+    "codeNodeCount": 9
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

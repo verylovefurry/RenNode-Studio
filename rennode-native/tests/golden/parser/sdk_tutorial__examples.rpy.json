@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\examples.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "",
+    "epilogue": "# This file is responsible for displaying code examples. It expects to see\n# comments like #begin foo and #end foo a the start of lines. The code is\n# then used to create example fragments.\n#\n# When we see:\n#\n# show screen example(['foo', 'bar'])\n#\n# We concatenate fragements foo and bar, highlight them, wrap them into a\n# viewport, button and transform, and display them to the user.",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

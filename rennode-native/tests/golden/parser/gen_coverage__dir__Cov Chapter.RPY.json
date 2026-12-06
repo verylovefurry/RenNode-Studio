@@ -1,0 +1,1567 @@
+{
+  "input": "out/gen_coverage/scripts/dir__Cov Chapter.RPY",
+  "project": "out/gen_coverage/normalized.json",
+  "scriptId": "script_cov",
+  "stripped": "\ninit python:\n    x = 1\n\nlabel chapter_cov_chapter:\n    # 주석\n    ## 둘째\n    window show\n    ch_e_nvl \"{font=1@assets/fonts/asset_u1n0a9n5.ttf}줄1\\n줄2 \\n {w} \\\"따옴표\\\" \\\\ \\n [v_1exgk6] [[없는변수] [] [[[이중]{/font}\"\n    window hide\n    rn_nvl_narrator \"raw \\\"x\\\"\"\n    window auto\n    ext \"ext\"\n    \"\"\n    # [이벤트] 이벤트\n    $ v_1exgk6 += 1 # 호감도\n    $ v_1exgk6 = v_1exgk6 / (0 if 0 != 0 else 1) # 호감도\n    $ persistent.v_flag_x = True # flag x\n    $ v_1wh5aa = 3 # 이름\n    $ persistent.v_new_var -= 0 # new var\n    stop music fadeout 1.5\n    play music \"assets/audio/asset_u13zzrbn.ogg\" fadeout 0.5 fadein 2 volume 0.333 noloop # 교체: 브금\n    play music \"assets/audio/asset_u13zzrbn.ogg\" # 브금\n    # (BGM 에셋 미선택)\n    play sound \"assets/audio/asset_u13zzrbn.ogg\" volume 0.7 loop # 효과음: 브금\n    # (효과음 에셋 미선택)\n    voice sustain\n    stop voice\n    voice \"assets/audio/asset_u13zzrbn.ogg\" # 보이스: 브금\n    # (보이스 에셋 미선택)\n    show ch_e sp_happy at rn_pos(xp=0.24, yp=1.00, sc=1.25, xf=-1.0) with dissolve\n    show ch_e sp_happy at rn_pos(xp=0.13, yp=1.00, sc=1.00, xf=1.0) with fade\n    show ch_e sp_happy\n    show ch_e sp_happy at left\n    show ch_e sp_happy at rn_pos(xp=NaN, yp=NaN, sc=1.00, xf=1.0)\n    hide ext\n    # (Ext 스프라이트 없음)\n    # (캐릭터 미선택)\n    show ch_e at rn_anim_shake(cnt=3, dur=0.14, amp=13)\n    $ renpy.pause(0.84, hard=False)\n    show ext at rn_anim_jump(cnt=1, dur=0.18, amp=36)\n    $ renpy.pause(0.36, hard=False)\n    # (애니메이션 대상 캐릭터 미선택)\n    show ch_e at rn_move_bounce(xp=0.90, yp=1.00, sc=0.50, xf=1.0, dur=1.00)\n    show ch_e at rn_move_ease(xp=0.33, yp=0.88, sc=1.00, xf=1.0, dur=0.50)\n    scene bg_60rq36 with Dissolve(0.60)\n    scene bg_60rq36 with Fade(0.0, 0.0, 0.60)\n    scene bg_60rq36 with Fade(0.38, 0.1, 0.38)\n    scene bg_60rq36 with Pixellate(0.60, 6)\n    scene bg_60rq36 with CropMove(0.60, \"wipeleft\")\n    scene bg_60rq36 with CropMove(0.60, \"wiperight\")\n    scene bg_60rq36 with blinds\n    scene expression Solid(\"#111827\") at rn_bg_blur_in(dur=0.60)\n    scene bg_60rq36\n    scene expression Solid(\"#ff00aa\") with Dissolve(0.60)\n    with vpunch\n    with hpunch\n    with Fade(0.08, 0.05, 0.25, color=\"#ffffff\")\n    camera:\n        subpixel True\n        align (0.5, 0.5)\n        ease 0.33 zoom 1.50\n    camera:\n        ease 0.50 zoom 1.0 align (0.5, 0.5)\n    $ renpy.pause(1.00, hard=True)\n    $ renpy.pause(2.35, hard=False)\n    $ v_njwwr = renpy.input(\"이름을 입력하세요.\", default=\"주인공\", length=16).strip() or \"주인공\" # 플레이어 이름\n    $ v_player_name = renpy.input(\"Name?\", default=\"Kim \\\"K\\\"\", length=8).strip() or \"Kim \\\"K\\\"\" # player_name\n    $ renpy.notify(\"알림 \\\"!\\\"\")\n    $ renpy.notify(\"\")\n    $ renpy.movie_cutscene(\"assets/video/op.webm\") # 영상\n    # (비디오 에셋 미선택)\n    nvl show\n    nvl clear\n    $ rn_active_ui = \"preset_renpy_star\" # UI 변경: 별빛 대화창 GUI (Tutorial 변형)\n    $ rn_active_ui = \"nope\" # UI 변경: nope\n    pass\n    $ a = 1\n\n        $ b = 2\n\n\n    call tutorial_menu\n    call lbl_87ocrd\n    call lbl_start\n    jump _rn_cov_61\n\nlabel _rn_cov_61:\n    menu:\n        ch_e \"  고르기  \"\n        \"하나 [v_1exgk6]\" if v_1exgk6 >= 3:\n            if persistent.v_flag_x == False:\n                jump _rn_cov_63\n            else:\n                return\n        \"선택지\" if renpy.random.random() > 0.5:\n            if True:\n                return\n            else:\n                jump _rn_cov_63\n        \"셋\":\n            jump tut03_cheer\n        \"넷\":\n            \"루프\"\n            jump _rn_cov_61\n\nlabel _rn_cov_63:\n    # [엔딩] 해피 엔딩\n    return\n\nlabel _rn_cov_67:\n    menu:\n        \"계속하기\":\n            return\n\nlabel _rn_cov_69:\n    jump start\n",
+  "result": {
+    "preamble": "init python:\n    x = 1",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_cov_chapter",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "cv_char1",
+          "text": "{font=1@assets/fonts/asset_u1n0a9n5.ttf}줄1\\n줄2 \\n {w} \\\"따옴표\\\" \\\\ \\n [v_1exgk6] [[없는변수] [] [[[이중]{/font}",
+          "nvl": false,
+          "rawText": true,
+          "windowAction": "show"
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# 주석",
+          "## 둘째"
+        ]
+      },
+      {
+        "id": "cv_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "raw \"x\"",
+          "nvl": true,
+          "windowAction": "hide"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "ch_ext",
+          "text": "ext",
+          "nvl": false,
+          "windowAction": "auto"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "",
+          "nvl": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_6",
+        "type": "event",
+        "position": {
+          "x": 1580,
+          "y": 80
+        },
+        "data": {
+          "title": "이벤트",
+          "operations": [
+            {
+              "variable": "호감도",
+              "valueType": "number",
+              "operator": "+=",
+              "value": 1,
+              "persistent": false,
+              "id": "op1"
+            },
+            {
+              "variable": "호감도",
+              "valueType": "number",
+              "operator": "/=",
+              "value": 0,
+              "persistent": false,
+              "id": "op2"
+            },
+            {
+              "variable": "flag x",
+              "valueType": "boolean",
+              "operator": "=",
+              "value": true,
+              "persistent": true,
+              "id": "op3"
+            },
+            {
+              "variable": "이름",
+              "valueType": "number",
+              "operator": "=",
+              "value": 3,
+              "persistent": false,
+              "id": "op4"
+            },
+            {
+              "variable": "new var",
+              "valueType": "number",
+              "operator": "-=",
+              "value": 0,
+              "persistent": true,
+              "id": "op5"
+            }
+          ]
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_7",
+        "type": "bgm",
+        "position": {
+          "x": 1880,
+          "y": 80
+        },
+        "data": {
+          "action": "stop",
+          "audioId": "",
+          "fadeIn": 0,
+          "fadeOut": 1.5,
+          "volume": 1,
+          "loop": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_8",
+        "type": "bgm",
+        "position": {
+          "x": 80,
+          "y": 255
+        },
+        "data": {
+          "action": "swap",
+          "audioId": "au_k",
+          "fadeIn": 2,
+          "fadeOut": 0.5,
+          "volume": 0.333,
+          "loop": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_9",
+        "type": "bgm",
+        "position": {
+          "x": 380,
+          "y": 255
+        },
+        "data": {
+          "action": "play",
+          "audioId": "au_k",
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "volume": 1,
+          "loop": true
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_10",
+        "type": "sfx",
+        "position": {
+          "x": 680,
+          "y": 255
+        },
+        "data": {
+          "audioId": "au_k",
+          "volume": 0.7,
+          "loop": true
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (BGM 에셋 미선택)"
+        ]
+      },
+      {
+        "id": "cv_11",
+        "type": "voice",
+        "position": {
+          "x": 980,
+          "y": 255
+        },
+        "data": {
+          "action": "stop",
+          "audioId": "",
+          "volume": 1
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (효과음 에셋 미선택)"
+        ]
+      },
+      {
+        "id": "cv_12",
+        "type": "voice",
+        "position": {
+          "x": 1280,
+          "y": 255
+        },
+        "data": {
+          "action": "play",
+          "audioId": "au_k",
+          "volume": 1
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_13",
+        "type": "character",
+        "position": {
+          "x": 1580,
+          "y": 255
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "custom",
+          "xalign": 0.24,
+          "yalign": 1,
+          "flipX": true,
+          "scale": 1.25,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (보이스 에셋 미선택)"
+        ]
+      },
+      {
+        "id": "cv_14",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 255
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "custom",
+          "xalign": 0.13,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "fade"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_15",
+        "type": "character",
+        "position": {
+          "x": 80,
+          "y": 430
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_16",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 430
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "left"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_17",
+        "type": "character",
+        "position": {
+          "x": 680,
+          "y": 430
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_18",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 430
+        },
+        "data": {
+          "action": "hide",
+          "characterId": "ch_ext",
+          "spriteId": "",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_19",
+        "type": "characterAnim",
+        "position": {
+          "x": 1280,
+          "y": 430
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "animation": "shake",
+          "repeatCount": 3,
+          "duration": 0.14,
+          "intensity": 13
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (Ext 스프라이트 없음)",
+          "# (캐릭터 미선택)"
+        ]
+      },
+      {
+        "id": "cv_20",
+        "type": "characterAnim",
+        "position": {
+          "x": 1580,
+          "y": 430
+        },
+        "data": {
+          "characterId": "ch_ext",
+          "animation": "jump",
+          "repeatCount": 1,
+          "duration": 0.18,
+          "intensity": 36
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_21",
+        "type": "characterMove",
+        "position": {
+          "x": 1880,
+          "y": 430
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "positionPreset": "custom",
+          "xalign": 0.9,
+          "yalign": 1,
+          "scale": 0.5,
+          "flipX": false,
+          "duration": 1,
+          "easing": "bounce"
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (애니메이션 대상 캐릭터 미선택)"
+        ]
+      },
+      {
+        "id": "cv_22",
+        "type": "characterMove",
+        "position": {
+          "x": 80,
+          "y": 605
+        },
+        "data": {
+          "characterId": "char_eileen",
+          "positionPreset": "custom",
+          "xalign": 0.33,
+          "yalign": 0.88,
+          "scale": 1,
+          "flipX": false,
+          "duration": 0.5,
+          "easing": "ease"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_23",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "dissolve",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_24",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "fadein",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_25",
+        "type": "bg",
+        "position": {
+          "x": 980,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "fadeout",
+          "duration": 0.76
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_26",
+        "type": "bg",
+        "position": {
+          "x": 1280,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "mosaic",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_27",
+        "type": "bg",
+        "position": {
+          "x": 1580,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "wipeleft",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_28",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 605
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "wiperight",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_29",
+        "type": "bg",
+        "position": {
+          "x": 80,
+          "y": 780
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "blinds",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_30",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 780
+        },
+        "data": {
+          "title": "scene expression Solid(\"#111827\") at rn_bg_blur…",
+          "code": "scene expression Solid(\"#111827\") at rn_bg_blur_in(dur=0.60)"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_31",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 780
+        },
+        "data": {
+          "bgId": "bg_k",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_32",
+        "type": "bg",
+        "position": {
+          "x": 980,
+          "y": 780
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#ff00aa",
+          "transition": "dissolve",
+          "duration": 0.6
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_33",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1280,
+          "y": 780
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_34",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1580,
+          "y": 780
+        },
+        "data": {
+          "effect": "hpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_35",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1880,
+          "y": 780
+        },
+        "data": {
+          "effect": "flash",
+          "zoom": 1,
+          "duration": 0.3
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_36",
+        "type": "cameraEffect",
+        "position": {
+          "x": 80,
+          "y": 955
+        },
+        "data": {
+          "effect": "zoomIn",
+          "zoom": 1.5,
+          "duration": 0.33
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_37",
+        "type": "cameraEffect",
+        "position": {
+          "x": 380,
+          "y": 955
+        },
+        "data": {
+          "effect": "zoomReset",
+          "zoom": 1,
+          "duration": 0.5
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_38",
+        "type": "pause",
+        "position": {
+          "x": 680,
+          "y": 955
+        },
+        "data": {
+          "seconds": 1,
+          "hard": true
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_39",
+        "type": "pause",
+        "position": {
+          "x": 980,
+          "y": 955
+        },
+        "data": {
+          "seconds": 2.35,
+          "hard": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_40",
+        "type": "input",
+        "position": {
+          "x": 1280,
+          "y": 955
+        },
+        "data": {
+          "prompt": "이름을 입력하세요.",
+          "variable": "플레이어 이름",
+          "defaultValue": "주인공",
+          "maxLength": 16
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_41",
+        "type": "input",
+        "position": {
+          "x": 1580,
+          "y": 955
+        },
+        "data": {
+          "prompt": "Name?",
+          "variable": "player_name",
+          "defaultValue": "Kim \"K\"",
+          "maxLength": 8
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_42",
+        "type": "notify",
+        "position": {
+          "x": 1880,
+          "y": 955
+        },
+        "data": {
+          "message": "알림 \"!\""
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_43",
+        "type": "notify",
+        "position": {
+          "x": 80,
+          "y": 1130
+        },
+        "data": {
+          "message": ""
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_44",
+        "type": "video",
+        "position": {
+          "x": 380,
+          "y": 1130
+        },
+        "data": {
+          "videoId": "vid1"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_45",
+        "type": "nvlMode",
+        "position": {
+          "x": 680,
+          "y": 1130
+        },
+        "data": {
+          "action": "show"
+        },
+        "scriptId": "script_cov",
+        "comments": [
+          "# (비디오 에셋 미선택)"
+        ]
+      },
+      {
+        "id": "cv_46",
+        "type": "nvlMode",
+        "position": {
+          "x": 980,
+          "y": 1130
+        },
+        "data": {
+          "action": "clear"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_47",
+        "type": "uiChange",
+        "position": {
+          "x": 1280,
+          "y": 1130
+        },
+        "data": {
+          "presetId": "preset_renpy_star"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_48",
+        "type": "uiChange",
+        "position": {
+          "x": 1580,
+          "y": 1130
+        },
+        "data": {
+          "presetId": "nope"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_49",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1130
+        },
+        "data": {
+          "title": "$ a = 1",
+          "code": "$ a = 1\n\n    $ b = 2"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_50",
+        "type": "call",
+        "position": {
+          "x": 80,
+          "y": 1305
+        },
+        "data": {
+          "targetLabel": "tutorial_menu"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_51",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 1305
+        },
+        "data": {
+          "targetLabel": "lbl_87ocrd"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_52",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 1305
+        },
+        "data": {
+          "targetLabel": "lbl_start"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_53",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1305
+        },
+        "data": {
+          "targetLabel": "_rn_cov_61"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_54",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1620
+        },
+        "data": {
+          "labelName": "_rn_cov_61",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_55",
+        "type": "choice",
+        "position": {
+          "x": 380,
+          "y": 1620
+        },
+        "data": {
+          "promptText": "  고르기  ",
+          "speakerId": "char_eileen",
+          "options": [
+            {
+              "id": "cv_55_o1",
+              "text": "하나 [호감도]",
+              "hasCondition": true,
+              "condition": {
+                "variable": "호감도",
+                "operator": ">=",
+                "valueType": "number",
+                "value": 3,
+                "persistent": false
+              }
+            },
+            {
+              "id": "cv_55_o2",
+              "text": "선택지",
+              "hasCondition": true,
+              "condition": {
+                "variable": "",
+                "operator": "==",
+                "valueType": "boolean",
+                "value": true,
+                "expression": "renpy.random.random() > 0.5"
+              }
+            },
+            {
+              "id": "cv_55_o3",
+              "text": "셋"
+            },
+            {
+              "id": "cv_55_o4",
+              "text": "넷"
+            }
+          ]
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_56",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 1620
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "flag x",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": false,
+            "persistent": true
+          }
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_57",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1620
+        },
+        "data": {
+          "targetLabel": "_rn_cov_63"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_58",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 1620
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_59",
+        "type": "if",
+        "position": {
+          "x": 1580,
+          "y": 1620
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "True"
+          }
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_60",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 1620
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_61",
+        "type": "jump",
+        "position": {
+          "x": 80,
+          "y": 1795
+        },
+        "data": {
+          "targetLabel": "_rn_cov_63"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_62",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 1795
+        },
+        "data": {
+          "targetLabel": "tut03_cheer"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_63",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1795
+        },
+        "data": {
+          "speakerId": null,
+          "text": "루프",
+          "nvl": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_64",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1795
+        },
+        "data": {
+          "targetLabel": "_rn_cov_61"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_65",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2110
+        },
+        "data": {
+          "labelName": "_rn_cov_63",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_66",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 2110
+        },
+        "data": {
+          "endingTitle": "해피 엔딩"
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_67",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2425
+        },
+        "data": {
+          "labelName": "_rn_cov_67",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_68",
+        "type": "choice",
+        "position": {
+          "x": 380,
+          "y": 2425
+        },
+        "data": {
+          "promptText": "",
+          "speakerId": null,
+          "options": [
+            {
+              "id": "cv_68_o1",
+              "text": "계속하기"
+            }
+          ]
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_69",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 2425
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_70",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2740
+        },
+        "data": {
+          "labelName": "_rn_cov_69",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_cov"
+      },
+      {
+        "id": "cv_71",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 2740
+        },
+        "data": {
+          "targetLabel": "start"
+        },
+        "scriptId": "script_cov"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_2",
+        "sourceHandle": null,
+        "target": "cv_3"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_10",
+        "sourceHandle": null,
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_27",
+        "sourceHandle": null,
+        "target": "cv_28"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_29",
+        "sourceHandle": null,
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_34",
+        "sourceHandle": null,
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_37",
+        "sourceHandle": null,
+        "target": "cv_38"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e45",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e46",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e47",
+        "source": "cv_48",
+        "sourceHandle": null,
+        "target": "cv_49"
+      },
+      {
+        "id": "cv_e48",
+        "source": "cv_49",
+        "sourceHandle": null,
+        "target": "cv_50"
+      },
+      {
+        "id": "cv_e49",
+        "source": "cv_50",
+        "sourceHandle": null,
+        "target": "cv_51"
+      },
+      {
+        "id": "cv_e50",
+        "source": "cv_51",
+        "sourceHandle": null,
+        "target": "cv_52"
+      },
+      {
+        "id": "cv_e51",
+        "source": "cv_52",
+        "sourceHandle": null,
+        "target": "cv_53"
+      },
+      {
+        "id": "cv_e52",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e53",
+        "source": "cv_56",
+        "sourceHandle": "true",
+        "target": "cv_57"
+      },
+      {
+        "id": "cv_e54",
+        "source": "cv_56",
+        "sourceHandle": "false",
+        "target": "cv_58"
+      },
+      {
+        "id": "cv_e55",
+        "source": "cv_55",
+        "sourceHandle": "opt-cv_55_o1",
+        "target": "cv_56"
+      },
+      {
+        "id": "cv_e56",
+        "source": "cv_59",
+        "sourceHandle": "true",
+        "target": "cv_60"
+      },
+      {
+        "id": "cv_e57",
+        "source": "cv_59",
+        "sourceHandle": "false",
+        "target": "cv_61"
+      },
+      {
+        "id": "cv_e58",
+        "source": "cv_55",
+        "sourceHandle": "opt-cv_55_o2",
+        "target": "cv_59"
+      },
+      {
+        "id": "cv_e59",
+        "source": "cv_55",
+        "sourceHandle": "opt-cv_55_o3",
+        "target": "cv_62"
+      },
+      {
+        "id": "cv_e60",
+        "source": "cv_63",
+        "sourceHandle": null,
+        "target": "cv_64"
+      },
+      {
+        "id": "cv_e61",
+        "source": "cv_55",
+        "sourceHandle": "opt-cv_55_o4",
+        "target": "cv_63"
+      },
+      {
+        "id": "cv_e62",
+        "source": "cv_54",
+        "sourceHandle": null,
+        "target": "cv_55"
+      },
+      {
+        "id": "cv_e63",
+        "source": "cv_65",
+        "sourceHandle": null,
+        "target": "cv_66"
+      },
+      {
+        "id": "cv_e64",
+        "source": "cv_68",
+        "sourceHandle": "opt-cv_68_o1",
+        "target": "cv_69"
+      },
+      {
+        "id": "cv_e65",
+        "source": "cv_67",
+        "sourceHandle": null,
+        "target": "cv_68"
+      },
+      {
+        "id": "cv_e66",
+        "source": "cv_70",
+        "sourceHandle": null,
+        "target": "cv_71"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_cov_chapter",
+      "_rn_cov_61",
+      "_rn_cov_63",
+      "_rn_cov_67",
+      "_rn_cov_69"
+    ],
+    "codeNodeCount": 2
+  },
+  "newCharacters": [
+    {
+      "id": "cv_char1",
+      "displayName": "ch_e_nvl",
+      "codeId": "ch_e_nvl",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

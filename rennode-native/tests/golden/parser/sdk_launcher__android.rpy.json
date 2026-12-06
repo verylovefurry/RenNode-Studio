@@ -1,0 +1,752 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\android.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ndefault persistent.android_bundle = False\n\ninit python:\n    ANDROID_NO_RAPT = 0\n    ANDROID_NO_JDK = 1\n    ANDROID_NO_SDK = 2\n    ANDROID_NO_KEY = 3\n    ANDROID_NO_BUNDLE_KEY = 4\n    ANDROID_NO_CONFIG = 5\n    ANDROID_NO_BUNDLE = 6\n    ANDROID_OK = 7\n\n    JDK_REQUIREMENT = 42\n\n    NO_RAPT_TEXT = _(\"To build Android packages, please download RAPT, unzip it, and place it into the Ren'Py directory. Then restart the Ren'Py launcher.\")\n    NO_SDK_TEXT = _(\"RAPT has been installed, but you'll need to install the Android SDK before you can build Android packages. Choose Install SDK to do this.\")\n    NO_KEY_TEXT = _(\"RAPT has been installed, but a key hasn't been configured. Please generate new keys, or copy android.keystore and bundle.keystore to the base directory.\")\n    NO_CONFIG_TEXT = _(\"The current project has not been configured. Use \\\"Configure\\\" to configure it before building.\")\n    NO_BUNDLE_TEXT = _(\"Please select if you want a Play Bundle (for Google Play), or a Universal APK (for sideloading and other app stores).\")\n    OK_TEXT = _(\"Choose \\\"Build\\\" to build the current project, or attach an Android device and choose \\\"Build & Install\\\" to build and install it on the device.\")\n\n    PHONE_TEXT = _(\"Attempts to emulate an Android phone.\\n\\nTouch input is emulated through the mouse, but only when the button is held down. Escape is mapped to the menu button, and PageUp is mapped to the back button.\")\n    TABLET_TEXT = _(\"Attempts to emulate an Android tablet.\\n\\nTouch input is emulated through the mouse, but only when the button is held down. Escape is mapped to the menu button, and PageUp is mapped to the back button.\")\n    OUYA_TEXT = _(\"Attempts to emulate a television-based Android console.\\n\\nController input is mapped to the arrow keys, Enter is mapped to the select button, Escape is mapped to the menu button, and PageUp is mapped to the back button.\")\n\n    INSTALL_SDK_TEXT = _(\"Downloads and installs the Android SDK and supporting packages.\")\n    GENERATE_KEYS_TEXT = _(\"Generates the keys required to sign the package.\")\n    CONFIGURE_TEXT = _(\"Configures the package name, version, and other information about this project.\")\n    BUILD_TEXT = _(\"Builds the Android package.\")\n    BUILD_AND_INSTALL_TEXT = _(\"Builds the Android package, and installs it on an Android device connected to your computer.\")\n    BUILD_INSTALL_AND_LAUNCH_TEXT = _(\"Builds the Android package, installs it on an Android device connected to your computer, then launches the app on your device.\")\n\n    LOGCAT_TEXT = _(\"Retrieves the log from the Android device and writes it to a file.\")\n    LIST_DEVICES_TEXT = _(\"Lists the connected devices.\")\n    PAIR_TEXT = _(\"Pairs with a device over Wi-Fi, on Android 11+.\")\n    CONNECT_TEXT = _(\"Connects to a device over Wi-Fi, on Android 11+.\")\n    DISCONNECT_TEXT = _(\"Disconnects a device connected over Wi-Fi.\")\n\n    CLEAN_TEXT = _(\"Removes Android temporary files.\")\n\n    PLAY_BUNDLE_TEXT = _(\"Builds an Android App Bundle (ABB), intended to be uploaded to Google Play. This can include up to 2GB of data.\")\n    UNIVERSAL_APK_TEXT = _(\"Builds a Universal APK package, intended for sideloading and stores other than Google Play. This can include up to 2GB of data.\")\n\n    import subprocess\n    import re\n    import os\n    import json\n    import glob\n\n    def find_rapt():\n\n        global RAPT_PATH\n\n        candidates = [ ]\n\n        RAPT_PATH = os.path.join(config.renpy_base, \"rapt\")\n\n        if os.path.isdir(RAPT_PATH) and check_hash_txt(\"rapt\"):\n            import sys\n            sys.path.insert(0, os.path.join(RAPT_PATH, \"buildlib\"))\n        else:\n            RAPT_PATH = None\n\n    find_rapt()\n\n    import threading\n\n    if RAPT_PATH:\n        import rapt\n        import rapt.build\n        import rapt.configure\n        import rapt.install_sdk\n        import rapt.plat\n        import rapt.interface\n        import rapt.keys\n\n        rapt.plat.renpy = True\n        rapt.plat.translate = __\n\n        JDK_REQUIREMENT = rapt.plat.jdk_requirement\n\n    else:\n        rapt = None\n\n\n    def AndroidState():\n        \"\"\"\n        Determines the state of the android install, and returns it.\n        \"\"\"\n\n        if RAPT_PATH is None:\n            return ANDROID_NO_RAPT\n        if not os.path.exists(rapt.plat.adb):\n            return ANDROID_NO_SDK\n        if not rapt.keys.keys_exist(project.current.path):\n            return ANDROID_NO_KEY\n        if not any([\n            os.path.exists(os.path.join(project.current.path, \"android.json\")),\n            os.path.exists(os.path.join(project.current.path, \".android.json\"))\n            ]):\n            return ANDROID_NO_CONFIG\n        if persistent.android_bundle is None:\n            return ANDROID_NO_BUNDLE\n\n        return ANDROID_OK\n\n\n    def AndroidStateText(state):\n        \"\"\"\n        Returns text corresponding to the state.\n        \"\"\"\n\n        if state == ANDROID_NO_RAPT:\n            return NO_RAPT_TEXT\n        if state == ANDROID_NO_SDK:\n            return NO_SDK_TEXT\n        if state == ANDROID_NO_KEY:\n            return NO_KEY_TEXT\n        if state == ANDROID_NO_CONFIG:\n            return NO_CONFIG_TEXT\n        if state == ANDROID_NO_BUNDLE:\n            return NO_BUNDLE_TEXT\n        if state == ANDROID_OK:\n            return OK_TEXT\n\n    def AndroidIfState(state, needed, action):\n        \"\"\"\n        If `state` is `needed` or better, `action` is returned. Otherwise,\n        returns None, disabling the button.\n        \"\"\"\n\n        if state >= needed:\n            return action\n        else:\n            return None\n\n\n    class AndroidBuild(Action):\n        \"\"\"\n        Activates an Android build process.\n        \"\"\"\n\n        def __init__(self, label):\n            self.label = label\n\n        def __call__(self):\n            renpy.jump(self.label)\n\n    def update_android_json(p, gui):\n        \"\"\"\n        Updates .android.json to include the google play information.\n\n        `p`\n            The project to update json for.\n        \"\"\"\n\n        p.update_dump(True, gui=gui)\n\n        build = p.dump[\"build\"]\n\n        c = rapt.configure.Configuration(p.path)\n\n        if \"google_play_key\" in build:\n            c.google_play_key = build[\"google_play_key\"]\n        else:\n            c.google_play_key = None\n\n        if \"google_play_salt\" in build:\n\n            if len(build[\"google_play_salt\"]) != 20:\n                raise Exception(\"build.google_play_salt must be exactly 20 bytes long.\")\n\n            c.google_play_salt = \", \".join(str(i) for i in build[\"google_play_salt\"])\n        else:\n            c.google_play_salt = None\n\n        c.save(p.path)\n\n\n    def android_build(p=None, gui=True, bundle=False, install=False, launch=False, destination=None, opendir=False, packages=None):\n        \"\"\"\n        This actually builds the package.\n        \"\"\"\n\n        if p is None:\n            p = project.current\n\n        update_android_json(p, gui)\n\n        dist = p.temp_filename(\"android.dist\")\n\n        if os.path.exists(dist):\n            shutil.rmtree(dist)\n\n        if gui:\n            reporter = distribute.GuiReporter()\n            rapt_interface = MobileInterface(\"android\")\n        else:\n            reporter = distribute.TextReporter()\n            rapt_interface = rapt.interface.Interface()\n\n        if not packages:\n            packages = ['android']\n\n        distribute.Distributor(p,\n            reporter=reporter,\n            packages=packages,\n            build_update=False,\n            noarchive=True,\n            packagedest=dist,\n            report_success=False,\n            )\n\n        def finished(files, destination=destination):\n\n            source_dir = rapt.plat.path(\"bin\")\n\n            try:\n\n                destination_dir = destination\n\n                # Use default destination if not configured\n                if gui and destination is None:\n                    build = p.dump['build']\n                    destination = build[\"destination\"]\n\n                    if destination != \"-dists\":\n                        parent = os.path.dirname(p.path)\n                        destination_dir = os.path.join(parent, destination)\n\n            except Exception:\n                destination_dir = None\n\n            dir_to_open = source_dir\n\n            if destination_dir is not None:\n\n                reporter.info(_(\"Copying Android files to distributions directory.\"))\n\n                try:\n                    os.makedirs(destination_dir)\n                except Exception:\n                    pass\n\n                try:\n\n                    for i in files:\n                        shutil.copy(i, destination_dir)\n\n                    dir_to_open = destination_dir\n\n                except Exception:\n                    import traceback\n                    traceback.print_exc()\n                    pass\n\n            if opendir and not renpy.is_in_test():\n                dir_to_open = os.path.join(p.path, dir_to_open)\n                renpy.run(store.OpenDirectory(dir_to_open, absolute=True))\n\n\n        with interface.nolinks():\n            rapt.build.build(\n                rapt_interface,\n                dist,\n                p.path,\n                bundle=bundle,\n                install=install,\n                launch=launch,\n                finished=finished,\n                permissions=p.dump['build']['android_permissions'],\n                version=p.dump['build']['version'])\n\n\n    def android_build_argument(cmd):\n        return cmd + project.current.data[\"android_build\"]\n\nscreen android_process(interface):\n\n    zorder 100\n\n    default ft = FileTail(interface.filename)\n\n    text \"[ft.text!q]\":\n        size 14\n        color TEXT\n        font gui.LIGHT_FONT\n        xpos 75\n        ypos 350\n\n    timer .1 action interface.check_process repeat True\n    timer .2 action ft.update repeat True\n\nscreen android:\n\n    default tt = Tooltip(None)\n    $ state = AndroidState()\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"Android: [project.current.display_name!q]\")\n\n            add HALF_SPACER\n\n            hbox:\n\n                # Left side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Emulation:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has hbox:\n                                spacing 15\n\n                            textbutton _(\"Phone\"):\n                                action LaunchEmulator(\"touch\", \"small phone touch android mobile\")\n                                hovered tt.Action(PHONE_TEXT)\n\n                            textbutton _(\"Tablet\"):\n                                action LaunchEmulator(\"touch\", \"medium tablet touch android mobile\")\n                                hovered tt.Action(TABLET_TEXT)\n\n                            textbutton _(\"Television\"):\n                                action LaunchEmulator(\"tv\", \"small tv android mobile\")\n                                hovered tt.Action(OUYA_TEXT)\n\n\n                    add SPACER\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Build:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has vbox\n                            textbutton _(\"Install SDK\"):\n                                action AndroidIfState(state, ANDROID_NO_SDK, Jump(\"android_installsdk\"))\n                                hovered tt.Action(INSTALL_SDK_TEXT)\n\n                            textbutton _(\"Generate Keys\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_keys\"))\n                                hovered tt.Action(GENERATE_KEYS_TEXT)\n\n                            textbutton _(\"Configure\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_configure\"))\n                                hovered tt.Action(CONFIGURE_TEXT)\n\n                            add SPACER\n\n                            textbutton _(\"Play Bundle\"):\n                                action SetField(persistent, \"android_bundle\", True)\n                                hovered tt.Action(PLAY_BUNDLE_TEXT)\n                                style \"l_checkbox\"\n\n                            textbutton _(\"Universal APK\"):\n                                action SetField(persistent, \"android_bundle\", False)\n                                hovered tt.Action(UNIVERSAL_APK_TEXT)\n                                style \"l_checkbox\"\n\n                            add SPACER\n\n                            textbutton _(\"Build Package\"):\n                                action AndroidIfState(state, ANDROID_OK, AndroidBuild(\"android_build\"))\n                                hovered tt.Action(BUILD_TEXT)\n\n                            textbutton _(\"Build & Install\"):\n                                action AndroidIfState(state, ANDROID_OK, AndroidBuild(\"android_build_and_install\"))\n                                hovered tt.Action(BUILD_AND_INSTALL_TEXT)\n\n                            textbutton _(\"Build, Install & Launch\"):\n                                action AndroidIfState(state, ANDROID_OK, AndroidBuild(\"android_build_install_and_launch\"))\n                                hovered tt.Action(BUILD_INSTALL_AND_LAUNCH_TEXT)\n\n                            add SPACER\n\n                            textbutton _(\"Force Recompile\") action DataToggle(\"force_recompile\") style \"l_checkbox\"\n\n\n                # Right side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Other:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            has vbox\n\n                            textbutton _(\"Logcat\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"logcat\"))\n                                hovered tt.Action(LOGCAT_TEXT)\n\n                            textbutton _(\"List Devices\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_list_devices\"))\n                                hovered tt.Action(LIST_DEVICES_TEXT)\n\n                            textbutton _(\"Wi-Fi Debugging Pair\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_pair\"))\n                                hovered tt.Action(PAIR_TEXT)\n\n                            textbutton _(\"Wi-Fi Debugging Connect\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_connect\"))\n                                hovered tt.Action(CONNECT_TEXT)\n\n                            textbutton _(\"Wi-Fi Debugging Disconnect\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_disconnect\"))\n                                hovered tt.Action(DISCONNECT_TEXT)\n\n                            textbutton _(\"Clean\"):\n                                action AndroidIfState(state, ANDROID_NO_KEY, Jump(\"android_clean\"))\n                                hovered tt.Action(CLEAN_TEXT)\n\n                    add SPACER\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        add SPACER\n\n                        if tt.value:\n                            text tt.value\n                        else:\n                            text AndroidStateText(state)\n\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n\ninit python:\n\n    def android_build_command():\n        ap = renpy.arguments.ArgumentParser()\n        ap.add_argument(\"android_project\", help=\"The path to the project directory.\")\n        ap.add_argument(\"--bundle\", action=\"store_true\", help=\"Builds an android app bundle.\")\n        ap.add_argument(\"--install\", action=\"store_true\", help=\"Installs the app on a device.\")\n        ap.add_argument(\"--launch\", action=\"store_true\", help=\"Launches the app after build and install complete. Implies --install.\")\n        ap.add_argument(\"--destination\", \"--dest\", default=None, action=\"store\", help=\"The directory where the packaged files should be placed.\")\n        ap.add_argument(\"--package\", action=\"append\", help=\"If given, a package to build. Defaults to building the 'android' package.\")\n\n\n        args = ap.parse_args()\n\n        if not RAPT_PATH:\n            raise SystemExit(\"Android support (RAPT) is not available. Please download RAPT through the launcher or from the website, and try again.\")\n\n        if args.launch:\n            args.install = True\n\n        p = project.Project(args.android_project)\n\n        if args.package:\n            packages = args.package\n        else:\n            packages = None\n\n        android_build(p=p, gui=False, bundle=args.bundle, install=args.install, launch=args.launch, destination=args.destination, packages=packages)\n\n        return False\n\n    renpy.arguments.register_command(\"android_build\", android_build_command)",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "android",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "RAPT_PATH is None"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "$ interface.yesno(_(\"Before packaging Android a…",
+          "code": "$ interface.yesno(_(\"Before packaging Android apps, you'll need to download RAPT, the Ren'Py Android Packaging Tool. Would you like to download RAPT now?\"), no=Jump(\"front_page\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "$ add_dlc(\"rapt\", restart=True)",
+          "code": "$ add_dlc(\"rapt\", restart=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "call screen android",
+          "code": "call screen android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "android_installsdk",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    with interface.nolinks():\n        rapt.install_sdk.install_sdk(MobileInterface(\"android\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "android_keys",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    rapt.keys.generate_keys(MobileInterface(\"android\"), project.current.path)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "android_configure",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    project.current.update_dump(force=True)\n\n    rapt.configure.configure(\n        MobileInterface(\"android\", edit=False),\n        project.current.path,\n        default_name=project.current.dump.get(\"name\", None),\n        default_version=project.current.dump.get(\"version\", None))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1380
+        },
+        "data": {
+          "labelName": "android_build",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1380
+        },
+        "data": {
+          "title": "$ android_build(bundle=persistent.android_bundl…",
+          "code": "$ android_build(bundle=persistent.android_bundle, opendir=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1695
+        },
+        "data": {
+          "labelName": "android_build_and_install",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1695
+        },
+        "data": {
+          "title": "$ android_build(bundle=persistent.android_bundl…",
+          "code": "$ android_build(bundle=persistent.android_bundle, install=True, opendir=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1695
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2010
+        },
+        "data": {
+          "labelName": "android_build_install_and_launch",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2010
+        },
+        "data": {
+          "title": "$ android_build(bundle=persistent.android_bundl…",
+          "code": "$ android_build(bundle=persistent.android_bundle, install=True, launch=True, opendir=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2010
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2325
+        },
+        "data": {
+          "labelName": "logcat",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2325
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    interface = MobileInterface(\"android\", filename=\"logcat.txt\")\n    interface.info(_(\"Retrieving logcat information from device.\"))\n    interface.call([ rapt.plat.adb, \"logcat\", \"-d\" ], cancel=True)\n    interface.open_editor()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2325
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2640
+        },
+        "data": {
+          "labelName": "android_list_devices",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2640
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    cc = ConsoleCommand()\n    cc.add(rapt.plat.adb, \"devices\")\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2640
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2955
+        },
+        "data": {
+          "labelName": "android_pair",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2955
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    pairing_code = interface.input(\n        _(\"Wi-Fi Pairing Code\"),\n        _(\"If supported, this can be found in 'Developer options', 'Wireless debugging', 'Pair device with pairing code'.\"),\n        sanitize=False,\n        cancel=Jump(\"android\"),\n        )\n\n    host = interface.input(\n        _(\"Pairing Host & Port\"),\n        _(\"If supported, this can be found in 'Developer options', 'Wireless debugging', 'Pair device with pairing code'.\"),\n        sanitize=False,\n        cancel=Jump(\"android\"),\n        )\n\n    cc = ConsoleCommand()\n    cc.add(rapt.plat.adb, \"pair\", host, pairing_code)\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2955
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3270
+        },
+        "data": {
+          "labelName": "android_connect",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3270
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    host = interface.input(\n        _(\"IP Address & Port\"),\n        _(\"If supported, this can be found in 'Developer options', 'Wireless debugging'.\"),\n        sanitize=False,\n        cancel=Jump(\"android\"),\n        )\n\n    cc = ConsoleCommand()\n    cc.add(rapt.plat.adb, \"connect\", host)\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 3270
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3585
+        },
+        "data": {
+          "labelName": "android_disconnect",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3585
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    host = interface.input(\n        _(\"IP Address & Port\"),\n        _(\"This can be found in 'List Devices'.\"),\n        sanitize=False,\n        cancel=Jump(\"android\"),\n        )\n\n    cc = ConsoleCommand()\n    cc.add(rapt.plat.adb, \"disconnect\", host)\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 3585
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3900
+        },
+        "data": {
+          "labelName": "android_clean",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3900
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    import shutil\n    import time\n\n    interface = MobileInterface(\"android\")\n    interface.info(_(\"Cleaning up Android project.\"))\n\n    # Get the android json file, for the update_always key.\n    try:\n        filename = os.path.join(project.current.path, \".android.json\")\n        with open(filename, \"rb\") as f:\n            android_json = json.load(f)\n    except Exception:\n        android_json = {}\n\n    # Clean up the files.\n    def clean(path):\n        if os.path.exists(path):\n            shutil.rmtree(path)\n\n    if android_json.get(\"update_always\", True):\n\n        try:\n            with open(rapt.plat.path(\"project/local.properties\"), \"r\") as f:\n                local_properties = f.read()\n        except Exception:\n            local_properties = None\n\n        try:\n            with open(rapt.plat.path(\"project/bundle.properties\"), \"r\") as f:\n                bundle_properties = f.read()\n        except Exception:\n            bundle_properties = None\n\n        try:\n            with open(rapt.plat.path(\"project/gradle.properties\"), \"r\") as f:\n                gradle_properties = f.read()\n        except Exception:\n            gradle_properties = None\n\n        clean(rapt.plat.path(\"project\"))\n\n        if local_properties or bundle_properties or gradle_properties:\n\n            os.mkdir(rapt.plat.path(\"project\"))\n\n        if local_properties:\n\n            with open(rapt.plat.path(\"project/local.properties\"), \"w\") as f:\n                f.write(local_properties)\n\n        if bundle_properties:\n\n            with open(rapt.plat.path(\"project/bundle.properties\"), \"w\") as f:\n                f.write(bundle_properties)\n\n        if gradle_properties:\n\n            with open(rapt.plat.path(\"project/gradle.properties\"), \"w\") as f:\n                f.write(gradle_properties)\n\n    clean(rapt.plat.path(\"bin\"))\n    clean(project.current.temp_filename(\"android.dist\"))\n\n    # This can go really fast, so pause so it looks like something is happening.\n    time.sleep(.5)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 3900
+        },
+        "data": {
+          "targetLabel": "android"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "android",
+      "android_installsdk",
+      "android_keys",
+      "android_configure",
+      "android_build",
+      "android_build_and_install",
+      "android_build_install_and_launch",
+      "logcat",
+      "android_list_devices",
+      "android_pair",
+      "android_connect",
+      "android_disconnect",
+      "android_clean"
+    ],
+    "codeNodeCount": 15
+  },
+  "newCharacters": []
+}

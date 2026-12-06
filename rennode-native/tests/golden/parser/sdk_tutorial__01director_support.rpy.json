@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\01director_support.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Disable the director until the director example enables it.\ndefault _director_enable = False\n\npython early hide:\n\n\n\n    import shutil\n    fn1 = os.path.join(renpy.config.gamedir, \"tutorial_director.rpym\")\n    fn2 = os.path.join(renpy.config.gamedir, \"tutorial_director.rpy\")\n\n    try:\n\n        if not renpy.session.get(\"director\", False):\n            shutil.copy(fn1, fn2)\n\n        store.director_readonly = False\n\n    except Exception:\n\n        store.director_readonly = True",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

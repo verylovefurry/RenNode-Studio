@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\ability.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# Checks for various abilities that might be taken away from us by\n# redistributors.\ninit 1 python in ability:\n\n    from store import config\n    import store\n    import store.updater as updater\n\n    import os\n\n    EXECUTABLES = [ \"renpy.exe\", \"renpy.app\", \"renpy.sh\" ]\n\n    # can_distribute - True if we can distribute\n    for i in EXECUTABLES:\n        if not os.path.exists(os.path.join(config.renpy_base, i)):\n            can_distribute = False\n    else:\n        can_distribute = True\n\n\n    # can_update - True if we can update.\n    can_update = updater.can_update() or (store.UPDATE_SIMULATE is not None)",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

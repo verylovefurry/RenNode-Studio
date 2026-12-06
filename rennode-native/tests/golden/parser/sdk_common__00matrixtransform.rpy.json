@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00matrixtransform.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# This contains wrappers for the various Transform classes. It uses some\n# of the classes in 00matrixcolor.rpy.\ninit -1400 python:\n\n\n    class TransformMatrix(_BaseMatrix):\n        \"\"\"\n        :undocumented:\n        \"\"\"\n\n        function = None\n        nargs = 0\n\n\n        def __init__(self, *args):\n            if len(args) != self.nargs:\n                raise Exception(\"{} takes {} arguments, {} given.\".format(type(self).__name__, self.nargs, len(args)))\n\n            self.args = args\n\n\n        def __call__(self, other, done):\n\n            if type(other) is SplineMatrix:\n                other = other.matrix\n\n            if type(other) is not type(self):\n                return self.function(*self.args)\n            else:\n                args = tuple(a + (b - a) * done for a, b in zip(other.args, self.args))\n                return self.function(*args)\n\n        @staticmethod\n        def _document(function):\n            if not function:\n                return \":undocumented:\"\n\n            rv = function.__doc__\n\n            rv = rv.replace(\":doc: matrix\", \":doc: transform_matrix\")\n            rv = rv.replace(\"Returns\", \"A TransformMatrix that returns\")\n\n            return rv\n\n\n    class OffsetMatrix(TransformMatrix, DictEquality):\n        nargs = 3\n        function = staticmethod(Matrix.offset)\n        __doc__ = TransformMatrix._document(Matrix.offset)\n\n    class RotateMatrix(TransformMatrix, DictEquality):\n        nargs = 3\n        function = staticmethod(Matrix.rotate)\n        __doc__ = TransformMatrix._document(Matrix.rotate)\n\n    class ScaleMatrix(TransformMatrix, DictEquality):\n        nargs = 3\n        function = staticmethod(Matrix.scale)\n        __doc__ = TransformMatrix._document(Matrix.scale)",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

@@ -1,0 +1,162 @@
+#pragma once
+#include <windows.h>
+
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "App.h"
+#include "AssetView.h"
+#include "CodeDoctorPanel.h"
+#include "GuiPresetView.h"
+#include "ChapterPanel.h"
+#include "Dialogs.h"
+#include "Gfx.h"
+#include "GraphView.h"
+#include "Inspector.h"
+#include "Media.h"
+#include "Project.h"
+#include "StageView.h"
+#include "SystemFonts.h"
+#include "Ui.h"
+#include "VariablesView.h"
+
+class MainWindow {
+ public:
+  bool create(HINSTANCE inst, const AppPaths& paths);
+  HWND hwnd() const { return hwnd_; }
+
+ private:
+  enum class Caption { None, Min, Max, Close };
+  enum class Tab { Graph, Assets, Gui, Settings };
+
+  // A clickable region of the frame (header, sidebar, toolbar), rebuilt on every paint.
+  struct Button {
+    RectF rect;
+    std::function<void()> act;
+    bool enabled = true;
+  };
+  struct PaletteHit {
+    RectF rect;
+    std::string type;
+    std::wstring label;
+  };
+
+  static LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
+  LRESULT handle(UINT msg, WPARAM wp, LPARAM lp);
+  void mouseDown(float x, float y, bool left, WPARAM keys, bool dblclk);
+
+  // Layout (DIPs) of the frame; recomputed from the client size on every paint and hit test.
+  void layout();
+  void paint();
+  void paintHeader();
+  void paintGraphTab();
+  void paintSidebar();
+  void paintPlaceholder();
+  void paintToast();
+  void paintTooltip();
+  void setHoverTip(const RectF& anchor, const std::wstring& text);
+  void paintCaptionButton(Caption which, const RectF& r);
+  void addButton(const RectF& r, std::function<void()> act, bool enabled = true);
+  const Button* buttonAt(float x, float y) const;
+  const PaletteHit* paletteAt(float x, float y) const;
+
+  // `scriptId` picks the chapter to show; empty: the one holding the game's start label.
+  void openProject(int index, const std::string& scriptId = "");
+  void openCreated(ImportReport report, const std::wstring& message, bool notice);
+  void importRpyFiles();
+  void startRename();
+  void renameProject(const std::wstring& name);
+  void deleteCurrentProject();
+  bool saveNow();
+  void scheduleSave();
+  void toast(const std::wstring& message);
+
+  LRESULT hitTest(POINT screen);
+  Caption captionAt(float x, float y) const;
+  void invalidate() { InvalidateRect(hwnd_, nullptr, FALSE); }
+  float px2dip(int v) const { return v * 96.0f / gfx_.dpi(); }
+  void updateCursor(float x, float y);
+
+  HWND hwnd_ = nullptr;
+  AppPaths paths_;
+  Gfx gfx_;
+  AudioEngine audio_;
+  float width_ = 0, height_ = 0;  // client size in DIPs
+
+  std::vector<ProjectSummary> projects_;
+  int current_ = -1;
+  ProjectDoc doc_;
+  GraphView graph_;
+  StageView stage_;
+  CodeDoctorPanel doctor_;
+  Inspector inspector_;
+  AssetView assets_;
+  GuiPresetView gui_;
+  VariablesView vars_;
+  ChapterPanel chapters_;
+  ExportDialog exportDlg_;
+  SettingsDialog settingsDlg_;
+  NewProjectDialog newDlg_;
+  NoticeDialog notice_;
+  FontChangeDialog fontDlg_;
+  FontPickerDialog fontPicker_;
+  UpdateDialog updateDlg_;
+  ModalDialog* modal() {
+    for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&fontPicker_),
+                           static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_), static_cast<ModalDialog*>(&exportDlg_),
+                           static_cast<ModalDialog*>(&settingsDlg_)})
+      if (m->isOpen()) return m;
+    return nullptr;
+  }
+  void openSystemFontPicker(const std::wstring& title, std::function<void(const std::string& fontId)> onPicked);
+  void checkForUpdatesAsync(bool manual);
+  void launchUpdaterAndExit(const std::wstring& installerPath);
+  void restartApp();
+  void loadUiPrefs();
+  void saveUiPrefs();
+  void rememberCurrentGraphViewport();
+  TextEditor editor_;
+  Popup popup_;
+  Tab tab_ = Tab::Graph;
+  bool saveFailed_ = false;
+  std::wstring toast_;
+  std::wstring hoverTip_;
+  RectF hoverTipAnchor_;
+  bool hdrCompactBrand_ = false;
+  bool hdrIconSave_ = false;
+  bool hdrIconExport_ = false;
+  bool hdrIconTabs_ = false;
+
+  // Sidebar: chapter list over the node palette, each scrolling on its own.
+  RectF sidebar_, chapterHead_, chapterList_, paletteList_, stageRect_, inspectorRect_;
+  RectF dockSplitRect_, stageSplitRect_;
+  float rightDockW_ = 480.0f;
+  float stageH_ = 320.0f;
+  Json savedGraphViews_ = Json::Object();
+  Json savedLastScripts_ = Json::Object();
+  bool draggingDockSplit_ = false;
+  bool draggingStageSplit_ = false;
+  float paletteScroll_ = 0, paletteContentH_ = 0;
+  // Project name edited in place of the picker (header pencil).
+  bool renaming_ = false, renameEsc_ = false;
+  std::wstring renameText_;
+  std::vector<PaletteHit> paletteHits_;
+  // Dragging a palette item onto the canvas.
+  std::string paletteDown_;
+  std::wstring paletteLabel_;
+  float paletteDownX_ = 0, paletteDownY_ = 0;
+  bool paletteDragging_ = false;
+
+  // Hover / press state
+  Caption hoverCaption_ = Caption::None;
+  Caption pressedCaption_ = Caption::None;
+  float mouseX_ = -1, mouseY_ = -1;
+  bool trackingNc_ = false;
+  bool trackingClient_ = false;
+
+  // Laid-out regions
+  RectF capMin_, capMax_, capClose_, projectPicker_, renameButton_, deleteButton_, newButton_, saveButton_, exportButton_, settingsButton_;
+  std::vector<RectF> tabRects_;
+  std::vector<Button> buttons_;
+};

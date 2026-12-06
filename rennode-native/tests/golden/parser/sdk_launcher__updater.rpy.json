@@ -1,0 +1,161 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\updater.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n    # This can be one of None, \"available\", \"not-available\", or \"error\".\n    #\n    # It must be None for a release.\n    UPDATE_SIMULATE = os.environ.get(\"RENPY_UPDATE_SIMULATE\", None)\n\n    PUBLIC_KEY = \"renpy_public.pem\"\n\n    CHANNELS_URL = os.environ.get(\"RENPY_CHANNELS_URL\", \"https://www.renpy.org/channels.json\")\n\n    version_tuple = renpy.version(tuple=True)\n\n    def check_dlc(name):\n        \"\"\"\n        Returns true if the named dlc package is present.\n        \"\"\"\n\n        return name in updater.get_installed_packages()\n\n    def add_dlc(name, restart=False):\n        \"\"\"\n        Adds the DLC package, if it doesn't already exist.\n\n        Returns True if the DLC is installed, False otherwise.\n        \"\"\"\n\n        dlc_url = \"http://update.renpy.org/{}/updates.json\".format(\".\".join(str(i) for i in version_tuple[:-1]))\n\n        state = updater.get_installed_state()\n\n        if state is not None:\n            base_name = state.get(\"sdk\", {}).get('base_name', '')\n\n            if \"+nightly\" in base_name:\n                dlc_url = \"http://nightly.renpy.org/{}/updates.json\".format(base_name[6:])\n\n        return renpy.invoke_in_new_context(updater.update, dlc_url, add=[name], public_key=PUBLIC_KEY, simulate=UPDATE_SIMULATE, restart=restart, confirm=False)\n\n    # Strings so they can be translated.\n\n\n    _(\"Release\")\n    _(\"Release (Ren'Py 8, Python 3)\")\n    _(\"Release (Ren'Py 7, Python 2)\")\n    _(\"{b}Recommended.{/b} The version of Ren'Py that should be used in all newly-released games.\")\n\n    _(\"Prerelease\")\n    _(\"Prerelease (Ren'Py 8, Python 3)\")\n    _(\"Prerelease (Ren'Py 7, Python 2)\")\n    _(\"A preview of the next version of Ren'Py that can be used for testing and taking advantage of new features, but not for final releases of games.\")\n\n    _(\"Experimental\")\n    _(\"Experimental versions of Ren'Py. You shouldn't select this channel unless asked by a Ren'Py developer.\")\n\n    _(\"Nightly Fix\")\n    _(\"Nightly Fix (Ren'Py 8, Python 3)\")\n    _(\"Nightly Fix (Ren'Py 7, Python 2)\")\n    _(\"A nightly build of fixes to the release version of Ren'Py.\")\n\n    _(\"Nightly\")\n    _(\"Nightly (Ren'Py 8, Python 3)\")\n    _(\"Nightly (Ren'Py 7, Python 2)\")\n    _(\"The bleeding edge of Ren'Py development. This may have the latest features, or might not run at all.\")\n\ndefault allow_repair_update = False\n\n# The url used for the update, if confirmed.\ndefault update_url = None\n\nscreen update_channel(channels):\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has viewport:\n                scrollbars \"vertical\"\n                mousewheel True\n\n            has vbox\n\n            label _(\"Select Update Channel\")\n\n            add HALF_SPACER\n\n            hbox:\n                frame:\n                    style \"l_indent\"\n                    xfill True\n\n                    has vbox\n\n                    text _(\"The update channel controls the version of Ren'Py the updater will download.\")\n\n                    for c in channels:\n\n                        if c[\"split_version\"] != list(renpy.version_tuple) or allow_repair_update:\n                            $ action = [ SetField(persistent, \"has_update\", None),\n                                         SetField(persistent, \"last_update_check\", None),\n                                         SetVariable(\"update_url\", c[\"url\"]),\n                                         Jump(\"confirm_update\") ]\n\n                            if c[\"channel\"].startswith(\"Release\"):\n                                $ current = _(\"• {a=https://www.renpy.org/doc/html/changelog.html}View change log{/a}\")\n                            elif c[\"channel\"].startswith(\"Prerelease\"):\n                                $ current = _(\"• {a=https://www.renpy.org/dev-doc/html/changelog.html}View change log{/a}\")\n                            else:\n                                $ current = \"\"\n\n                        else:\n                            $ action = None\n                            $ current = _(\"• This version is installed and up-to-date.\")\n\n                        add SPACER\n\n                        hbox:\n                            spacing 7\n                            textbutton c[\"channel\"] action action\n\n                        add HALF_SPACER\n\n                        $ date = _strftime(__(\"%B %d, %Y\"), time.localtime(c[\"timestamp\"]))\n                        $ pretty = c[\"pretty_version\"]\n\n                        text \"[date] • [pretty] [current!t]\" style \"l_small_text\"\n\n                        add HALF_SPACER\n\n                        text c[\"description\"] style \"l_small_text\"\n\n    textbutton _(\"Cancel\") action Jump(\"front_page\") style \"l_left_button\"\n\nscreen updater:\n\n    frame:\n        style \"l_root\"\n\n        frame:\n            style_group \"l_info\"\n\n            has vbox\n\n            if u.state == u.ERROR:\n                text _(\"An error has occurred:\")\n            elif u.state == u.CHECKING:\n                text _(\"Checking for updates.\")\n            elif u.state == u.UPDATE_NOT_AVAILABLE:\n                text _(\"Ren'Py is up to date.\")\n            elif u.state == u.UPDATE_AVAILABLE:\n                text _(\"[u.version] is now available. Do you want to install it?\")\n            elif u.state == u.PREPARING:\n                text _(\"Preparing to download the update.\")\n            elif u.state == u.DOWNLOADING:\n                text _(\"Downloading the update.\")\n            elif u.state == u.UNPACKING:\n                text _(\"Unpacking the update.\")\n            elif u.state == u.FINISHING:\n                text _(\"Finishing up.\")\n            elif u.state == u.DONE:\n                text _(\"The update has been installed. Ren'Py will restart.\")\n            elif u.state == u.DONE_NO_RESTART:\n                text _(\"The update has been installed.\")\n            elif u.state == u.CANCELLED:\n                text _(\"The update was cancelled.\")\n\n            if u.message is not None:\n                add SPACER\n                text \"[u.message!q]\"\n\n            if u.progress is not None:\n                add SPACER\n\n                frame:\n                    style \"l_progress_frame\"\n\n                    bar:\n                        range 1.0\n                        value (u.progress or 0.0)\n                        style \"l_progress_bar\"\n\n        label _(\"Ren'Py Update\") style \"l_info_label\"\n\n    if u.can_cancel:\n        textbutton _(\"Cancel\") action u.cancel style \"l_left_button\"\n\n    if u.can_proceed:\n        textbutton _(\"Proceed\") action u.proceed style \"l_right_button\"\n\ninit python:\n\n    def fetch_update_channels(quiet=True):\n\n        if not quiet:\n            interface.processing(_(\"Fetching the list of update channels\"))\n\n        import requests\n\n        url = CHANNELS_URL + \"?version=\" + \".\".join(str(i) for i in version_tuple)\n\n        if not quiet:\n            with interface.error_handling(_(\"downloading the list of update channels\")):\n                channels = requests.get(url, proxies=renpy.proxies).json()[\"releases\"]\n        else:\n            channels = requests.get(url, proxies=renpy.proxies).json()[\"releases\"]\n\n        persistent.has_update = False\n\n        for chan in channels:\n            if chan[\"channel\"] == \"Release\":\n                if chan[\"split_version\"] > list(renpy.version_tuple):\n                    persistent.has_update = True\n                break\n\n        return channels",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "update",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "$ update_channels = fetch_update_channels(quiet…",
+          "code": "$ update_channels = fetch_update_channels(quiet=False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "call screen update_channel(update_channels) nop…",
+          "code": "call screen update_channel(update_channels) nopredict"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "confirm_update",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "$ interface.info(_(\"Updating while Ren'Py games…",
+          "code": "$ interface.info(_(\"Updating while Ren'Py games are running on this computer can cause problems. Please close all Ren'Py games before proceeding.\"), cancel=Jump(\"front_page\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "title": "$ renpy.run(updater.Update(update_url, simulate…",
+          "code": "$ renpy.run(updater.Update(update_url, simulate=UPDATE_SIMULATE, public_key=PUBLIC_KEY, confirm=False, force=allow_repair_update, prefer_rpu=persistent.prefer_rpu))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "update",
+      "confirm_update"
+    ],
+    "codeNodeCount": 4
+  },
+  "newCharacters": []
+}

@@ -1,0 +1,2915 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\tutorial_screens.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "################################################################################\n# Stats screen.\n#\n# This displays RPG-like statistics.\n################################################################################\ndefault player_hp = 15\n\ndefault player_hp_max = 42\n\ndefault eileen_hp = 100\n\ndefault eileen_hp_max = 100\n\ndefault player_lv = 4\n\ndefault eileen_lv = 99\n\n# This screen displays a single stat.\nscreen single_stat(name, hp, hp_max, lv, xalign):\n\n    frame:\n        xalign xalign\n\n        vbox:\n            spacing 5\n\n            hbox:\n                text \"[name!t]\" min_width 220\n                text _(\" Lv. [lv]\")\n\n            hbox:\n                text _(\"HP\"):\n                    min_width 40\n                    yalign 0.5\n\n                bar:\n                    value AnimatedValue(hp, hp_max, 1.0)\n                    xmaximum 180\n                    ysize 26\n\n\n                text \" [hp]/[hp_max]\":\n                    yalign 0.5\n\n# This screen uses single_stat to display two stats at once.\nscreen stats():\n    use single_stat(_(\"Player\"), player_hp, player_hp_max, player_lv, 0.0)\n    use single_stat(_(\"Eileen\"), eileen_hp, eileen_hp_max, eileen_lv, 1.0)\n\n################################################################################\n# Day picker\n#\n# This code displays a day picker, including statistics and a way of choosing\n# an action for each period of the day.\n################################################################################\n# This constant defines the periods in the day.\ndefine day_periods = [ _('Morning'), _('Afternoon'), _('Evening') ]\n\n# This constant defines what to do in each period.\ndefine day_choices = [ _('Study'), _('Exercise'), _('Eat'), _('Drink'), _('Be Merry') ]\n\n# This is a dictionary mapping a period to a\ndefault day_plan = {\n    'Morning' : 'Eat',\n    'Afternoon' : 'Drink',\n    'Evening' : 'Be Merry'\n    }\n\n# These variables display statistics to the player.\ndefault stat_strength = 10\n\ndefault stat_intelligence = 25\n\ndefault stat_moxie = 100\n\ndefault stat_chutzpah = 75\n\n# These styles are used to style the various stats.\nstyle stat_text is default:\n    min_width 200\n    textalign 1.0\n    yalign 0.5\n\nstyle stat_hbox is hbox:\n    spacing 10\n\nstyle stat_vbox:\n    spacing 5\n\n# This is the day planner screen. It displays the\nscreen day_planner():\n\n    # This vbox organizes everything.\n    vbox:\n\n        spacing 5\n\n        # A frame containing all the stats.\n        frame:\n            style_prefix \"stat\"\n            xpadding 150\n            xfill True\n\n            vbox:\n\n                hbox:\n                    text _(\"Strength\")\n                    bar value StaticValue(stat_strength, 100)\n\n                hbox:\n                    text _(\"Intelligence\")\n                    bar value StaticValue(stat_strength, 100)\n\n                hbox:\n                    text _(\"Moxie\")\n                    bar value StaticValue(stat_strength, 100)\n\n                hbox:\n                    text _(\"Chutzpah\")\n                    bar value StaticValue(stat_strength, 100)\n\n\n        # A grid of three frames, one for each of the periods in the day.\n        grid 3 1:\n\n            spacing 5\n            xfill True\n\n            for p in day_periods:\n\n                frame:\n                    xfill True\n\n                    vbox:\n                        label p\n\n                        null height 5\n\n                        for i in day_choices:\n                            textbutton i action SetDict(day_plan, p, i)\n\n        # This is a grid containing two empty space and the done button,\n        # so everything lines up.\n        grid 3 1:\n            xfill True\n            spacing 5\n\n            null\n\n            frame:\n                textbutton _(\"Done\"):\n                    action Return(True)\n                    xfill True\n\n                    text_xalign 0.5\n\n            null",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "tutorial_screens",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Screens are the most powerful part of Ren'Py. Screens let you customize the out-of-game interface, and create new in-game interface components.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "screens_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "promptText": "What would you like to know about screens?",
+          "speakerId": "imp_char1",
+          "options": [
+            {
+              "id": "c1_5_o1",
+              "text": "What screens can do."
+            },
+            {
+              "id": "c1_5_o2",
+              "text": "How to show screens."
+            },
+            {
+              "id": "c1_5_o3",
+              "text": "Passing parameters to screens."
+            },
+            {
+              "id": "c1_5_o4",
+              "text": "Screen properties."
+            },
+            {
+              "id": "c1_5_o5",
+              "text": "Special screen statements."
+            },
+            {
+              "id": "c1_5_o6",
+              "text": "Using other screens."
+            },
+            {
+              "id": "c1_5_o7",
+              "text": "That's it."
+            }
+          ]
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "call",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "screens_demo"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "screens_showing"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "call",
+        "position": {
+          "x": 1580,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "screens_parameters"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "call",
+        "position": {
+          "x": 1880,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "screens_properties"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "call",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "targetLabel": "screens_control"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "targetLabel": "screen_use"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "targetLabel": "screens_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "labelName": "screens_demo",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Screens are how we create the user interface in Ren'Py. With the exception of images and transitions, everything you see comes from a screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When I'm speaking to you, I'm using the 'say' screen. It's responsible for taking dialogue and presenting it to the player.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "choice",
+        "position": {
+          "x": 980,
+          "y": 925
+        },
+        "data": {
+          "promptText": "And when the menu statement displays an in-game choice, the 'choice' screen is used. Got it?",
+          "speakerId": "imp_char1",
+          "options": [
+            {
+              "id": "c1_17_o1",
+              "text": "Yes."
+            },
+            {
+              "id": "c1_17_o2",
+              "text": "I do."
+            }
+          ]
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Text input uses the 'input' screen, NVL mode uses the 'nvl' screen, and so on.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "More than one screen can be displayed at once. For example, the buttons at the bottom - Back, History, Skip, and so on - are all displayed by a quick_menu screen that's shown all of the time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 925
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are a lot of special screens, like 'main_menu', 'load', 'save', and 'preferences'. Rather than list them all here, I'll {a=https://www.renpy.org/doc/html/screen_special.html}send you to the documentation{/a}.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In a newly created project, all these screens live in screens.rpy. You can edit that file in order to change them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You aren't limited to these screens either. In Ren'Py, you can make your own screens, and use them for your game's interface.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1100
+        },
+        "data": {
+          "title": "$ player_hp = 15",
+          "code": "$ player_hp = 15"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1100
+        },
+        "data": {
+          "title": "show screen stats",
+          "code": "show screen stats"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1100
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1100
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For example, in an RPG like visual novel, a screen can display the player's statistics.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1100
+        },
+        "data": {
+          "title": "$ player_hp = 42",
+          "code": "$ player_hp = 42"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1275
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Which reminds me, I should probably heal you.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1275
+        },
+        "data": {
+          "title": "hide screen stats",
+          "code": "hide screen stats"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1275
+        },
+        "data": {
+          "title": "show screen day_planner",
+          "code": "show screen day_planner"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1275
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1275
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Complex screens can be the basis of whole game mechanics. A stats screen like this can be the basis of dating and life-sims.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1275
+        },
+        "data": {
+          "title": "hide screen day_planner",
+          "code": "hide screen day_planner"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1275
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1450
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While screens might be complex, they're really just the result of a lot of simple parts working together to make something larger than all of them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 1450
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1765
+        },
+        "data": {
+          "labelName": "screens_showing",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1765
+        },
+        "data": {
+          "title": "example large noshow:",
+          "code": "example large noshow:\n    screen simple_screen():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text _(\"This is a screen.\")\n                textbutton _(\"Okay\"):\n                    action Return(True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1765
+        },
+        "data": {
+          "title": "e \"Here's an example of a very simple screen. T…",
+          "code": "e \"Here's an example of a very simple screen. The screen statement is used to tell Ren'Py this is a screen, and its name is simple_screen.\" id screens_showing_1b51e9a4"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Inside the screen statement, lines introduces displayables such as frame, vbox, text, and textbutton; or properties like action, xalign, and ypos.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1765
+        },
+        "data": {
+          "title": "show screen simple_screen",
+          "code": "show screen simple_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1765
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1765
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I'll work from the inside out to describe the statements. But first, I'll show the screen so you can see it in action.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The text statement is used to display the text provided.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The textbutton statement introduces a button that can be clicked. When the button is clicked, the provided action is run.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Both are inside a vbox, which means vertical box, statement - that places the text on top of the button.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1940
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And that is inside a frame that provides the background and borders. The frame has an at property that takes a transform giving its position.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_48",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1940
+        },
+        "data": {
+          "title": "hide screen simple_screen",
+          "code": "hide screen simple_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_49",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1940
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_50",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1940
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_51",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are a trio of statements that are used to display screens.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_52",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2115
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show screen simple_screen\n\n    e \"The first is the show screen statement, which displays a screen and lets Ren'Py keep going.\"\n\n    e \"The screen will stay shown until it is hidden.\"\n\n    hide screen simple_screen\n\n    e \"Hiding a screen is done with the hide screen statement.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_53",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2115
+        },
+        "data": {
+          "title": "show example call_screen",
+          "code": "show example call_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_54",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The call screen statement stops Ren'Py from executing script until the screen either returns a value, or jumps the script somewhere else.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_55",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Since we can't display dialogue at the same time, you'll have to click 'Okay' to continue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_56",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2115
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_57",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2115
+        },
+        "data": {
+          "title": "example call_screen hide:",
+          "code": "example call_screen hide:\n    call screen simple_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_58",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When a call screen statement ends, the screen is automatically hidden.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_59",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Generally, you use show screen to show overlays that are up all the time, and call screen to show screens the player interacts with for a little while.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_60",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 2290
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_61",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2605
+        },
+        "data": {
+          "labelName": "screens_parameters",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_62",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2605
+        },
+        "data": {
+          "title": "example large noshow:",
+          "code": "example large noshow:\n    screen parameter_screen(message, okay=Return(True), cancel=Return(False)):\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text \"[message!t]\"\n                textbutton _(\"Okay\"):\n                    action okay\n                textbutton _(\"Cancel\"):\n                    action cancel"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_63",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2605
+        },
+        "data": {
+          "title": "example hide show_parameter_screen:",
+          "code": "example hide show_parameter_screen:\n    show screen parameter_screen(_(\"Hello, world.\"), cancel=Notify(_(\"You can't cancel this.\")))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_64",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2605
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_65",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2605
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here's an example of a screen that takes three parameters. The message parameter is a message to show, while the okay and cancel actions are run when the appropriate button is chosen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_66",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2605
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "While the message parameter always has to be supplied, the okay and cancel parameters have default values that are used if no argument is given.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_67",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2605
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Each parameter is a variable that is defined inside the screen. Inside the screen, these variables take priority over those used in the rest of Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_68",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2780
+        },
+        "data": {
+          "title": "show example show_parameter_screen",
+          "code": "show example show_parameter_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_69",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When a screen is shown, arguments can be supplied for each of the parameters. Arguments can be given by position or by name.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_70",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2780
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show screen parameter_screen(_(\"Shiro was here.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_71",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_72",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Parameters let us change what a screen displays, simply by re-showing it with different arguments.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2780
+        },
+        "data": {
+          "title": "hide screen parameter_screen",
+          "code": "hide screen parameter_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_74",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_75",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2955
+        },
+        "data": {
+          "title": "show example call_parameter_screen",
+          "code": "show example call_parameter_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_76",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The call screen statement can also take arguments, much like show screen does.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_77",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2955
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_78",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2955
+        },
+        "data": {
+          "title": "example hide call_parameter_screen:",
+          "code": "example hide call_parameter_screen:\n    call screen parameter_screen(_(\"Click either button to continue.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_79",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 2955
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_80",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3270
+        },
+        "data": {
+          "labelName": "screens_properties",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_81",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3270
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "There are a few properties that can be applied to a screen itself.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_82",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3270
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen modal_example():\n        modal True\n\n        frame:\n            xalign 0.5 ypos 50\n            textbutton _(\"Close This Screen\"):\n                 action Hide(\"modal_example\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_83",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3270
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the modal property is true, you can't interact with things beneath the screen. You'll have to click 'Close This Screen' before you can continue.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_84",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3270
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    screen a_tag_screen():\n        tag tag_screen\n\n        frame:\n            xalign 0.33 ypos 50\n            text _(\"A Tag Screen\")\n\n    screen b_tag_screen():\n        tag tag_screen\n\n        frame:\n            xalign 0.66 ypos 50\n            text _(\"B Tag Screen\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_85",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3270
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When a screen has the tag property, it's treated like the tag part of an image name. Here, I'm showing a_tag_screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_86",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3270
+        },
+        "data": {
+          "title": "show screen b_tag_screen",
+          "code": "show screen b_tag_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_87",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3445
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When I show b_tag_screen, it replaces a_tag_screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_88",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3445
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This is useful in the game and main menus, where you want the load screen to replace the preferences screen. By default, all those screens have tag menu.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_89",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3445
+        },
+        "data": {
+          "title": "show eileen concerned",
+          "code": "show eileen concerned"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_90",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3445
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "For some reason, tag takes a name, and not an expression. It's too late to change it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_91",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3445
+        },
+        "data": {
+          "title": "show eileen happy",
+          "code": "show eileen happy"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_92",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3445
+        },
+        "data": {
+          "title": "with None",
+          "code": "with None"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_93",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3445
+        },
+        "data": {
+          "title": "hide screen b_tag_screen",
+          "code": "hide screen b_tag_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_94",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3620
+        },
+        "data": {
+          "title": "example noshow:",
+          "code": "example noshow:\n    screen zorder_100_screen():\n        zorder 100\n        frame:\n            xalign 0.5 xoffset 50 ypos 70\n            text \"Zorder 100\"\n\n    screen zorder_0_screen():\n        frame:\n            xalign 0.5 ypos 50\n            text \"Zorder 0\"\n\n    show screen zorder_100_screen\n    show screen zorder_0_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_95",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3620
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_96",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3620
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The zorder property controls the order in which screens overlap each other. The larger the zorder number, the closer the screen is to the player.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_97",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3620
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By default, a screen has a zorder of 0. When two screens have the same zorder number, the screen that is shown second is closer to the player.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_98",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3620
+        },
+        "data": {
+          "title": "hide screen zorder_100_screen",
+          "code": "hide screen zorder_100_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_99",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3620
+        },
+        "data": {
+          "title": "hide screen zorder_0_screen",
+          "code": "hide screen zorder_0_screen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_100",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3620
+        },
+        "data": {
+          "title": "example nohide:",
+          "code": "example nohide:\n\n    screen variant_screen():\n        variant \"small\"\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"You're on a small device.\")\n\n    screen variant_screen():\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"You're not on a small device.\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_101",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The variant property selects a screen based on the properties of the device it's running on.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_102",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "In this example, the first screen will be used for small devices like telephones, and the other screen will be used for tablets and computers.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_103",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3795
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    screen style_prefix_screen():\n        style_prefix \"red\"\n\n        frame:\n            xalign 0.5 ypos 50\n            text _(\"This text is red.\")\n\n    style red_frame:\n        background \"#440000d9\"\n\n    style red_text:\n        color \"#ffc0c0\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_104",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Finally, the style_prefix property specifies a prefix that's applied to the styles in the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_105",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the 'red' prefix is given, the frame gets the 'red_frame' style, and the text gets the 'red_text' style.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_106",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "This can save a lot of typing when styling screens with many displayables in them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_107",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3795
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_108",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 3970
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_109",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 4285
+        },
+        "data": {
+          "labelName": "warp_screen_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_110",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4285
+        },
+        "data": {
+          "title": "$ renpy.pop_call()",
+          "code": "$ renpy.pop_call()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_111",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 4285
+        },
+        "data": {
+          "targetLabel": "screen_displayables"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_112",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 4600
+        },
+        "data": {
+          "labelName": "screens_control",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_113",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4600
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The screen language has a few statements that do things other than show displayables. If you haven't seen the section on {a=jump:warp_screen_displayables}Screen Displayables{/a} yet, you might want to check it out, then come back here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_114",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4600
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen single_python_screen():\n\n        $ message = _(\"Hello, World.\")\n\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text \"[message!t]\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_115",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4600
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The python statement works just about the same way it does in the script. A single line of Python is introduced with a dollar sign. This line is run each time the screen updates.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_116",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4600
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    screen block_python_screen():\n\n        python:\n            message1 = _(\"Hello, World.\")\n            message2 = _(\"It's good to meet you.\")\n\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text \"[message1!t]\"\n                text \"[message2!t]\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_117",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4600
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Similarly, the python statement introduces an indented block of python statements. But there is one big difference in Python in screens and Python in scripts.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_118",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4600
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The Python you use in screens isn't allowed to have side effects. That means that it can't do things like change the value of a variable.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_119",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4775
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The reason for this is that Ren'Py will run a screen, and the Python in it, during screen prediction.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_120",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4775
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen default_screen():\n\n        default n = 0\n\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text \"n = [n]\"\n                textbutton _(\"Increase\") action SetScreenVariable(\"n\", n + 1)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_121",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4775
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The default statement lets you set the value of a screen variable the first time the screen runs. This value can be changed with the SetScreenVariable and ToggleScreenVariable actions.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_122",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4775
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The default statement differs from the Python statement in that it is only run once. Python runs each time the screen updates, and hence the variable would never change value.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_123",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4775
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen if_screen():\n\n        default n = 0\n\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                if n > 2:\n                    text \"n = [n]\" color \"#cfc\"\n                else:\n                    text \"n = [n]\" color \"#fcc\"\n\n                textbutton _(\"Increase\") action SetScreenVariable(\"n\", n + 1)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_124",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4775
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The if statement works like it does in script, running one block if the condition is true and another if the condition is false.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_125",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4775
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen for_screen():\n\n        $ landings = [ _(\"Earth\"), _(\"Moon\"), _(\"Mars\") ]\n\n        frame:\n            xalign 0.5 ypos 50\n\n            vbox:\n                for i in landings:\n                    textbutton \"[i!t]\" action Return(i)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_126",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4950
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The for statement takes a list of values, and iterates through them, running the block inside the for loop with the variable bound to each list item.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_127",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4950
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen on_key_screen():\n\n        frame:\n            xalign 0.5 ypos 50\n\n            text _(\"Now press 'a'.\")\n\n        on \"show\" action Notify(_(\"The screen was just shown.\"))\n\n        key \"a\" action Notify(_(\"You pressed the 'a' key.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_128",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4950
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The on and key statements probably only make sense at the top level of the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_129",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4950
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The on statement makes the screen run an action when an event occurs. The 'show' event happens when the screen is first shown, and the 'hide' event happens when it is hidden.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_130",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4950
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The key event runs an event when a key is pressed.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_131",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4950
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_132",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 4950
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_133",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 5440
+        },
+        "data": {
+          "labelName": "screen_use",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_134",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5440
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The screen language use statement lets you include a screen inside another. This can be useful to prevent duplication inside screens.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_135",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5440
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen duplicate_stats():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                text _(\"Health\") xalign 0.5\n                bar value StaticValue(90, 100) xalign 0.5 xsize 250\n\n                null height 15\n\n                text _(\"Magic\") xalign 0.5\n                bar value StaticValue(42, 100) xalign 0.5 xsize 250"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_136",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5440
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Take for example this screen, which shows two stat entries. There's already a lot of duplication there, and if we had more stats, there would be more.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_137",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5440
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen using_stats():\n        frame:\n            xalign 0.5 ypos 50\n            vbox:\n                use stat(_(\"Health\"), 90)\n                null height 15\n                use stat(_(\"Magic\"), 42)\n\n    screen stat(name, amount):\n\n        text name xalign 0.5\n        bar value StaticValue(amount, 100) xalign 0.5 xsize 250"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_138",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5440
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Here, we moved the statements that show the text and bar into a second screen, and the use statement includes that screen in the first one.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_139",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5440
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The name and amount of the stat are passed in as arguments to the screen, just as is done in the call screen statement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_140",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5615
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "By doing it this way, we control the amount of duplication, and can change the stat in one place.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_141",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5615
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n\n    screen transclusion_example():\n\n        use boilerplate():\n            text _(\"There's not much left to see.\")\n\n    screen boilerplate():\n        frame:\n            xalign 0.5 ypos 50\n\n            vbox:\n                transclude"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_142",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5615
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The transclude statement goes one step further, by letting the use statement take a block of screen language statements.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_143",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5615
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When the included screen reaches the transclude statement it is replaced with the block from the use statement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_144",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5615
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The boilerplate screen is included in the first one, and the text from the first screen is transcluded into the boilerplate screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_145",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5615
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Use and transclude are complex, but very powerful. If you think about it, 'use boilerplate' is only one step removed from writing your own Screen Language statement.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_146",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5615
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_147",
+        "type": "end",
+        "position": {
+          "x": 80,
+          "y": 5790
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o1",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o2",
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o3",
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o4",
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o5",
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o6",
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_5",
+        "sourceHandle": "opt-c1_5_o7",
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o1",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o2",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_43",
+        "sourceHandle": null,
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_44",
+        "sourceHandle": null,
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_45",
+        "sourceHandle": null,
+        "target": "c1_46"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_57",
+        "sourceHandle": null,
+        "target": "c1_58"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_70",
+        "sourceHandle": null,
+        "target": "c1_71"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_78",
+        "sourceHandle": null,
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_89",
+        "sourceHandle": null,
+        "target": "c1_90"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_106",
+        "sourceHandle": null,
+        "target": "c1_107"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_80",
+        "sourceHandle": null,
+        "target": "c1_81"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e116",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e117",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e118",
+        "source": "c1_119",
+        "sourceHandle": null,
+        "target": "c1_120"
+      },
+      {
+        "id": "c1_e119",
+        "source": "c1_120",
+        "sourceHandle": null,
+        "target": "c1_121"
+      },
+      {
+        "id": "c1_e120",
+        "source": "c1_121",
+        "sourceHandle": null,
+        "target": "c1_122"
+      },
+      {
+        "id": "c1_e121",
+        "source": "c1_122",
+        "sourceHandle": null,
+        "target": "c1_123"
+      },
+      {
+        "id": "c1_e122",
+        "source": "c1_123",
+        "sourceHandle": null,
+        "target": "c1_124"
+      },
+      {
+        "id": "c1_e123",
+        "source": "c1_124",
+        "sourceHandle": null,
+        "target": "c1_125"
+      },
+      {
+        "id": "c1_e124",
+        "source": "c1_125",
+        "sourceHandle": null,
+        "target": "c1_126"
+      },
+      {
+        "id": "c1_e125",
+        "source": "c1_126",
+        "sourceHandle": null,
+        "target": "c1_127"
+      },
+      {
+        "id": "c1_e126",
+        "source": "c1_127",
+        "sourceHandle": null,
+        "target": "c1_128"
+      },
+      {
+        "id": "c1_e127",
+        "source": "c1_128",
+        "sourceHandle": null,
+        "target": "c1_129"
+      },
+      {
+        "id": "c1_e128",
+        "source": "c1_129",
+        "sourceHandle": null,
+        "target": "c1_130"
+      },
+      {
+        "id": "c1_e129",
+        "source": "c1_130",
+        "sourceHandle": null,
+        "target": "c1_131"
+      },
+      {
+        "id": "c1_e130",
+        "source": "c1_131",
+        "sourceHandle": null,
+        "target": "c1_132"
+      },
+      {
+        "id": "c1_e131",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      },
+      {
+        "id": "c1_e132",
+        "source": "c1_134",
+        "sourceHandle": null,
+        "target": "c1_135"
+      },
+      {
+        "id": "c1_e133",
+        "source": "c1_135",
+        "sourceHandle": null,
+        "target": "c1_136"
+      },
+      {
+        "id": "c1_e134",
+        "source": "c1_136",
+        "sourceHandle": null,
+        "target": "c1_137"
+      },
+      {
+        "id": "c1_e135",
+        "source": "c1_137",
+        "sourceHandle": null,
+        "target": "c1_138"
+      },
+      {
+        "id": "c1_e136",
+        "source": "c1_138",
+        "sourceHandle": null,
+        "target": "c1_139"
+      },
+      {
+        "id": "c1_e137",
+        "source": "c1_139",
+        "sourceHandle": null,
+        "target": "c1_140"
+      },
+      {
+        "id": "c1_e138",
+        "source": "c1_140",
+        "sourceHandle": null,
+        "target": "c1_141"
+      },
+      {
+        "id": "c1_e139",
+        "source": "c1_141",
+        "sourceHandle": null,
+        "target": "c1_142"
+      },
+      {
+        "id": "c1_e140",
+        "source": "c1_142",
+        "sourceHandle": null,
+        "target": "c1_143"
+      },
+      {
+        "id": "c1_e141",
+        "source": "c1_143",
+        "sourceHandle": null,
+        "target": "c1_144"
+      },
+      {
+        "id": "c1_e142",
+        "source": "c1_144",
+        "sourceHandle": null,
+        "target": "c1_145"
+      },
+      {
+        "id": "c1_e143",
+        "source": "c1_145",
+        "sourceHandle": null,
+        "target": "c1_146"
+      },
+      {
+        "id": "c1_e144",
+        "source": "c1_146",
+        "sourceHandle": null,
+        "target": "c1_147"
+      },
+      {
+        "id": "c1_e145",
+        "source": "c1_133",
+        "sourceHandle": null,
+        "target": "c1_134"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "tutorial_screens",
+      "screens_menu",
+      "screens_demo",
+      "screens_showing",
+      "screens_parameters",
+      "screens_properties",
+      "warp_screen_displayables",
+      "screens_control",
+      "screen_use"
+    ],
+    "codeNodeCount": 58
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

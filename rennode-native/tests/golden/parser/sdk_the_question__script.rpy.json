@@ -1,0 +1,2397 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\the_question\\game\\script.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Declare characters used by this game.\ndefine s = Character(_(\"Sylvie\"), color=\"#c8ffc8\")\n\ndefine m = Character(_(\"Me\"), color=\"#c8c8ff\")\n\n# This is a variable that is True if you've compared a VN to a book, and False\n# otherwise.\ndefault book = False",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "start",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# The game starts here."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "play music \"illurock.opus\"",
+          "code": "play music \"illurock.opus\""
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Start by playing some music."
+        ]
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "scene bg lecturehall",
+          "code": "scene bg lecturehall"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's only when I hear the sounds of shuffling feet and supplies being put away that I realize that the lecture's over.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Professor Eileen's lectures are usually interesting, but today I just couldn't concentrate on it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I've had a lot of other thoughts on my mind...thoughts that culminate in a question.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's a question that I've been meaning to ask a certain someone.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "scene bg uni",
+          "code": "scene bg uni"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "speakerId": null,
+          "text": "When we come out of the university, I spot her right away.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 295
+        },
+        "data": {
+          "title": "show sylvie green normal",
+          "code": "show sylvie green normal"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 295
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 295
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I've known Sylvie since we were kids. She's got a big heart and she's always been a good friend to me.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 470
+        },
+        "data": {
+          "speakerId": null,
+          "text": "But recently... I've felt that I want something more.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 470
+        },
+        "data": {
+          "speakerId": null,
+          "text": "More than just talking, more than just walking home together when our classes end.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 470
+        },
+        "data": {
+          "promptText": "As soon as she catches my eye, I decide...",
+          "speakerId": null,
+          "options": [
+            {
+              "id": "c1_17_o1",
+              "text": "To ask her right away."
+            },
+            {
+              "id": "c1_17_o2",
+              "text": "To ask her later."
+            }
+          ]
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 470
+        },
+        "data": {
+          "targetLabel": "rightaway"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 470
+        },
+        "data": {
+          "targetLabel": "later"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 785
+        },
+        "data": {
+          "labelName": "rightaway",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 785
+        },
+        "data": {
+          "title": "show sylvie green smile",
+          "code": "show sylvie green smile"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Hi there! How was class?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Good...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 785
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I can't bring myself to admit that it all went in one ear and out the other.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Are you going home now? Wanna walk back with me?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Sure!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 960
+        },
+        "data": {
+          "title": "scene bg meadow",
+          "code": "scene bg meadow"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 960
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 960
+        },
+        "data": {
+          "speakerId": null,
+          "text": "After a short while, we reach the meadows just outside the neighborhood where we both live.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 960
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's a scenic view I've grown used to. Autumn is especially beautiful here.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 960
+        },
+        "data": {
+          "speakerId": null,
+          "text": "When we were children, we played in these meadows a lot, so they're full of memories.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 960
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Hey... Umm...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 960
+        },
+        "data": {
+          "title": "show sylvie green smile",
+          "code": "show sylvie green smile"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1135
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_35",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": null,
+          "text": "She turns to me and smiles. She looks so welcoming that I feel my nervousness melt away.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I'll ask her...!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_37",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Ummm... Will you...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_38",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Will you be my artist for a visual novel?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_39",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1135
+        },
+        "data": {
+          "title": "show sylvie green surprised",
+          "code": "show sylvie green surprised"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_40",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1135
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Silence.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_41",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1310
+        },
+        "data": {
+          "speakerId": null,
+          "text": "She looks so shocked that I begin to fear the worst. But then...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_42",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1310
+        },
+        "data": {
+          "title": "show sylvie green smile",
+          "code": "show sylvie green smile"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_43",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 1310
+        },
+        "data": {
+          "promptText": "Sure, but what's a \"visual novel?\"",
+          "speakerId": "imp_char1",
+          "options": [
+            {
+              "id": "c1_43_o1",
+              "text": "It's a videogame."
+            },
+            {
+              "id": "c1_43_o2",
+              "text": "It's an interactive book."
+            }
+          ]
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_44",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1310
+        },
+        "data": {
+          "targetLabel": "game"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_45",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1310
+        },
+        "data": {
+          "targetLabel": "book"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_46",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1625
+        },
+        "data": {
+          "labelName": "game",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_47",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "It's a kind of videogame you can play on your computer or a console.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_48",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Visual novels tell a story with pictures and music.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_49",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Sometimes, you also get to make choices that affect the outcome of the story.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_50",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "So it's like those choose-your-adventure books?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_51",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Exactly! I've got lots of different ideas that I think would work.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_52",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1625
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "And I thought maybe you could help me...since I know how you like to draw.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_53",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "It'd be hard for me to make a visual novel alone.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_54",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1800
+        },
+        "data": {
+          "title": "show sylvie green normal",
+          "code": "show sylvie green normal"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_55",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Well, sure! I can try. I just hope I don't disappoint you.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_56",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1800
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "You know you could never disappoint me, Sylvie.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_57",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1800
+        },
+        "data": {
+          "targetLabel": "marry"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_58",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2115
+        },
+        "data": {
+          "labelName": "book",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_59",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2115
+        },
+        "data": {
+          "title": "$ book = True",
+          "code": "$ book = True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_60",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "It's like an interactive book that you can read on a computer or a console.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_61",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2115
+        },
+        "data": {
+          "title": "show sylvie green surprised",
+          "code": "show sylvie green surprised"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_62",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Interactive?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_63",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "You can make choices that lead to different events and endings in the story.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_64",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2115
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "So where does the \"visual\" part come in?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_65",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Visual novels have pictures and even music, sound effects, and sometimes voice acting to go along with the text.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_66",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2290
+        },
+        "data": {
+          "title": "show sylvie green smile",
+          "code": "show sylvie green smile"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_67",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I see! That certainly sounds like fun. I actually used to make webcomics way back when, so I've got lots of story ideas.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_68",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "That's great! So...would you be interested in working with me as an artist?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_69",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2290
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I'd love to!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_70",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 2290
+        },
+        "data": {
+          "targetLabel": "marry"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_71",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2605
+        },
+        "data": {
+          "labelName": "marry",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_72",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 2605
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2605
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_74",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2605
+        },
+        "data": {
+          "speakerId": null,
+          "text": "And so, we become a visual novel creating duo.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_75",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2605
+        },
+        "data": {
+          "title": "scene bg club",
+          "code": "scene bg club"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_76",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2605
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_77",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2605
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Over the years, we make lots of games and have a lot of fun making them.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_78",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 2780
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "book"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_79",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Our first game is based on one of Sylvie's ideas, but afterwards I get to come up with stories of my own, too.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_80",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": null,
+          "text": "We take turns coming up with stories and characters and support each other to make some great games!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_81",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": null,
+          "text": "And one day...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_82",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2780
+        },
+        "data": {
+          "title": "show sylvie blue normal",
+          "code": "show sylvie blue normal"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_83",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_84",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2780
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Hey...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_85",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Yes?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_86",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2955
+        },
+        "data": {
+          "title": "show sylvie blue giggle",
+          "code": "show sylvie blue giggle"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_87",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Will you marry me?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_88",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "What? Where did this come from?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_89",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2955
+        },
+        "data": {
+          "title": "show sylvie blue surprised",
+          "code": "show sylvie blue surprised"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_90",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Come on, how long have we been dating?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_91",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2955
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "A while...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_92",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3130
+        },
+        "data": {
+          "title": "show sylvie blue smile",
+          "code": "show sylvie blue smile"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_93",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "These last few years we've been making visual novels together, spending time together, helping each other...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_94",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I've gotten to know you and care about you better than anyone else. And I think the same goes for you, right?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_95",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Sylvie...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_96",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3130
+        },
+        "data": {
+          "title": "show sylvie blue giggle",
+          "code": "show sylvie blue giggle"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_97",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3130
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "But I know you're the indecisive type. If I held back, who knows when you'd propose?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_98",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3130
+        },
+        "data": {
+          "title": "show sylvie blue normal",
+          "code": "show sylvie blue normal"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_99",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "So will you marry me?",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_100",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "Of course I will! I've actually been meaning to propose, honest!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_101",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "I know, I know.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_102",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "I guess... I was too worried about timing. I wanted to ask the right question at the right time.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_103",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 3305
+        },
+        "data": {
+          "title": "show sylvie blue giggle",
+          "code": "show sylvie blue giggle"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_104",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3305
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "You worry too much. If only this were a visual novel and I could pick an option to give you more courage!",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_105",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 3305
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_106",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3480
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_107",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": null,
+          "text": "We get married shortly after that.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_108",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Our visual novel duo lives on even after we're married...and I try my best to be more decisive.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_109",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Together, we live happily ever after even now.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_110",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3480
+        },
+        "data": {
+          "speakerId": null,
+          "text": "{b}Good Ending{/b}.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_111",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 3480
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_112",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3795
+        },
+        "data": {
+          "labelName": "later",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_113",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I can't get up the nerve to ask right now. With a gulp, I decide to ask her later.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_114",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 3795
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_115",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3795
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_116",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": null,
+          "text": "But I'm an indecisive person.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_117",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I couldn't ask her that day and I end up never being able to ask her.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_118",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3795
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I guess I'll never know the answer to my question now...",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_119",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3970
+        },
+        "data": {
+          "speakerId": null,
+          "text": "{b}Bad Ending{/b}.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_120",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 3970
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o1",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o2",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_43",
+        "sourceHandle": "opt-c1_43_o1",
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_43",
+        "sourceHandle": "opt-c1_43_o2",
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_60",
+        "sourceHandle": null,
+        "target": "c1_61"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_78",
+        "sourceHandle": "true",
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_79",
+        "sourceHandle": null,
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_78",
+        "sourceHandle": "false",
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_80",
+        "sourceHandle": null,
+        "target": "c1_81"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_89",
+        "sourceHandle": null,
+        "target": "c1_90"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_106",
+        "sourceHandle": null,
+        "target": "c1_107"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_108",
+        "sourceHandle": null,
+        "target": "c1_109"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_119",
+        "sourceHandle": null,
+        "target": "c1_120"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "start",
+      "rightaway",
+      "game",
+      "book",
+      "marry",
+      "later"
+    ],
+    "codeNodeCount": 31
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "s",
+      "codeId": "s",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    },
+    {
+      "id": "imp_char2",
+      "displayName": "m",
+      "codeId": "m",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

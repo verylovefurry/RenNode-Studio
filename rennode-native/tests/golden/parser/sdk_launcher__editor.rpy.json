@@ -1,0 +1,700 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\editor.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# Editor Support.\n#\n# This contains code for scanning for editors, and for allowing the user to\n# select an editor.\ninit 1 python in editor:\n\n    from store import Action, renpy, config, persistent\n    import store.project as project\n    import store.updater as updater\n    import store.interface as interface\n    import store.util as util\n    import store\n\n    import glob\n    import re\n    import traceback\n    import os\n    import os.path\n\n    # Should we set up the editor?\n    set_editor = \"RENPY_EDIT_PY\" not in os.environ\n\n    # A map from editor name to EditorInfo object.\n    editors = { }\n\n    class EditorInfo(object):\n        def __init__(self, filename):\n            # The path to the editor info file.\n            self.filename = filename\n\n            # The name of the editor.\n            self.name = os.path.basename(filename)[:-len(\".edit.py\")]\n\n            # The time the editor file was last modified. We use this\n            # to decide if we should update the editors mat when we\n            # have multiple versions of an editor in contention.\n            self.mtime = os.path.getmtime(filename)\n\n    def scan_editor(filename):\n        \"\"\"\n        Inserts an editor into editors if there isn't a newer\n        editor there already.\n        \"\"\"\n\n        ei = EditorInfo(filename)\n\n        if ei.name in editors:\n            if editors[ei.name].mtime >= ei.mtime:\n                return\n\n        editors[ei.name] = ei\n\n    def scan_all():\n        \"\"\"\n        Finds all *.edit.py files, and uses them to populate the list\n        of editors.\n        \"\"\"\n\n        editors.clear()\n\n        for d in [ config.renpy_base, persistent.projects_directory ]:\n            if d is None:\n                continue\n\n            if not os.path.isdir(d):\n                continue\n\n            for i in util.listdir(d):\n                i = os.path.join(d, i)\n                if not os.path.isdir(d):\n                    continue\n\n                for j in util.listdir(i):\n                    j = os.path.join(i, j)\n\n                    if j.endswith(\".edit.py\"):\n                        scan_editor(j)\n\n    ########################################################################\n\n    # A list of fancy_editor_info objects.\n    fancy_editors = [ ]\n\n    # The error message to display if an editor failed to start.\n    error_message = None\n\n    class FancyEditorInfo(object):\n        \"\"\"\n        Represents an editor in the selection screen. A FEI knows if the\n        editor is installed or not.\n        \"\"\"\n\n        def __init__(self, priority, name, description=None, dlc=None, dldescription=None, error_message=None, deprecated=False):\n            # The priority of the editor. Lower priorities will come later\n            # in the list.\n            self.priority = priority\n\n            # The name of the editor.\n            self.name = name\n\n            # Is the editor installed?\n            self.installed = name in editors\n\n            # The dlc needed to install the editor.\n            self.dlc = dlc\n\n            # A description of the editor.\n            self.description = description\n\n            # A description of the download.\n            self.dldescription = dldescription\n\n            # An error message to display if the editor failed to start.\n            self.error_message = error_message\n\n            # If the editor is considered deprecated for use with Ren'Py.\n            self.deprecated = deprecated\n\n\n    def vscode_path():\n        \"\"\"\n        Gets the path to VS Code for this platform.\n        \"\"\"\n\n        if renpy.windows:\n            return os.path.join(config.renpy_base, \"vscode/VSCode-win32-x64\")\n        elif renpy.macintosh:\n            return os.path.join(config.renpy_base, \"vscode/Visual Studio Code.app\")\n        else:\n            if renpy.arch == \"aarch64\":\n                arch = \"arm64\"\n            elif renpy.arch == \"armv7l\":\n                arch = \"arm\"\n            else:\n                arch = \"x64\"\n\n            return os.path.join(config.renpy_base, \"vscode/VSCode-linux-\" + arch)\n\n    def fancy_scan_editors():\n        \"\"\"\n        Creates the list of FancyEditorInfo objects.\n        \"\"\"\n\n        import platform\n\n        global fancy_editors\n\n        scan_all()\n\n        fei = fancy_editors = [ ]\n\n        # Visual Studio Code\n        AD1 = _(\"A modern editor with many extensions including advanced Ren'Py integration.\")\n        AD2 = _(\"A modern editor with many extensions including advanced Ren'Py integration.\\n{a=jump:reinstall_vscode}Upgrade Visual Studio Code to the latest version.{/a}\")\n\n        installed = os.path.exists(vscode_path())\n\n        e = FancyEditorInfo(\n            0,\n            _(\"Visual Studio Code\"),\n            AD2 if installed else AD2,\n            \"extension:vscode\",\n            _(\"Up to 110 MB download required.\"),\n            None)\n\n        e.installed = e.installed and installed\n\n        fei.append(e)\n\n        # Atom.\n        AD = _(\"Atom is deprecated and its bugs are known for corrupting games, using another editor is recommended.\")\n\n        if renpy.windows:\n            dlc = \"atom-windows\"\n            installed = os.path.exists(os.path.join(config.renpy_base, \"atom/atom-windows\"))\n        elif renpy.macintosh:\n            dlc = \"atom-mac\"\n            installed = os.path.exists(os.path.join(config.renpy_base, \"atom/Atom.app\"))\n        else:\n            dlc = \"atom-linux\"\n            installed = os.path.exists(os.path.join(config.renpy_base, \"atom/atom-linux-\" + platform.machine()))\n\n        if not (renpy.arch in [ \"aarch64\", \"armv7l\" ]):\n\n            e = FancyEditorInfo(\n                1,\n                _(\"Atom\"),\n                AD,\n                \"extension:atom\",\n                _(\"Up to 150 MB download required.\"),\n                None,\n                deprecated=True,\n                )\n\n            e.installed = e.installed and (installed or 'RENPY_ATOM' in os.environ)\n\n            fei.append(e)\n\n        # jEdit - Only present if it exists on system.\n        e = FancyEditorInfo(\n            2,\n            _(\"jEdit\"),\n            _(\"JEdit is deprecated, using another editor is recommended.\"),\n            \"jedit\",\n            _(\"1.8 MB download required.\"),\n            _(\"This may have occurred because Java is not installed on this system.\"),\n            deprecated=True,\n            )\n\n        e.installed = e.installed and os.path.exists(os.path.join(config.renpy_base, \"jedit\"))\n\n        fei.append(e)\n\n        fei.append(FancyEditorInfo(\n            3,\n            _(\"Visual Studio Code (System)\"),\n            _(\"Uses a copy of Visual Studio Code that you have installed outside of Ren'Py. It's recommended you install the renpy.language-renpy extension to add support for Ren'Py files.\"),\n            ))\n\n        fei.append(FancyEditorInfo(\n            3,\n            _(\"VSCodium (System)\"),\n            _(\"Uses a copy of VSCodium that you have installed outside of Ren'Py. It's recommended you install the renpy.language-renpy extension to add support for Ren'Py files.\"),\n            ))\n\n        fei.append(FancyEditorInfo(\n            3,\n            _(\"System Editor\"),\n            _(\"Invokes the editor your operating system has associated with .rpy files.\"),\n            None))\n\n        for k in editors:\n            if k in [ \"Visual Studio Code\", \"Visual Studio Code (System)\", \"VSCodium (System)\", \"Atom\", \"jEdit\", \"System Editor\", \"None\" ]:\n                continue\n\n            fei.append(FancyEditorInfo(\n                4,\n                k,\n                None,\n                None))\n\n        fei.append(FancyEditorInfo(\n            5,\n            _(\"None\"),\n            _(\"Prevents Ren'Py from opening a text editor.\"),\n            None))\n\n        fei.sort(key=lambda e : (e.priority, e.name.lower()))\n\n        # If we're in a linux distro or something, assume all editors work.\n        if not updater.can_update():\n            for i in fei:\n                if i.dlc and not i.dlc.startswith(\"extension:\") and not i.deprecated:\n                    i.installed = True\n\n    def fancy_activate_editor(default=False):\n        \"\"\"\n        Activates the editor in persistent.editor, if it's installed.\n\n        `default`\n\n        \"\"\"\n\n        global error_message\n\n        fancy_scan_editors()\n\n        if default and not set_editor:\n            renpy.editor.init()\n            return\n\n        for i in fancy_editors:\n\n            if i.name == persistent.editor:\n                if i.installed and i.name in editors:\n                    ei = editors[i.name]\n                    os.environ[\"RENPY_EDIT_PY\"] = os.path.abspath(ei.filename)\n                    error_message = i.error_message\n                    break\n\n        else:\n            persistent.editor = None\n            os.environ.pop(\"RENPY_EDIT_PY\", None)\n\n        renpy.editor.init()\n\n    def fancy_select_editor(name):\n        \"\"\"\n        Selects the editor with the given name, installing it if it\n        doesn't already exist.\n        \"\"\"\n\n        for fe in fancy_editors:\n            if fe.name == name:\n                break\n        else:\n            return\n\n        if not fe.installed:\n\n            if fe.dlc.startswith(\"extension:\"):\n                import installer\n                manifest = fe.dlc.partition(\":\")[2]\n                renpy.invoke_in_new_context(installer.manifest, \"https://www.renpy.org/extensions/{}/{}.py\".format(manifest, manifest), renpy=True)\n            else:\n                store.add_dlc(fe.dlc)\n\n        persistent.editor = fe.name\n        fancy_activate_editor()\n\n        return persistent.editor is not None\n\n    # Call fancy_activate_editor on startup.\n    fancy_activate_editor(True)\n\n    class SelectEditor(Action):\n        def __init__(self, name):\n            self.name = name\n\n        def get_selected(self):\n            return persistent.editor == self.name\n\n        def __call__(self):\n            return fancy_select_editor(self.name)\n\n\n    def check_editor():\n        \"\"\"\n        Checks to see if an editor is set. If one isn't asks the user to\n        select one.\n\n        Returns True if the editor is set and editing can proceed, and\n        False otherwise.\n        \"\"\"\n\n        if not set_editor:\n            return True\n\n        if persistent.editor and persistent.editor != \"None\":\n            return True\n\n        return renpy.invoke_in_new_context(renpy.call_screen, \"editor\")\n\n    ##########################################################################\n    # Editing actions.\n\n\n    class Edit(Action):\n        alt = _(\"Edit [text].\")\n\n        def __init__(self, filename, line=None, check=False):\n            \"\"\"\n            An action that opens the given line of the given file in a\n            text editor.\n\n            `filename`\n                The filename to open.\n\n            `line`\n                The line in the file to jump to.\n\n            `check`\n                If true, we will check to see if the file exists, and gray\n                out the box if it does not.\n            \"\"\"\n\n            self.filename = filename\n            self.line = line\n            self.check = check\n\n        def get_sensitive(self):\n            if not self.check:\n                return True\n\n            fn = project.current.unelide_filename(self.filename)\n            return os.path.exists(fn)\n\n        def __call__(self):\n\n            if not self.get_sensitive():\n                return\n\n            if not check_editor():\n                return\n\n            fn = project.current.unelide_filename(self.filename)\n\n            try:\n\n                e = renpy.editor.editor\n\n                e.begin()\n                e.open(fn, line=self.line)\n                e.end()\n\n            except Exception as e:\n                exception = traceback.format_exception_only(type(e), e)[-1][:-1]\n                renpy.invoke_in_new_context(interface.error, _(\"An exception occurred while launching the text editor:\\n[exception!q]\"), error_message, exception=exception)\n\n    class EditAbsolute(Action):\n        def __init__(self, filename, line=None, check=False):\n            \"\"\"\n            An action that lets us edit an absolutely-specified filename.\n\n            `filename`\n                The filename to open.\n\n            `line`\n                The line in the file to jump to.\n\n            `check`\n                If true, we will check to see if the file exists, and gray\n                out the box if it does not.\n            \"\"\"\n\n            self.filename = filename\n            self.line = line\n            self.check = check\n\n        def get_sensitive(self):\n            if not self.check:\n                return True\n\n            return os.path.exists(self.filename)\n\n        def __call__(self):\n\n            if not self.get_sensitive():\n                return\n\n            if not check_editor():\n                return\n\n            try:\n\n                e = renpy.editor.editor\n\n                e.begin()\n                e.open(self.filename, line=self.line)\n                e.end()\n\n            except Exception as e:\n                exception = traceback.format_exception_only(type(e), e)[-1][:-1]\n                renpy.invoke_in_new_context(interface.error, _(\"An exception occurred while launching the text editor:\\n[exception!q]\"), error_message, exception=exception)\n\n\n    class EditAll(Action):\n        \"\"\"\n        Opens all scripts that are part of the current project in a web browser.\n        \"\"\"\n\n        def __init__(self):\n            return\n\n        def __call__(self):\n\n            if not check_editor():\n                return\n\n            scripts = project.current.script_files()\n            scripts = [ i for i in scripts if not i.startswith(\"game/tl/\") ]\n            scripts.sort(key=lambda fn : fn.lower())\n\n            for fn in [ \"game/screens.rpy\", \"game/options.rpy\", \"game/script.rpy\" ]:\n                if fn in scripts:\n                    scripts.remove(fn)\n                    scripts.insert(0, fn)\n\n            try:\n\n                e = renpy.editor.editor\n                e.begin()\n\n                for fn in scripts:\n                    fn = project.current.unelide_filename(fn)\n                    e.open(fn)\n\n                e.end()\n\n            except Exception as e:\n                exception = traceback.format_exception_only(type(e), e)[-1][:-1]\n                renpy.invoke_in_new_context(interface.error, _(\"An exception occurred while launching the text editor:\\n[exception!q]\"), error_message, exception=exception)\n\n\n    class EditProject(Action):\n        \"\"\"\n        Opens the project's base directory in an editor.\n        \"\"\"\n\n        def __call__(self):\n\n            if not check_editor():\n                return\n\n            try:\n\n                e = renpy.editor.editor\n\n                e.begin()\n                e.open_project(project.current.path)\n                e.end()\n\n            except Exception as e:\n                exception = traceback.format_exception_only(type(e), e)[-1][:-1]\n                renpy.invoke_in_new_context(interface.error, _(\"An exception occurred while launching the text editor:\\n[exception!q]\"), error_message, exception=exception)\n\n\n    def CanEditProject():\n        \"\"\"\n        Returns True if EditProject can be used.\n        \"\"\"\n\n        try:\n            e = renpy.editor.editor\n            return e.has_projects\n        except Exception:\n            return False\n\n\n    def check_old_vscode_extension():\n        \"\"\"\n        Check to see if the old version of the Ren'Py vscode extension is installed.\n        \"\"\"\n\n        extensions = os.path.join(vscode_path(), \"data\", \"extensions\")\n\n        if not os.path.isdir(extensions):\n            return False\n\n        for i in util.listdir(extensions):\n            if i.lower().startswith(\"renpy.language-renpy-\"):\n                return False\n\n        for i in util.listdir(extensions):\n            if i.lower().startswith(\"luquedaniel.languague-renpy-\"):\n                return True\n\n        return False\n\nscreen editor:\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"Select Editor\")\n\n            add HALF_SPACER\n\n            hbox:\n                frame:\n                    style \"l_indent\"\n                    xfill True\n\n                    viewport:\n                        scrollbars \"vertical\"\n                        mousewheel True\n\n                        has vbox\n\n                        text _(\"A text editor is the program you'll use to edit Ren'Py script files. Here, you can select the editor Ren'Py will use. If not already present, the editor will be automatically downloaded and installed.\") style \"l_small_text\"\n\n                        for fe in editor.fancy_editors:\n\n                            if fe.deprecated and not fe.installed:\n                                continue\n\n                            add SPACER\n\n                            textbutton fe.name action editor.SelectEditor(fe.name)\n\n                            add HALF_SPACER\n\n                            frame:\n                                style \"l_indent\"\n                                has vbox\n\n                                if fe.description:\n                                    text fe.description:\n                                        style \"l_small_text\"\n                                        if fe.deprecated:\n                                            color ERROR_COLOR\n\n                                if not fe.installed:\n                                    add HALF_SPACER\n                                    text fe.dldescription style \"l_small_text\"\n\n\n    textbutton _(\"Cancel\") action Return(False) style \"l_left_button\"\n\ndefault persistent.ignore_obsolete_editor = set()",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "reinstall_vscode",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    manifest = \"vscode\"\n    renpy.invoke_in_new_context(installer.manifest, \"https://www.renpy.org/extensions/{}/{}.py\".format(manifest, manifest), renpy=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "editor_preference"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "upgrade_vscode_extension",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    manifest = \"vscode\"\n    renpy.invoke_in_new_context(installer.manifest, \"https://www.renpy.org/extensions/vscode/upgrade_extension.py\", renpy=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "targetLabel": "post_extension_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "editor_preference",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "call screen editor",
+          "code": "call screen editor"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "preferences"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "editor_check",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# This label is called when the launcher starts, to check if the editor",
+          "# is obsolete, and let them change it."
+        ]
+      },
+      {
+        "id": "c1_11",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.editor in persistent.ignore_obsolete_editor"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "post_editor_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 1065
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.editor == \"Atom\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1065
+        },
+        "data": {
+          "title": "$ result = interface.choice(",
+          "code": "$ result = interface.choice(\n    _(\"The Atom text editor is no longer supported by its developers. We suggest switching to Visual Studio Code or another editor.\"), [\n        ( \"select\", _(\"Select editor now.\")),\n        ( \"ignore\", _(\"Ignore until next launch.\")),\n        ( \"block\", _(\"Do not ask again.\")),\n    ], \"select\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "post_atom_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "if",
+        "position": {
+          "x": 1880,
+          "y": 1065
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "result == \"select\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1240
+        },
+        "data": {
+          "title": "$ renpy.pop_call()",
+          "code": "$ renpy.pop_call()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 1240
+        },
+        "data": {
+          "targetLabel": "editor_preference"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 1240
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "result == \"block\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1240
+        },
+        "data": {
+          "title": "$ persistent.ignore_obsolete_editor.add(persist…",
+          "code": "$ persistent.ignore_obsolete_editor.add(persistent.editor)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1555
+        },
+        "data": {
+          "labelName": "post_atom_check",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 1555
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "\"luquedaniel.languague-renpy\" in persistent.ignore_obsolete_editor"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1555
+        },
+        "data": {
+          "targetLabel": "post_extension_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 1555
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.editor != \"Visual Studio Code\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1555
+        },
+        "data": {
+          "targetLabel": "post_extension_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "if",
+        "position": {
+          "x": 1580,
+          "y": 1555
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "editor.check_old_vscode_extension()"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1555
+        },
+        "data": {
+          "title": "$ result = interface.choice(",
+          "code": "$ result = interface.choice(\n    _(\"You are using an old version of the Ren'Py Language support for Visual Studio Code. Would you like to upgrade?\"), [\n        ( \"upgrade\", _(\"Upgrade.\")),\n        ( \"ignore\", _(\"Ignore until next launch.\")),\n        ( \"block\", _(\"Do not ask again.\")),\n    ], \"select\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 1730
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "result == \"upgrade\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 1730
+        },
+        "data": {
+          "targetLabel": "upgrade_vscode_extension"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 1730
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "result == \"block\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1730
+        },
+        "data": {
+          "title": "$ persistent.ignore_obsolete_editor.add(\"luqued…",
+          "code": "$ persistent.ignore_obsolete_editor.add(\"luquedaniel.languague-renpy\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2045
+        },
+        "data": {
+          "labelName": "post_extension_check",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_33",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 2045
+        },
+        "data": {
+          "targetLabel": "post_editor_check"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_11",
+        "sourceHandle": "true",
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_13",
+        "sourceHandle": "true",
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_13",
+        "sourceHandle": "false",
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": "false",
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_16",
+        "sourceHandle": "true",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_19",
+        "sourceHandle": "true",
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_16",
+        "sourceHandle": "false",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_22",
+        "sourceHandle": "true",
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_24",
+        "sourceHandle": "true",
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_22",
+        "sourceHandle": "false",
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_28",
+        "sourceHandle": "true",
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_30",
+        "sourceHandle": "true",
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_28",
+        "sourceHandle": "false",
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": "true",
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_24",
+        "sourceHandle": "false",
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_19",
+        "sourceHandle": "false",
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_30",
+        "sourceHandle": "false",
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_26",
+        "sourceHandle": "false",
+        "target": "c1_32"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "reinstall_vscode",
+      "upgrade_vscode_extension",
+      "editor_preference",
+      "editor_check",
+      "post_atom_check",
+      "post_extension_check"
+    ],
+    "codeNodeCount": 8
+  },
+  "newCharacters": []
+}

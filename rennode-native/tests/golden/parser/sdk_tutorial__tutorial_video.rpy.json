@@ -1,0 +1,395 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\tutorial_video.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# This file contains demonstrations of Ren'Py's multimedia\n# support. Right now, this is just showing off sound and music, but\n# Ren'Py does support movies, and we'll add them sometime later.\nexample movie_image:\n    image launch = Movie(play=\"oa4_launch.webm\", pos=(10, 10), anchor=(0, 0))",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "tutorial_video",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Ren'Py supports playing movies. There are two ways of doing this.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The first way allows you to show a movie as an image, along with every other image that's displayed on the screen.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "show example movie_image",
+          "code": "show example movie_image"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To do this, we first have to define an image to be a Movie displayable. Movie displayables take a movie to play, and can be given position properties.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "bgm",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "action": "stop",
+          "audioId": "",
+          "fadeIn": 0,
+          "fadeOut": 0.25,
+          "volume": 1,
+          "loop": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "show example movie_play",
+          "code": "show example movie_play"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "pause",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "seconds": 0.25,
+          "hard": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "example movie_play hide:",
+          "code": "example movie_play hide:\n    show launch behind eileen"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Then, we can show the movie displayable, which starts the movie playing.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    hide launch"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "When we no longer want to play the movie, we can hide it.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 295
+        },
+        "data": {
+          "title": "show example movie_cutscene",
+          "code": "show example movie_cutscene"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 295
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "The other way to show a movie is with the renpy.movie_cutscene python function. This shows the movie fullscreen, either until it ends or until the user clicks.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 470
+        },
+        "data": {
+          "title": "hide screen example",
+          "code": "hide screen example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 470
+        },
+        "data": {
+          "title": "example movie_cutscene hide:",
+          "code": "example movie_cutscene hide:\n    $ renpy.movie_cutscene(\"oa4_launch.webm\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 470
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "A Movie displayable can also take a mask with an alpha channel, which lets you make movie sprites. But that's more complicated, so I'll stop here for now.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 470
+        },
+        "data": {
+          "title": "play music \"sunflower-slow-drag.ogg\"",
+          "code": "play music \"sunflower-slow-drag.ogg\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 470
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "tutorial_video"
+    ],
+    "codeNodeCount": 8
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

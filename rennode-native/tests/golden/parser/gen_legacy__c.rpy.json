@@ -1,0 +1,52 @@
+{
+  "input": "out/gen_legacy/scripts/c.rpy",
+  "project": "out/gen_legacy/normalized.json",
+  "scriptId": "script_c",
+  "stripped": "\nlabel chapter_c:\n    return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_c",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_c"
+      },
+      {
+        "id": "cv_2",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_c"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_c"
+    ],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

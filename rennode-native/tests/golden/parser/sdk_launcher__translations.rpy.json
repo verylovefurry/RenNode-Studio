@@ -1,0 +1,523 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\translations.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n\n    import re\n    import tempfile\n\n    if persistent.translate_language is None:\n        persistent.translate_language = \"english\"\n\n    if persistent.generate_empty_strings is None:\n        persistent.generate_empty_strings = True\n\n    if persistent.replace_translations is None:\n        persistent.replace_translations = False\n\n    if persistent.reverse_languages is None:\n        persistent.reverse_languages = False\n\n    def CheckLanguage():\n        return SensitiveIf(re.match(r'^\\w+$', persistent.translate_language))\n\n\n    strings_json = None\n\n    def get_strings_json():\n\n        global strings_json\n\n        if strings_json is not None:\n            return strings_json\n\n        try:\n            tempdir = os.path.join(config.basedir, \"tmp\")\n\n            try:\n                os.makedirs(os.path.join(config.basedir, \"tmp\"))\n            except Exception:\n                pass\n\n            write_test = os.path.join(tempdir, \"writetest.txt\")\n\n            if os.path.exists(write_test):\n                os.unlink(write_test)\n\n            with open(write_test, \"w\"):\n                pass\n\n            os.unlink(write_test)\n\n        except Exception:\n            tempdir = tempfile.mkdtemp()\n\n        strings_json = os.path.join(tempdir, \"strings.json\")\n        return strings_json\n\nscreen translate:\n\n    default tt = Tooltip(None)\n    $ state = AndroidState()\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"Translations: [project.current.display_name!q]\")\n\n            add HALF_SPACER\n\n            hbox:\n\n                # Left side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"Language:\")\n\n                        add HALF_SPACER\n\n                        frame style \"l_indent\":\n\n                            input style \"l_default\":\n                                value FieldInputValue(persistent, \"translate_language\")\n                                size 24\n                                color INPUT_COLOR\n                                allow interface.TRANSLATE_LETTERS\n                # Left side.\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        text _(\"The language to work with. This should only contain lower-case ASCII characters and underscores.\")\n\n            add SPACER\n\n            hbox:\n\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n                    add HALF_SPACER\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        textbutton _(\"Generate Translations\"):\n                            text_size 24\n                            action [ CheckLanguage(), Jump(\"generate_translations\") ]\n\n                        add HALF_SPACER\n\n                        textbutton _(\"Generate empty strings for translations\") style \"l_checkbox\" action ToggleField(persistent, \"generate_empty_strings\")\n\n\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        top_padding 10\n\n                        has vbox\n\n                        text _(\"Generates or updates translation files. The files will be placed in game/tl/[persistent.translate_language!q].\")\n\n            add SPACER\n\n            hbox:\n\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n                    add HALF_SPACER\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        textbutton _(\"Extract String Translations\"):\n                            action [ CheckLanguage(), Jump(\"extract_strings\") ]\n                        textbutton _(\"Merge String Translations\"):\n                            action [ CheckLanguage(), Jump(\"merge_strings\") ]\n\n                        add HALF_SPACER\n\n                        textbutton _(\"Replace existing translations\") style \"l_checkbox\" action ToggleField(persistent, \"replace_translations\")\n                        textbutton _(\"Reverse languages\") style \"l_checkbox\" action ToggleField(persistent, \"reverse_languages\")\n\n                        add HALF_SPACER\n\n                        textbutton _(\"Update Default Interface Translations\"):\n                            action [ Jump(\"update_renpy_strings\") ]\n\n\n\n                frame:\n                    style \"l_indent\"\n                    xmaximum ONEHALF\n                    xfill True\n\n                    has vbox\n\n                    add SEPARATOR2\n\n                    frame:\n                        style \"l_indent\"\n                        top_padding 10\n\n                        has vbox\n\n                        text _(\"The extract command allows you to extract string translations from an existing project into a temporary file.\\n\\nThe merge command merges extracted translations into another project.\")\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n\nscreen extract_dialogue:\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            label _(\"Extract Dialogue: [project.current.display_name!q]\")\n\n            add HALF_SPACER\n\n            frame:\n                style \"l_indent\"\n                xfill True\n\n                has vbox\n\n                add SEPARATOR2\n\n                frame:\n                    style \"l_indent\"\n                    has vbox\n\n                    text _(\"Format:\")\n\n                    add HALF_SPACER\n\n                    frame:\n                        style \"l_indent\"\n                        has vbox\n\n                        textbutton _(\"Tab-delimited Spreadsheet (dialogue.tab)\") action SetField(persistent, \"dialogue_format\", \"tab\")\n                        textbutton _(\"Dialogue Text Only (dialogue.txt)\") action SetField(persistent, \"dialogue_format\", \"txt\")\n\n                add SPACER\n                add SEPARATOR2\n\n                frame:\n                    style \"l_indent\"\n                    has vbox\n\n                    text _(\"Options:\")\n\n                    add HALF_SPACER\n\n                    textbutton _(\"Strip text tags from the dialogue.\") action ToggleField(persistent, \"dialogue_notags\") style \"l_checkbox\"\n                    textbutton _(\"Escape quotes and other special characters.\") action ToggleField(persistent, \"dialogue_escape\") style \"l_checkbox\"\n                    textbutton _(\"Extract all translatable strings, not just dialogue.\") action ToggleField(persistent, \"dialogue_strings\") style \"l_checkbox\"\n\n                add SPACER\n                add SEPARATOR2\n\n                frame:\n                    style \"l_indent\"\n                    has vbox\n\n                    text _(\"Language (or None for the default language):\")\n\n                    input style \"l_default\":\n                        value FieldInputValue(persistent, \"extract_language\")\n                        size 24\n                        color INPUT_COLOR\n                        allow interface.TRANSLATE_LETTERS\n\n\n    textbutton _(\"Cancel\") action Jump(\"front_page\") style \"l_left_button\"\n    textbutton _(\"Continue\") action Jump(\"start_extract_dialogue\") style \"l_right_button\"",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "translate",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "call screen translate",
+          "code": "call screen translate"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "generate_translations_common",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Common code to create the new translations in the current game."
+        ]
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    language = persistent.translate_language\n\n    args = [ \"translate\", language ]\n\n    if language == \"rot13\":\n        args.append(\"--rot13\")\n    elif language == \"piglatin\":\n        args.append(\"--piglatin\")\n    elif persistent.generate_empty_strings:\n        args.append(\"--empty\")\n\n    interface.processing(_(\"Ren'Py is generating translations....\"))\n    project.current.launch(args, wait=True)\n    project.current.update_dump(force=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "generate_translations",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Code to generate translations by themselves."
+        ]
+      },
+      {
+        "id": "c1_7",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "generate_translations_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    interface.info(_(\"Ren'Py has finished generating [language] translations.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "extract_strings",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    language = persistent.translate_language\n\n    args = [ \"extract_strings\", language,  get_strings_json() ]\n\n    interface.processing(_(\"Ren'Py is extracting string translations...\"))\n    project.current.launch(args, wait=True)\n\n    interface.info(_(\"Ren'Py has finished extracting [language] string translations.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1380
+        },
+        "data": {
+          "labelName": "merge_strings",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "generate_translations_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1380
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    language = persistent.translate_language\n\n    args = [ \"merge_strings\", language,  get_strings_json() ]\n\n    if persistent.replace_translations:\n        args.append(\"--replace\")\n\n    if persistent.reverse_languages:\n        args.append(\"--reverse\")\n\n    interface.processing(_(\"Ren'Py is merging string translations...\"))\n    project.current.launch(args, wait=True)\n\n    interface.info(_(\"Ren'Py has finished merging [language] string translations.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1380
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1695
+        },
+        "data": {
+          "labelName": "update_renpy_strings_common",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1695
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    language = _preferences.language\n\n    interface.processing(_(\"Updating default interface translations...\"))\n\n    renpy.translation.extract.extract_strings_core(language, get_strings_json())\n\n    args = [ \"translate\", \"None\", \"--common-only\", \"--strings-only\", \"--max-priority\", \"399\", \"--no-todo\" ]\n    project.current.launch(args, wait=True)\n\n    args = [ \"merge_strings\", \"None\",  get_strings_json() ]\n    project.current.launch(args, wait=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 1695
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2010
+        },
+        "data": {
+          "labelName": "update_renpy_strings",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 2010
+        },
+        "data": {
+          "targetLabel": "update_renpy_strings_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2010
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2325
+        },
+        "data": {
+          "labelName": "extract_dialogue",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2325
+        },
+        "data": {
+          "title": "$persistent.extract_language = persistent.extra…",
+          "code": "$persistent.extract_language = persistent.extract_language or \"None\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2325
+        },
+        "data": {
+          "title": "call screen extract_dialogue",
+          "code": "call screen extract_dialogue"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2640
+        },
+        "data": {
+          "labelName": "start_extract_dialogue",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2640
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    language = persistent.extract_language\n\n    args = [ \"dialogue\", language]\n\n    if persistent.dialogue_format == \"txt\":\n        args.append(\"--text\")\n\n    if persistent.dialogue_strings:\n        args.append(\"--strings\")\n\n    if persistent.dialogue_notags:\n        args.append(\"--notags\")\n\n    if persistent.dialogue_escape:\n        args.append(\"--escape\")\n\n    interface.processing(_(\"Ren'Py is extracting dialogue....\"))\n    project.current.launch(args, wait=True)\n    project.current.update_dump(force=True)\n\n    interface.info(_(\"Ren'Py has finished extracting dialogue. The extracted dialogue can be found in dialogue.[persistent.dialogue_format] in the base directory.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2640
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "translate",
+      "generate_translations_common",
+      "generate_translations",
+      "extract_strings",
+      "merge_strings",
+      "update_renpy_strings_common",
+      "update_renpy_strings",
+      "extract_dialogue",
+      "start_extract_dialogue"
+    ],
+    "codeNodeCount": 9
+  },
+  "newCharacters": []
+}

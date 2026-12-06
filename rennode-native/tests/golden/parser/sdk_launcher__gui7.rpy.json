@@ -1,0 +1,522 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\gui7.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ndefine gui.project_system_font = None\n\ndefine gui.asian = False\n\n# This is set in new_project before new_template_project is called,\n# and provides the full path to the template project.\ndefault gui_template_path = None\n\ndefine LIBS_TXT = _(\"\"\"\\\nThe game/libs/ directory is meant for third-party libraries that ask to be\nput in game/libs.\n\nWhen this file (game/libs/libs.txt) is present, Ren'Py will load all files\nin libs before any other file in game/, and will ignore the first directory\nname under game/libs when determining the order to load files.\n\"\"\")\n\ninit -1 python:\n\n    import gui7\n    from gui7 import translate_define, translate_copy, translate_code\n\n    import os\n\n    from store import config\n\n    def translate_font(language, font):\n        \"\"\"\n        Selects the font file that is used when translating `language`.\n\n        `font`\n            Is the name of the font file used for both the launcher and\n            the new GUI template. This should be a string giving the name\n            of the font file.\n        \"\"\"\n\n        def callback():\n            gui.REGULAR_FONT = font\n            gui.LIGHT_FONT = font\n            gui.REGULAR_BOLD = True\n\n            style._default.font = font\n            style.default.font = font\n\n            gui.system_font = font\n            gui.project_system_font = font\n\n        config.language_callbacks[language].append(callback)\n\n        def s(s):\n            return '\"' + s + '\"'\n\n        gui7.translate_copy(language, \"sdk-fonts/\" + font, font)\n        gui7.translate_define(language, \"gui.text_font\", s(font))\n        gui7.translate_define(language, \"gui.name_text_font\", s(font))\n        gui7.translate_define(language, \"gui.interface_text_font\", s(font))\n\n\n    for fn in [ \"gui.rpy\", \"options.rpy\", \"screens.rpy\" ]:\n        fn = os.path.join(config.renpy_base, \"gui\", \"game\", fn)\n        if os.path.exists(fn):\n            config.translate_files.append(fn)\n\n    config.translate_comments = config.translate_files\n\n\n    DARK_COLORS = [\n        \"#0099cc\",\n        \"#99ccff\",\n        \"#66cc00\",\n        \"#cccc00\",\n        \"#cc6600\",\n        # \"#cc3300\",\n\n        \"#0066cc\",\n        \"#9933ff\",\n        \"#00cc99\",\n        \"#cc0066\",\n        \"#cc0000\",\n    ]\n\n    LIGHT_COLORS = [\n        \"#003366\", # Dark Blue\n        \"#0099ff\", # Light Blue\n        \"#336600\", # Green\n        \"#000000\", # Black\n        \"#cc6600\", # Orange\n\n        \"#000066\", # Darkest Blue\n        \"#660066\", # Purple\n        \"#006666\", # Dark Green\n        \"#cc0066\", # Pinkish\n        \"#990000\", # Red\n    ]\n\n\n    # LIGHT_COLORS = DARK_COLORS\n\n    COLOR_OPTIONS = [\n        (i, \"#000000\", False) for i in DARK_COLORS\n    ] + [\n        (i, \"#ffffff\", True) for i in LIGHT_COLORS\n    ]\n\nscreen gui_swatches():\n\n    grid 5 4:\n\n        for accent, bg, light in COLOR_OPTIONS:\n\n            frame:\n                style \"empty\"\n                xysize (85, 60)\n\n                add Color(accent).replace_hsv_saturation(.25).replace_value(.5)\n\n                if light:\n                    add Color(bg).opacity(.9)\n                else:\n                    add Color(bg).opacity(.8)\n\n                button:\n                    style \"empty\"\n\n                    if light:\n                        selected_background \"#000\"\n                    else:\n                        selected_background \"#fff\"\n\n                    xpadding 3\n                    ypadding 3\n                    xmargin 10\n                    ymargin 10\n\n                    action SetVariable(\"gui_color\", (accent, bg, light))\n\n                    idle_child Solid(accent)\n                    hover_child Solid(Color(accent).tint(.6))\n\nscreen gui_demo(accent, boring, light, display):\n\n    $ p = gui7.GuiParameters(\n        \"-\",\n        \"-\",\n        1280,\n        720,\n        accent,\n        boring,\n        light,\n        None,\n        False,\n        False,\n        False,\n        \"-\"\n    )\n\n    frame:\n        style \"empty\"\n\n        add p.menu_color\n\n        if light:\n            add Solid(p.boring_color.opacity(.9))\n        else:\n            add Solid(p.boring_color.opacity(.8))\n\n\n        frame:\n            style \"empty\"\n\n            xpadding 10\n            ypadding 10\n\n            has vbox\n\n            text _(\"Display\"):\n                style \"empty\"\n                font (gui.system_font or \"DejaVuSans.ttf\")\n                color p.accent_color\n                size 24\n\n            for i in [ _(\"Window\"), _(\"Fullscreen\"), _(\"Planetarium\") ]:\n\n                textbutton i:\n                    action (None if i == \"Planetarium\" else SetScreenVariable(\"display\", i))\n                    style \"empty\"\n\n                    text_style \"empty\"\n                    text_font (gui.system_font or \"DejaVuSans.ttf\")\n                    text_size 24\n\n                    text_color p.idle_color\n                    text_hover_color p.hover_color\n                    text_selected_color p.selected_color\n                    text_insensitive_color p.insensitive_color\n\n                    xmargin 4\n                    ymargin 4\n                    left_padding 21\n\n                    selected_background Solid(p.accent_color, xsize=5)\n\n            null height 30\n\n            text _(\"Text Speed\"):\n                style \"empty\"\n                color p.accent_color\n                size 24\n                font (gui.system_font or \"DejaVuSans.ttf\")\n\n            bar:\n                value ScreenVariableValue(\"value\", 1.0)\n                style \"empty\"\n                base_bar Solid(p.muted_color)\n                hover_base_bar Solid(p.hover_muted_color)\n\n                thumb Solid(p.accent_color, xsize=10)\n                hover_thumb Solid(p.hover_color, xsize=10)\n\n                ysize 30\n\nscreen choose_gui_color():\n\n    default display = \"Window\"\n    default value = 0.5\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n            has vbox\n\n            label _(\"Select Accent and Background Colors\")\n\n            frame:\n                style \"l_indent\"\n\n                has hbox:\n                    yfill True\n\n                frame:\n                    style \"l_default\"\n                    xsize 425\n\n                    has vbox\n\n                    text _(\"Please click on the color scheme you wish to use, then click Continue. These colors can be changed and customized later.\")\n\n                    add SPACER\n\n                    use gui_swatches()\n\n\n                # Preview\n                frame:\n                    xsize 350\n\n                    style \"l_default\"\n                    background Frame(PATTERN, 0, 0, tile=True)\n                    xpadding 5\n                    ypadding 5\n\n                    xfill True\n                    yfill True\n                    xmargin 20\n                    bottom_margin 6\n\n                    use gui_demo(gui_color[0], gui_color[1], gui_color[2], display)\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n\n    if gui_color:\n        textbutton _(\"Continue\") action Return(True) style \"l_right_button\"\n        key \"input_enter\" action Return(True)",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "change_gui",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    gui_new = False\n    gui_replace_images = True\n    gui_update_code = True\n    gui_replace_code = False\n\n    project.current.update_dump(True)\n    gui_size = tuple(project.current.dump[\"size\"])\n\n    project_dir = project.current.path\n    project_name = project.current.name\n\n    mode = interface.choice(\n        __(\"{b}Warning{/b}\\nContinuing will overwrite customized bar, button, save slot, scrollbar, and slider images.\\n\\nWhat would you like to do?\") +\n        __(\"{size=-4}\\n\\nThis will not overwrite gui/main_menu.png, gui/game_menu.png, and gui/window_icon.png, but will create files that do not exist.{/size}\"),\n        [\n            (\"change\", _(\"Choose new colors, then regenerate image files.\")),\n            (\"regenerate\",  _(\"Regenerate the image files using the colors in gui.rpy.\")),\n        ],\n        None,\n        cancel=Jump(\"front_page\"),\n    )"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "mode == \"change\""
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "gui_project_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "gui_generate_images"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "new_gui_project",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    gui_new = True\n    gui_replace_images = True\n    gui_replace_code = True\n    gui_update_code = True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "gui_project_size",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    default_size = (1920, 1080)\n\n    gui_size = interface.choice(\n        _(\"What resolution should the project use? Although Ren'Py can scale the window up and down, this is the initial size of the window, the size at which assets should be drawn, and the size at which the assets will be at their sharpest.\\n\\nThe default of [default_size[0]]x[default_size[1]] is a reasonable compromise.\"),\n        [\n            ((1280, 720), \"1280x720\"),\n            ((1920, 1080), \"1920x1080\"),\n            ((2560, 1440), \"2560x1440\"),\n            ((3840, 2160), \"3840x2160\"),\n            (\"custom\", _(\"Custom. The GUI is optimized for a 16:9 aspect ratio.\")),\n        ],\n        default_size,\n        cancel=Jump(\"front_page\"),\n    )\n\n    if gui_size == \"custom\":\n\n        gui_width = \"\"\n        while True:\n            gui_width = interface.input(\n                _(\"WIDTH\"),\n                _(\"Please enter the width of your game, in pixels.\"),\n                cancel=Jump(\"front_page\"),\n                allow=interface.DIGITS_LETTERS,\n            )\n\n            try:\n                gui_width = int(gui_width)\n            except Exception:\n                interface.error(_(\"The width must be a number.\"), label=None)\n                continue\n            break\n\n        gui_height = \"\"\n        while True:\n            gui_height = interface.input(\n                _(\"HEIGHT\"),\n                _(\"Please enter the height of your game, in pixels.\"),\n                cancel=Jump(\"front_page\"),\n                allow=interface.DIGITS_LETTERS,\n            )\n\n            try:\n                gui_height = int(gui_height)\n            except Exception:\n                interface.error(_(\"The height must be a number.\"), label=None)\n                continue\n            break\n\n        gui_size = (gui_width, gui_height)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1065
+        },
+        "data": {
+          "labelName": "gui_project_common",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1065
+        },
+        "data": {
+          "title": "$ gui_color = (DARK_COLORS[0], \"#000000\", False)",
+          "code": "$ gui_color = (DARK_COLORS[0], \"#000000\", False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1065
+        },
+        "data": {
+          "title": "call screen choose_gui_color",
+          "code": "call screen choose_gui_color"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1065
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    width, height = gui_size\n    accent, boring, light = gui_color\n\n    prefix = os.path.join(project_dir, \"game\")\n\n    if not os.path.isdir(prefix) and not gui_new:\n        interface.error(\"{} does not appear to be a Ren'Py game.\".format(prefix))\n\n    template = os.path.join(config.renpy_base, \"gui\", \"game\")\n\n    if not os.path.isdir(template):\n        interface.error(\"{} does not appear to be a Ren'Py game.\".format(template))\n\n    p = gui7.GuiParameters(\n        prefix,\n        template,\n        width,\n        height,\n        accent,\n        boring,\n        light,\n        _preferences.language,\n        gui_replace_images,\n        gui_replace_code,\n        gui_update_code,\n        project_name,\n        )\n\n    if gui_new:\n        interface.processing(_(\"Creating the new project...\"))\n    else:\n        interface.processing(_(\"Updating the project...\"))\n\n    with interface.error_handling(_(\"creating a new project\")):\n        gui7.generate_gui(p)\n\n    # Activate the project.\n    with interface.error_handling(_(\"activating the new project\")):\n        project.manager.scan()\n        project.Select(project.manager.get(project_name))()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "if",
+        "position": {
+          "x": 1280,
+          "y": 1065
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "gui_new"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "call",
+        "position": {
+          "x": 1580,
+          "y": 1065
+        },
+        "data": {
+          "targetLabel": "update_renpy_strings_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1065
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    if gui.project_system_font:\n        with open(os.path.join(project.current.gamedir, \"tl/None/common.rpym\"), \"ab\") as f:\n            f.write(\"define gui.system_font = {!r}\\r\\n\".format(gui.project_system_font).encode(\"utf-8\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1555
+        },
+        "data": {
+          "labelName": "gui_generate_images",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1555
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n\n    interface.processing(_(\"Updating the project...\"))\n    project.current.launch([ 'gui_images' ], env={ \"RENPY_VARIANT\" : \"small phone\" }, wait=True)\n    project.current.launch([ 'gui_images' ], wait=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1555
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1870
+        },
+        "data": {
+          "labelName": "new_template_project",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1870
+        },
+        "data": {
+          "title": "$ gui_size = (1920, 1080)",
+          "code": "$ gui_size = (1920, 1080)"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Unused in new_template_project."
+        ]
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1870
+        },
+        "data": {
+          "title": "$ gui_color = (DARK_COLORS[0], \"#000000\", False)",
+          "code": "$ gui_color = (DARK_COLORS[0], \"#000000\", False)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1870
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    width, height = gui_size\n    accent, boring, light = gui_color\n\n    prefix = os.path.join(project_dir, \"game\")\n    template = os.path.join(gui_template_path, \"game\")\n\n    # Most of this isn't actually used.\n    p = gui7.GuiParameters(\n        prefix,\n        template,\n        width,\n        height,\n        accent,\n        boring,\n        light,\n        _preferences.language,\n        False,\n        True,\n        True,\n        project_name,\n        )\n\n    interface.processing(_(\"Creating the new project...\"))\n\n    with interface.error_handling(_(\"creating a new project\")):\n        gui7.generate_minimal(p)\n\n    # Activate the project.\n    with interface.error_handling(_(\"activating the new project\")):\n        project.manager.scan()\n        project.Select(project.manager.get(project_name))()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 1870
+        },
+        "data": {
+          "targetLabel": "update_renpy_strings_common"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1870
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    if gui.project_system_font:\n        with open(os.path.join(project.current.gamedir, \"tl/None/common.rpym\"), \"ab\") as f:\n            f.write(\"define gui.system_font = {!r}\\r\\n\".format(gui.project_system_font).encode(\"utf-8\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 1870
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_3",
+        "sourceHandle": "true",
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": "false",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_14",
+        "sourceHandle": "true",
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_14",
+        "sourceHandle": "false",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "change_gui",
+      "new_gui_project",
+      "gui_project_size",
+      "gui_project_common",
+      "gui_generate_images",
+      "new_template_project"
+    ],
+    "codeNodeCount": 12
+  },
+  "newCharacters": []
+}

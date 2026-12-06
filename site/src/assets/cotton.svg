@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <filter id="cotton-tex" x="0%" y="0%" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="17" result="cloud"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="43" result="grain"/>
+    <feColorMatrix in="cloud" type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.80  0 0 0 0 0.74  0 0 0 0.035 0" result="warmCloud"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.40  0 0 0 0 0.35  0 0 0 0.025 0" result="warmGrain"/>
+    <feBlend in="warmCloud" in2="warmGrain" mode="multiply"/>
+  </filter>
+  <rect width="360" height="360" filter="url(#cotton-tex)"/>
+  <g stroke="#8e8376" stroke-opacity="0.045" stroke-width="0.6" fill="none">
+    <path d="M18 42l11 3M84 19l8-4M142 64l13 2M218 28l9 5M294 52l12-3"/>
+    <path d="M36 128l10-3M112 146l12 4M188 118l8 5M264 152l14-2M328 134l10 4"/>
+    <path d="M24 236l12 2M96 254l9-4M172 222l11 3M244 268l13-3M312 240l10 3"/>
+    <path d="M52 324l11-2M134 308l9 4M208 336l12-3M284 316l11 3M340 342l8-3"/>
+  </g>
+</svg>

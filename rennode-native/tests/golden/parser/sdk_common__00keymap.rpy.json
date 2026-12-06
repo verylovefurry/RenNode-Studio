@@ -1,0 +1,465 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00keymap.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit -1600 python:\n\n    class _keymap_list(_list):\n\n        def remove(self, a):\n            try:\n                _list.remove(self, a)\n            except ValueError:\n                if config.developer:\n                    raise\n                pass\n\n\n    config.keymap = dict(\n\n        # Bindings present almost everywhere, unless explicitly\n        # disabled.\n        rollback = [ 'anyrepeat_K_PAGEUP', 'anyrepeat_KP_PAGEUP', 'K_AC_BACK', 'mousedown_4' ],\n        screenshot = [ 'alt_K_s', 'alt_shift_K_s', 'noshift_K_s' ],\n        toggle_afm = [ ],\n        toggle_fullscreen = [ 'alt_K_RETURN', 'alt_K_KP_ENTER', 'K_F11', 'noshift_K_f' ],\n        game_menu = [ 'K_ESCAPE', 'K_MENU', 'K_PAUSE', 'mouseup_3' ],\n        hide_windows = [ 'mouseup_2', 'noshift_K_h' ],\n        launch_editor = [ 'shift_K_e' ],\n        dump_styles = [ ],\n        reload_game = [ 'alt_K_r', 'shift_K_r' ],\n        inspector = [ 'alt_noshift_K_i', 'shift_K_i' ],\n        full_inspector = [ 'alt_shift_K_i' ],\n        developer = [ 'alt_K_d', 'shift_K_d', ],\n        quit = [ ],\n        iconify = [ ],\n        help = [ 'K_F1', 'meta_shift_/' ],\n        choose_renderer = ['alt_K_g', 'shift_K_g' ],\n        progress_screen = [ 'alt_shift_K_p', 'meta_shift_K_p', 'K_F2' ],\n        bubble_editor = [ 'alt_K_b', 'shift_K_b' ],\n\n        # Accessibility.\n        accessibility = [ 'shift_K_a' ],\n        self_voicing = [ 'alt_K_v', 'noshift_K_v' ],\n        clipboard_voicing = [ 'alt_shift_K_c', 'shift_K_c' ],\n        screenreader_voicing = [ 'shift_K_v' ],\n        debug_voicing = [ 'alt_shift_K_v', 'meta_shift_K_v' ],\n        extra_voicing = [ '?' ],\n\n        # Say.\n        rollforward = [ 'anyrepeat_K_PAGEDOWN', 'anyrepeat_KP_PAGEDOWN', 'mousedown_5', ],\n        dismiss = [ 'K_RETURN', 'K_SPACE', 'K_KP_ENTER', 'K_SELECT', 'mouseup_1' ],\n        dismiss_unfocused = [ ],\n\n        # Pause.\n        dismiss_hard_pause = [ ],\n\n        # Focus.\n        focus_left = [ 'anyrepeat_K_LEFT', 'anyrepeat_KP_LEFT' ],\n        focus_right = [ 'anyrepeat_K_RIGHT', 'anyrepeat_KP_RIGHT' ],\n        focus_up = [ 'anyrepeat_K_UP', 'anyrepeat_KP_UP' ],\n        focus_down = [ 'anyrepeat_K_DOWN', 'anyrepeat_KP_DOWN' ],\n\n        # Button.\n        button_ignore = [ 'mousedown_1' ],\n        button_select = [ 'K_RETURN', 'K_KP_ENTER', 'K_SELECT', 'mouseup_1',  ],\n        button_alternate = [ 'mouseup_3' ],\n        button_alternate_ignore = [ 'mousedown_3' ],\n\n        # Input.\n        input_backspace = [ 'anyrepeat_K_BACKSPACE' ],\n        input_enter = [ 'K_RETURN', 'K_KP_ENTER' ],\n        input_next_line = [ 'shift_K_RETURN', 'shift_K_KP_ENTER' ],\n        input_left = [ 'anyrepeat_K_LEFT', 'anyrepeat_KP_LEFT' ],\n        input_right = [ 'anyrepeat_K_RIGHT', 'anyrepeat_KP_RIGHT' ],\n        input_up = [ 'anyrepeat_K_UP', 'anyrepeat_KP_UP' ],\n        input_down = [ 'anyrepeat_K_DOWN', 'anyrepeat_KP_DOWN' ],\n        input_delete = [ 'anyrepeat_K_DELETE', 'anyrepeat_KP_DELETE' ],\n        input_home = [ 'K_HOME', 'KP_HOME', 'meta_K_LEFT' ],\n        input_end = [ 'K_END', 'KP_END', 'meta_K_RIGHT' ],\n        input_copy = [ 'ctrl_noshift_K_INSERT', 'ctrl_noshift_K_c', 'meta_noshift_K_c' ],\n        input_paste = [ 'shift_K_INSERT', 'ctrl_noshift_K_v', 'meta_noshift_K_v' ],\n        input_jump_word_left = [ 'osctrl_K_LEFT', 'osctrl_KP_LEFT' ],\n        input_jump_word_right = [ 'osctrl_K_RIGHT', 'osctrl_KP_RIGHT' ],\n        input_delete_word = [ 'osctrl_K_BACKSPACE' ],\n        input_delete_full = [ 'meta_K_BACKSPACE' ],\n\n        # Viewport.\n        viewport_leftarrow = [ 'anyrepeat_K_LEFT', 'anyrepeat_KP_LEFT' ],\n        viewport_rightarrow = [ 'anyrepeat_K_RIGHT', 'anyrepeat_KP_RIGHT' ],\n        viewport_uparrow = [ 'anyrepeat_K_UP', 'anyrepeat_KP_UP' ],\n        viewport_downarrow = [ 'anyrepeat_K_DOWN', 'anyrepeat_KP_DOWN' ],\n        viewport_wheelup = [ 'mousedown_4' ],\n        viewport_wheeldown = [ 'mousedown_5' ],\n        viewport_drag_start = [ 'mousedown_1' ],\n        viewport_drag_end = [ 'mouseup_1' ],\n        viewport_pageup = [ 'anyrepeat_K_PAGEUP', 'anyrepeat_KP_PAGEUP'],\n        viewport_pagedown = [ 'anyrepeat_K_PAGEDOWN', 'anyrepeat_KP_PAGEDOWN' ],\n\n        # These keys control skipping.\n        skip = [ 'anymod_K_LCTRL', 'anymod_K_RCTRL' ],\n        stop_skipping = [ ],\n        toggle_skip = [ 'K_TAB' ],\n        fast_skip = [ '>', 'shift_K_PERIOD' ],\n\n        # Bar.\n        bar_activate = [ 'mousedown_1', 'K_RETURN', 'K_KP_ENTER', 'K_SELECT' ],\n        bar_deactivate = [ 'mouseup_1', 'K_RETURN', 'K_KP_ENTER', 'K_SELECT' ],\n        bar_left = [ 'anyrepeat_K_LEFT', 'anyrepeat_KP_LEFT' ],\n        bar_right = [ 'anyrepeat_K_RIGHT', 'anyrepeat_KP_RIGHT' ],\n        bar_up = [ 'anyrepeat_K_UP', 'anyrepeat_KP_UP' ],\n        bar_down = [ 'anyrepeat_K_DOWN', 'anyrepeat_KP_DOWN' ],\n\n        # Delete a save.\n        save_delete = [ 'K_DELETE', 'KP_DELETE' ],\n\n        # Save/load screen pagination.\n        save_page_prev = ['mousedown_4'],\n        save_page_next = ['mousedown_5'],\n\n        # Draggable.\n        drag_activate = [ 'mousedown_1' ],\n        drag_deactivate = [ 'mouseup_1' ],\n\n        # Debug console.\n        console = [ 'shift_K_o', 'alt_shift_K_o' ],\n        console_exit = [ 'K_ESCAPE', 'K_MENU', 'K_PAUSE', 'mouseup_3' ],\n        console_older = [ 'anyrepeat_K_UP', 'anyrepeat_KP_UP' ],\n        console_newer = [ 'anyrepeat_K_DOWN', 'anyrepeat_KP_DOWN' ],\n\n        # Director\n        director = [ 'noshift_K_d' ],\n\n        # Ignored (kept for backwards compatibility).\n        toggle_music = [ ],\n        viewport_up = [ ],\n        viewport_down = [ ],\n\n        # Profile commands.\n        performance = [ 'K_F3' ],\n        image_load_log = [ 'K_F4' ],\n        profile_once = [ 'K_F8' ],\n        memory_profile = [ 'K_F7' ],\n    )\n\n    config.default_keymap = { k : _list(v) for k, v in config.keymap.items() }\n    config.keymap = { k : _keymap_list(v) for k, v in config.keymap.items() }\n\n    config.pad_bindings = {\n        \"pad_leftshoulder_press\" : [ \"rollback\", ],\n        \"pad_lefttrigger_pos\" : [ \"rollback\", ],\n        \"pad_back_press\" : [ \"rollback\", ],\n\n        \"repeat_pad_leftshoulder_press\" : [ \"rollback\", ],\n        \"repeat_pad_lefttrigger_pos\" : [ \"rollback\", ],\n        \"repeat_pad_back_press\" : [ \"rollback\", ],\n\n        \"pad_guide_press\" : [ \"game_menu\", ],\n        \"pad_start_press\" : [ \"game_menu\", ],\n\n        \"pad_y_press\" : [ \"hide_windows\", ],\n        \"pad_x_press\" : [ \"button_alternate\" ],\n\n        \"pad_rightshoulder_press\" : [ \"rollforward\", ],\n        \"repeat_pad_rightshoulder_press\" : [ \"rollforward\", ],\n\n        \"pad_righttrigger_pos\" : [ \"dismiss\", \"button_select\", \"bar_activate\", \"bar_deactivate\" ],\n        \"pad_a_press\" : [ \"dismiss\", \"button_select\", \"bar_activate\", \"bar_deactivate\"],\n        \"pad_b_press\" : [ \"game_menu\" ],\n\n        \"pad_dpleft_press\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n        \"pad_leftx_neg\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n        \"pad_rightx_neg\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n\n        \"pad_dpright_press\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n        \"pad_leftx_pos\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n        \"pad_rightx_pos\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n\n        \"pad_dpup_press\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n        \"pad_lefty_neg\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n        \"pad_righty_neg\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n\n        \"pad_dpdown_press\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n        \"pad_lefty_pos\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n        \"pad_righty_pos\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n\n        \"repeat_pad_dpleft_press\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n        \"repeat_pad_leftx_neg\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n        \"repeat_pad_rightx_neg\" : [ \"focus_left\", \"bar_left\", \"viewport_leftarrow\" ],\n\n        \"repeat_pad_dpright_press\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n        \"repeat_pad_leftx_pos\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n        \"repeat_pad_rightx_pos\" : [ \"focus_right\", \"bar_right\", \"viewport_rightarrow\" ],\n\n        \"repeat_pad_dpup_press\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n        \"repeat_pad_lefty_neg\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n        \"repeat_pad_righty_neg\" : [ \"focus_up\", \"bar_up\", \"viewport_uparrow\" ],\n\n        \"repeat_pad_dpdown_press\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n        \"repeat_pad_lefty_pos\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n        \"repeat_pad_righty_pos\" : [ \"focus_down\", \"bar_down\", \"viewport_downarrow\" ],\n    }\n\n    # Should we use the autoreload system?\n    config.autoreload = True\n\ninit -1600 python:\n\n    # Are the windows currently hidden?\n    _windows_hidden = False\n\n    def _keymap_toggle_afm():\n        if renpy.context()._menu:\n            return\n\n        renpy.run(Preference(\"auto-forward\", \"toggle\"))\n\n    def _toggle_skipping():\n\n        if not renpy.config.allow_skipping:\n            return\n\n        if not renpy.store._skipping:\n            return\n\n        if not config.skipping:\n            config.skipping = \"slow\"\n        else:\n            config.skipping = None\n\n        if renpy.context()._menu:\n            renpy.jump(\"_noisy_return\")\n        else:\n            renpy.restart_interaction()\n\n    toggle_skipping = _toggle_skipping\n\n    def _keymap_toggle_skipping():\n        if renpy.context()._menu:\n            return\n\n        _toggle_skipping()\n\n    config.help = None\n\n    config.help_screen = \"help\"\n\n    def _help(help=None):\n\n        if help is None:\n            help = config.help\n\n        if help is None:\n            if config.help_screen and renpy.has_screen(config.help_screen):\n                renpy.run(ShowMenu(config.help_screen))\n\n            return\n\n        if renpy.has_label(help):\n            renpy.call_in_new_context(help)\n            return\n\n        try:\n            import os\n\n            if help.startswith('http://') or help.startswith('https://'):\n                renpy.open_url(help)\n                return\n\n            file_path = os.path.join(config.basedir, help)\n            if not os.path.isfile(file_path):\n                return\n\n            renpy.open_url(\"file:///\" + file_path)\n        except Exception:\n            pass\n\n    config.screenshot_pattern = os.environ.get(\"RENPY_SCREENSHOT_PATTERN\", \"screenshot%04d.png\")\n\n    # Called to make a screenshot happen.\n    def _screenshot_core():\n        import os.path\n        import os\n\n        dest = config.renpy_base\n\n        if renpy.macapp:\n            dest = os.path.expanduser(\"~/Desktop\")\n\n        pattern = renpy.store._screenshot_pattern or config.screenshot_pattern\n\n        # Try to pick a filename.\n        i = 1\n        while True:\n            fn = os.path.join(dest, pattern % i)\n            if not os.path.exists(fn):\n                break\n            i += 1\n\n        try:\n            dn = os.path.dirname(fn)\n            if not os.path.exists(dn):\n                os.makedirs(dn)\n        except Exception:\n            pass\n\n\n        try:\n            if not renpy.screenshot(fn):\n                renpy.notify(__(\"Failed to save screenshot as %s.\") % fn)\n                return\n        except Exception:\n            import traceback\n            traceback.print_exc()\n            renpy.notify(__(\"Failed to save screenshot as %s.\") % fn)\n            return\n\n        try:\n            if _preferences.self_voicing != \"clipboard\":\n                renpy.put_clipboard_image_file(fn, absolute_path=True)\n        except Exception:\n            renpy.display.log.write(\"Failed to copy screenshot to clipboard.\")\n            renpy.display.log.exception()\n\n        if config.screenshot_callback is not None:\n            config.screenshot_callback(fn)\n\n\n    config.pre_screenshot_actions = [ ]\n\n\n    def _screenshot():\n        renpy.run(config.pre_screenshot_actions)\n        renpy.invoke_in_main_thread(_screenshot_core)\n        renpy.restart_interaction()\n\n\n    def _screenshot_callback(fn):\n        renpy.notify((__(\"Saved screenshot as %s.\") % fn) +  __(\" Copied screenshot to clipboard.\"))\n\n    config.screenshot_callback = _screenshot_callback\n\n\n    def _fast_skip():\n        if not config.fast_skipping and not config.developer:\n            return\n\n        Skip(fast=True, confirm=not config.developer)()\n\n    def _reload_game():\n        if not config.developer:\n            return\n\n        if not config.autoreload:\n            renpy.exports.reload_script()\n            return\n\n        if renpy.get_autoreload():\n            renpy.set_autoreload(False)\n            renpy.restart_interaction()\n        else:\n            renpy.set_autoreload(True)\n            renpy.exports.reload_script()\n\n    def _launch_editor():\n        if not config.developer:\n            return\n\n        filename, line = renpy.get_filename_line()\n        renpy.launch_editor([ filename ], line)\n\n    def _developer():\n\n        if not config.developer:\n            return\n\n        renpy.show_screen(\"_developer\")\n        renpy.restart_interaction()\n\n    def _profile_once():\n\n        if not config.profile:\n            config.profile_time = 10.0\n            config.profile = True\n\n        renpy.display.interface.profile_once = True\n\n    def _memory_profile():\n        import os\n\n        if not renpy.experimental:\n            return\n\n        renpy.memory.diff_memory()\n\n    def _progress_screen():\n        if renpy.context_nesting_level():\n            return\n\n        if renpy.get_screen(\"_progress\"):\n            renpy.hide_screen(\"_progress\")\n        else:\n            renpy.show_screen(\"_progress\")\n\n        renpy.restart_interaction()\n\nscreen _progress:\n    layer config.interface_layer\n\n    $ new = renpy.count_newly_seen_dialogue_blocks()\n    $ seen = renpy.count_seen_dialogue_blocks()\n    $ total = renpy.count_dialogue_blocks()\n\n    drag:\n        draggable True\n        focus_mask None\n        xpos 0\n        ypos 0\n\n        text \"[new] [seen]/[total]\":\n            size gui._scale(18)\n            color \"#fff\"\n            outlines [ (1, \"#000\", 0, 0) ]\n            alt \"\"\n\ninit -1100 python:\n\n    # The default keymap.\n    _default_keymap = renpy.Keymap(\n        rollback = renpy.rollback,\n        screenshot = _screenshot,\n        toggle_fullscreen = renpy.toggle_fullscreen,\n        toggle_afm = _keymap_toggle_afm,\n        toggle_skip = _keymap_toggle_skipping,\n        fast_skip = _fast_skip,\n        game_menu = _invoke_game_menu,\n        hide_windows = renpy.curried_call_in_new_context(\"_hide_windows\"),\n        launch_editor = _launch_editor,\n        reload_game = _reload_game,\n        developer = _developer,\n        quit = renpy.quit_event,\n        iconify = renpy.iconify,\n        help = _help,\n        choose_renderer = renpy.curried_call_in_new_context(\"_choose_renderer\"),\n        console = _console.enter,\n        profile_once = _profile_once,\n        memory_profile = _memory_profile,\n        self_voicing = Preference(\"self voicing\", \"toggle\"),\n        clipboard_voicing = Preference(\"clipboard voicing\", \"toggle\"),\n        screenreader_voicing = Preference(\"screenreader voicing\", \"toggle\"),\n        debug_voicing = Preference(\"debug voicing\", \"toggle\"),\n        extra_voicing = renpy.exports.speak_extra_alt,\n        progress_screen = _progress_screen,\n        director = director.Start(),\n        performance = ToggleScreen(\"_performance\"),\n        accessibility = ToggleScreen(\"_accessibility\"),\n        bubble_editor = bubble.ToggleShown(),\n        )\n\n    config.underlay = [ _default_keymap ]\n\n    config.pre_screenshot_actions = [ Hide(\"notify\", immediately=True) ]\n\ninit 1100 python hide:\n\n    import os\n\n    if \"RENPY_DEFAULT_KEYMAP\" in os.environ:\n        renpy.config.keymap = renpy.config.default_keymap\n        config.underlay.insert(0, _default_keymap)",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "_hide_windows",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.context()._menu"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "_windows_hidden"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "if",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.has_label(\"hide_windows\")"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "call",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "hide_windows"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "_return"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    _windows_hidden = True\n    voice_sustain()\n    ui.saybehavior(dismiss=['dismiss', 'hide_windows'])\n    ui.interact(suppress_overlay=True, suppress_window=True)\n    _windows_hidden = False"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "_save_reload_game",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    renpy.music.stop()\n\n    if renpy.session.get(\"_reload_slot\", None) and renpy.can_load(renpy.session[\"_reload_slot\"]):\n        renpy.utter_restart()\n\n    if (renpy.game.log is None) or (renpy.game.log.current is None):\n        renpy.utter_restart()\n\n    renpy.session[\"_reload_slot\"] = \"_reload-1\"\n\n    import time\n    renpy.session[\"_reload_time\"] = time.time()\n\n    renpy.take_screenshot((config.thumbnail_width, config.thumbnail_height))\n\n    for i in config.bottom_layers + config.layers + config.top_layers:\n        renpy.scene(layer=i)\n\n    ui.add(Solid((0, 0, 0, 255)))\n    ui.text(\"Saving game...\",\n            size=32, xalign=0.5, yalign=0.5, color=\"#fff\", style=\"_text\")\n\n    ui.pausebehavior(0)\n    ui.interact(suppress_overlay=True, suppress_underlay=True)\n\n    renpy.save(\"_reload-1\", \"reload save game\")\n\n    ui.add(Solid((0, 0, 0, 255)))\n    ui.text(\"Reloading script...\",\n            size=32, xalign=0.5, yalign=0.5, color=\"#fff\", style=\"_text\")\n\n    ui.pausebehavior(0)\n    ui.interact(suppress_overlay=True, suppress_underlay=True)\n\n    renpy.utter_restart()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "labelName": "_load_reload_game",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 925
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    # On Android and iOS, the game is saved to _reload-1 when the app enters the background, and that save\n    # is deleted when the app returns to the foreground. If the save exists when the app starts, the app was\n    # terminated while in the background, so load the save to return the player to where they were.\n    if (renpy.android or renpy.ios) and config.save_on_mobile_background:\n        if not renpy.session.get(\"_reload_slot\", None) and renpy.can_load(\"_reload-1\"):\n            renpy.session[\"_reload_slot\"] = \"_reload-1\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 925
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "not renpy.session.get(\"_reload_slot\", None)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 925
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "if",
+        "position": {
+          "x": 1280,
+          "y": 925
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "not renpy.can_load(renpy.session[\"_reload_slot\"])"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 925
+        },
+        "data": {
+          "title": "$ del renpy.session[\"_reload_slot\"]",
+          "code": "$ del renpy.session[\"_reload_slot\"]"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 925
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1100
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    try:\n\n        for i in config.bottom_layers + config.layers + config.top_layers:\n            renpy.scene(layer=i)\n\n        ui.add(Solid((0, 0, 0, 255)))\n        ui.text(\"Reloading game...\",\n                size=32, xalign=0.5, yalign=0.5, color=\"#fff\", style=\"_text\")\n\n        ui.pausebehavior(0)\n        ui.interact(suppress_underlay=True, suppress_overlay=True)\n\n        renpy.load(renpy.session[\"_reload_slot\"])\n\n    finally:\n\n        renpy.rename_save(renpy.session[\"_reload_slot\"], \"_reload-2\")\n        del renpy.session[\"_reload_slot\"]"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 1100
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": "true",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_8",
+        "sourceHandle": "true",
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_6",
+        "sourceHandle": "true",
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_4",
+        "sourceHandle": "false",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_8",
+        "sourceHandle": "false",
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_6",
+        "sourceHandle": "false",
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_16",
+        "sourceHandle": "true",
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_18",
+        "sourceHandle": "true",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_16",
+        "sourceHandle": "false",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_18",
+        "sourceHandle": "false",
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "_hide_windows",
+      "_save_reload_game",
+      "_load_reload_game"
+    ],
+    "codeNodeCount": 5
+  },
+  "newCharacters": []
+}

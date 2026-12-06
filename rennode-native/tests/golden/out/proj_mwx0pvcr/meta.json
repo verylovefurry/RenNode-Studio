@@ -1,0 +1,24 @@
+{
+  "normalizeChanged": false,
+  "scriptFiles": [
+    "script.rpy",
+    "tutorial_playing.rpy",
+    "tutorial_quickstart.rpy",
+    "tutorial_video.rpy",
+    "tutorial_nvlmode.rpy",
+    "tutorial_director.rpy",
+    "tutorial_distribute.rpy",
+    "indepth_text.rpy",
+    "indepth_character.rpy",
+    "indepth_displayables.rpy",
+    "indepth_transitions.rpy",
+    "tutorial_atl.rpy",
+    "indepth_style.rpy",
+    "tutorial_screens.rpy",
+    "tutorial_screen_displayables.rpy",
+    "indepth_minigame.rpy",
+    "indepth_translations.rpy"
+  ],
+  "fontPatch": {},
+  "varNameMap": {}
+}

@@ -1,0 +1,39 @@
+# Build & packaging outputs
+build/
+rennode-native/build/
+rennode-native/dist/
+rennode-native/installer/payload.zip
+site/dist/
+site/node_modules/
+node_modules/
+
+# Compiled binaries & intermediate files
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.res
+*.exp
+*.lib
+*.exe
+*.dll
+
+# Code-signing private keys & local certificates (NEVER commit!)
+*.pfx
+*.p12
+*.key
+rennode-native/installer/certs/
+
+# Reference SDK & local user workspace files
+(참고용)renpy-8.6.1-sdk/
+projects/
+.hallmark/
+테스트용 움직이는 이미지/
+홍보_스크린샷/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+*.user

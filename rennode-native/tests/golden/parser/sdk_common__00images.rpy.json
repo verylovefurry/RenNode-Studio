@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00images.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit -1900 python:\n\n    # Compat for < 8.5\n    config.images_directory = None\n\n    config.late_images_scan = False\n\n    config.image_extensions =  [ \".jpg\", \".jpeg\", \".png\", \".webp\", \".avif\", \".svg\" ]\n\n    def _scan_images_directory():\n\n        import os\n\n        directories = config.image_directories\n\n        if config.images_directory and config.images_directory not in directories:\n            directories = directories + [ config.images_directory ]\n\n        for prefix in directories:\n\n            prefix = prefix.strip('/') + '/'\n\n            non_oversampled_images = [ ]\n\n            oversampled_images = [ ]\n\n            for fn in renpy.list_files():\n                if not fn.startswith(prefix):\n                    continue\n\n                basename = os.path.basename(fn)\n                base, ext = os.path.splitext(basename)\n\n                if not ext.lower() in config.image_extensions:\n                    continue\n\n                base = base.lower()\n                base, _, oversampled = base.partition(\"@\")\n\n                if oversampled:\n                    oversampled_images.append((base, fn))\n                else:\n                    non_oversampled_images.append((base, fn))\n\n            for base, fn in non_oversampled_images:\n                if renpy.has_image(base, exact=True):\n                    continue\n\n                renpy.image(base, fn)\n\n            for base, fn in oversampled_images:\n                if renpy.has_image(base, exact=True):\n                    continue\n\n                renpy.image(base, fn)\n\ninit python:\n\n    if not config.late_images_scan:\n        _scan_images_directory()\n\ninit 1900 python:\n\n    if config.late_images_scan:\n        _scan_images_directory()",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

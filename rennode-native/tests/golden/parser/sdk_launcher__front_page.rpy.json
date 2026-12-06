@@ -1,0 +1,631 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\front_page.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ndefine PROJECT_ADJUSTMENT = ui.adjustment()\n\ninit python:\n\n    import datetime\n\n    # Used for testing.\n    def Relaunch():\n        renpy.quit(relaunch=True)\n\nscreen front_page:\n    frame:\n        alt \"\"\n\n        style_group \"l\"\n        style \"l_root\"\n\n        has hbox\n\n        # Projects list section - on left.\n\n        frame:\n            style \"l_projects\"\n            xmaximum 300\n            right_margin 2\n\n            top_padding 20\n            bottom_padding 13\n\n            side \"t c b\":\n\n                window style \"l_label\":\n\n                    has hbox:\n                        xfill True\n\n                    text _(\"PROJECTS:\") style \"l_label_text\" size 36 yoffset 10\n\n                    textbutton _(\"refresh\"):\n                        xalign 1.0\n                        yalign 1.0\n                        yoffset 5\n                        style \"l_small_button\"\n                        action project.Rescan()\n                        right_margin HALF_INDENT\n\n                side \"c r\":\n\n                    viewport:\n                        yadjustment PROJECT_ADJUSTMENT\n                        mousewheel True\n                        use front_page_project_list\n\n                    vbar:\n                        style \"l_vscrollbar\"\n                        adjustment PROJECT_ADJUSTMENT\n\n                vbox:\n                    add HALF_SPACER\n                    add SEPARATOR\n                    add HALF_SPACER\n\n                    hbox:\n                        xfill True\n\n                        textbutton _(\"+ Create New Project\"):\n                            left_margin (HALF_INDENT)\n                            action Jump(\"new_project\")\n\n        # Project section - on right.\n\n        if project.current is not None:\n            use front_page_project\n\n    if project.current is not None:\n        textbutton _(\"Launch Project\") action project.Launch() style \"l_right_button\"\n        key \"K_F5\" action project.Launch()\n\n# This is used by front_page to display the list of known projects on the screen.\nscreen front_page_project_list:\n\n    $ folders = project.manager.folders\n    $ projects = project.manager.projects\n    $ templates = project.manager.templates\n\n    vbox:\n\n        if projects:\n            for p in projects:\n\n                textbutton (\"[p.display_name]\" if p.display_name else \"[p.name!q]\"):\n                    action project.Select(p)\n                    alt _(\"Select project [text].\")\n                    style \"l_list\"\n\n            null height 6\n\n        if folders:\n            for pf in folders:\n\n                textbutton \"[pf.name.capitalize()]\":\n                    action project.CollapseFolder(pf)\n                    alt _(\"Open folder [text].\")\n                    selected_alt _(\"Close folder [text].\")\n                    style \"l_folder\"\n\n                if not pf.hidden:\n                    for p in pf.projects:\n                        textbutton _(f\"[p.display_name]\" if p.display_name else \"[p.name!q]\"):\n                            action project.Select(p)\n                            alt _(\"Select project [text].\")\n                            style \"l_list\"\n\n            null height 6\n\n        if persistent.show_tutorial_projects:\n\n            if folders:\n                textbutton _(\"Tutorials\"):\n                    action ToggleDict(persistent.collapsed_folders, \"Tutorials\")\n                    alt _(\"Select folder [text].\")\n                    style \"l_folder\"\n\n            if (not folders) or (not persistent.collapsed_folders[\"Tutorials\"]):\n                textbutton _(\"Tutorial\") action project.SelectTutorial() style \"l_list\" alt _(\"Select project [text].\")\n                textbutton _(\"The Question\") action project.Select(\"the_question\") style \"l_list\" alt _(\"Select project [text].\")\n\n# This is used for the right side of the screen, which is where the project-specific\n# buttons are.\nscreen front_page_project:\n\n    $ p = project.current\n\n    window:\n\n        has vbox\n\n        frame style \"l_label\":\n            has hbox xfill True\n            text \"[p.display_name!q]\" style \"l_label_text\"\n            label _(\"Active Project\") style \"l_alternate\"\n\n        grid 2 1:\n            xfill True\n            spacing HALF_INDENT\n\n            vbox:\n\n                label _(\"Open Directory\") style \"l_label_small\"\n\n                frame style \"l_indent\":\n                    has grid 2 max(5, (len(p.get_renpy_launcher()[\"open_directory\"]) + 1) // 2):\n                        transpose True xfill True\n\n                    for button_name, path in p.get_renpy_launcher()[\"open_directory\"].items():\n                        textbutton button_name action OpenDirectory(os.path.join(p.path, path), absolute=True)\n\n            vbox:\n                if persistent.show_edit_funcs:\n\n                    label _(\"Edit File\") style \"l_label_small\"\n\n                    frame style \"l_indent\":\n                        has vbox\n\n                        for button_name, path in p.get_renpy_launcher()[\"edit_file\"].items():\n                            textbutton button_name action editor.Edit(path, check=True)\n\n                        if editor.CanEditProject():\n                            textbutton _(\"Open project\") action editor.EditProject()\n                        else:\n                            textbutton _(\"All script files\") action editor.EditAll()\n\n        add SPACER\n\n        label _(\"Actions\") style \"l_label_small\"\n\n        grid 2 1:\n            xfill True\n            spacing HALF_INDENT\n\n            frame style \"l_indent\":\n                has vbox\n\n                textbutton _(\"Navigate Script\") action Jump(\"navigation\")\n                textbutton _(\"Check Script (Lint)\") action Call(\"lint\")\n\n                if p.dump.get(\"test\", {}).get(\"has_default_testcase\", False):\n                    textbutton _(\"Run Testcases\") action Jump(\"run_testcases\")\n\n                if p.exists(\"game/gui.rpy\"):\n                    textbutton _(\"Change/Update GUI\") action Jump(\"change_gui\")\n                else:\n                    textbutton _(\"Change Theme\") action Jump(\"choose_theme\")\n\n                textbutton _(\"Delete Persistent\") action Jump(\"rmpersistent\")\n                textbutton _(\"Force Recompile\") action Jump(\"force_recompile\")\n\n                # textbutton \"Relaunch\" action Relaunch\n\n            frame style \"l_indent\":\n                has vbox\n\n                if ability.can_distribute:\n                    textbutton _(\"Build Distributions\") action Jump(\"build_distributions\")\n\n                textbutton _(\"Android\") action Jump(\"android\")\n                textbutton _(\"iOS\") action Jump(\"ios\")\n                textbutton _(\"Web\") action Jump(\"web\")\n                textbutton _(\"Generate Translations\") action Jump(\"translate\")\n                textbutton _(\"Extract Dialogue\") action Jump(\"extract_dialogue\")\n\ndefault persistent.has_chosen_language = False\n\ndefault persistent.has_update = False",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "main_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "start",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "show screen bottom_info",
+          "code": "show screen bottom_info"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 435
+        },
+        "data": {
+          "title": "$ dmgcheck()",
+          "code": "$ dmgcheck()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 435
+        },
+        "data": {
+          "title": "jump expression renpy.session.pop(\"launcher_sta…",
+          "code": "jump expression renpy.session.pop(\"launcher_start_label\", \"before_front_page\")"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "before_front_page",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "(not persistent.has_chosen_language) or (\"RENPY_CHOOSE_LANGUAGE\" in os.environ)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "if",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "(_preferences.language is None) or (\"RENPY_CHOOSE_LANGUAGE\" in os.environ)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 750
+        },
+        "data": {
+          "title": "hide screen bottom_info",
+          "code": "hide screen bottom_info"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "call",
+        "position": {
+          "x": 1280,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "choose_language"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 750
+        },
+        "data": {
+          "title": "show screen bottom_info",
+          "code": "show screen bottom_info"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 750
+        },
+        "data": {
+          "title": "$ persistent.has_chosen_language = True",
+          "code": "$ persistent.has_chosen_language = True"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "call",
+        "position": {
+          "x": 80,
+          "y": 925
+        },
+        "data": {
+          "targetLabel": "editor_check"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1240
+        },
+        "data": {
+          "labelName": "post_editor_check",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1555
+        },
+        "data": {
+          "labelName": "front_page",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 1555
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.daily_update_check and ((not persistent.last_update_check) or (datetime.date.today() > persistent.last_update_check))"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1555
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    persistent.last_update_check = datetime.date.today()\n    renpy.invoke_in_thread(fetch_update_channels)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1555
+        },
+        "data": {
+          "title": "call screen front_page",
+          "code": "call screen front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1555
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1870
+        },
+        "data": {
+          "labelName": "lint",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1870
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    interface.processing(_(\"Checking script for potential problems...\"))\n    lint_fn = project.current.temp_filename(\"lint.txt\")\n\n    persistent.lint_options.discard(\"--orphan-tl\") # compat\n    persistent.lint_options.discard(\"--builtins-parameters\") # compat\n    persistent.lint_options.discard(\"--words-char-count\") # compat\n\n    project.current.launch([ 'lint', lint_fn, ] + list(persistent.lint_options), wait=True)\n\n    e = renpy.editor.editor\n    e.begin(True)\n    e.open(lint_fn)\n    e.end()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 1870
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2185
+        },
+        "data": {
+          "labelName": "rmpersistent",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_25",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2185
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    interface.processing(_(\"Deleting persistent data...\"))\n    project.current.launch([ 'rmpersistent' ], wait=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_26",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2185
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_27",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2500
+        },
+        "data": {
+          "labelName": "force_recompile",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2500
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    interface.processing(_(\"Recompiling all rpy files into rpyc files...\"))\n    project.current.launch([ 'compile' ], wait=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_29",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2500
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_30",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2815
+        },
+        "data": {
+          "labelName": "run_testcases",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_31",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2815
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    interface.processing(_(\"Running testcases...\"))\n    project.current.launch_console_command([ 'test' ])"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_32",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 2815
+        },
+        "data": {
+          "targetLabel": "front_page"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_9",
+        "sourceHandle": "true",
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_9",
+        "sourceHandle": "false",
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_8",
+        "sourceHandle": "true",
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_8",
+        "sourceHandle": "false",
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_17",
+        "sourceHandle": "true",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_17",
+        "sourceHandle": "false",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "main_menu",
+      "start",
+      "before_front_page",
+      "post_editor_check",
+      "front_page",
+      "lint",
+      "rmpersistent",
+      "force_recompile",
+      "run_testcases"
+    ],
+    "codeNodeCount": 12
+  },
+  "newCharacters": []
+}

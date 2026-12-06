@@ -1,0 +1,72 @@
+{
+  "input": "out/gen_legacy2/scripts/script.rpy",
+  "project": "out/gen_legacy2/normalized.json",
+  "scriptId": "script_main",
+  "stripped": "\nlabel start:\n    # [섹션] 게임 시작\n    \"여기에 첫 번째 대사를 입력해보세요.\\n@를 누르면 텍스트 효과, #을 누르면 윈도우 태그를 선택할 수 있습니다.\"\n    # [엔딩] 엔딩\n    return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "start",
+          "title": "게임 시작",
+          "isEntry": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_2",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "여기에 첫 번째 대사를 입력해보세요.\n@를 누르면 텍스트 효과, #을 누르면 윈도우 태그를 선택할 수 있습니다.",
+          "nvl": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_3",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "endingTitle": "엔딩"
+        },
+        "scriptId": "script_main"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_2",
+        "sourceHandle": null,
+        "target": "cv_3"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "start"
+    ],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

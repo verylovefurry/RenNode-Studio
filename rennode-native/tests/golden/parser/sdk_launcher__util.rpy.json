@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\util.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit -1 python in util:\n    import os\n\n    def listdir(d):\n        \"\"\"\n        Returns a list of files and directories in `d` that are accessible with\n        the filesystem encoding.\n        \"\"\"\n\n        try:\n            if not os.path.isdir(d):\n                return [ ]\n\n            return [ i for i in os.listdir(d) if isinstance(i, str) ]\n\n        except Exception:\n            return [ ]\n\n    def walk(directory, base=None):\n        \"\"\"\n        Walks through the directories and files underneath `directory`,\n        yielding (name, isdir) tuples. The names are given relative to\n        `base`, which defaults to `directory` if None.\n        \"\"\"\n\n        if base is None:\n            base = directory\n\n        for subdir, directories, files in os.walk(directory):\n            for fn in directories:\n                if not isinstance(fn, str):\n                    continue\n\n                fullfn = os.path.join(subdir, fn)\n                relfn = os.path.relpath(fullfn, base)\n\n                relfn = relfn.replace(\"\\\\\", \"/\")\n\n                yield relfn, True\n\n            for fn in files:\n                if not isinstance(fn, str):\n                    continue\n\n                fullfn = os.path.join(subdir, fn)\n                relfn = os.path.relpath(fullfn, base)\n\n                relfn = relfn.replace(\"\\\\\", \"/\")\n\n                yield relfn, False",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

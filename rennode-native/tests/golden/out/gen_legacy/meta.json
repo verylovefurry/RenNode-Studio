@@ -1,0 +1,10 @@
+{
+  "normalizeChanged": true,
+  "scriptFiles": [
+    "script.rpy",
+    "b.rpy",
+    "c.rpy"
+  ],
+  "fontPatch": {},
+  "varNameMap": {}
+}

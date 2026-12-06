@@ -1,0 +1,132 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\navigation.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# Should translation files be shown in the launcher file navigation?\ndefault persistent.show_translation_files = True\n\ninit python in navigation:\n    import store.interface as interface\n    import store.project as project\n    import store.editor as editor\n    from store import persistent, Action\n\n\n    # The last navigation screen we've seen. This is the scree we try to go\n    # to the next time we enter navigation. (We may not be able to go there,\n    # if the screen is empty.)\n    if persistent.navigation is None:\n        persistent.navigation = \"label\"\n\n    # A map from a kind of information, to how we should sort it. Possible\n    # sorts are alphabetical, by-file, natural.\n    if persistent.navigation_sort is None:\n        persistent.navigation_sort = { }\n\n    if persistent.navigate_private is None:\n        persistent.navigate_private = False\n\n    if persistent.navigate_library is None:\n        persistent.navigate_library = False\n\n    # A list of kinds of navigation we support.\n    KINDS = [ \"file\", \"label\", \"define\", \"transform\", \"screen\", \"callable\", \"todo\" ]\n\n    # A map from kind name to adjustment.\n    adjustments = { }\n\n    for i in KINDS:\n        persistent.navigation_sort.setdefault(i, \"by-file\")\n        adjustments[i] = ui.adjustment()\n\n    def group_and_sort(kind):\n        \"\"\"\n        This is responsible for pulling navigation information of the\n        appropriate kind out of project.current.dump, grouping it,\n        and sorting it.\n\n        This returns a list of (group, list of (name, filename, line)). The\n        group may be a string or None.\n        \"\"\"\n\n        project.current.update_dump()\n        project.current.update_todos()\n\n        sort = persistent.navigation_sort[kind]\n\n        name_map = project.current.dump.get(\"location\", {}).get(kind, { })\n\n        groups = { }\n\n        for name, loc in name_map.items():\n            filename, line = loc\n            filename = filename.replace(\"\\\\\", \"/\")\n\n            if sort == \"alphabetical\":\n                group = None\n            else:\n                group = filename\n                if group.startswith(\"game/\"):\n                    group = group[5:]\n\n            g = groups.get(group, None)\n            if g is None:\n                groups[group] = g = [ ]\n\n            g.append((name, filename, line))\n\n        for g in groups.values():\n            if sort == \"natural\":\n                g.sort(key=lambda a : a[2])\n            else:\n                g.sort(key=lambda a : a[0].lower())\n\n        rv = list(groups.items())\n        rv.sort()\n\n        return rv\n\n    def group_and_sort_files():\n\n        rv = [ ]\n\n        for fn in project.current.script_files():\n            shortfn = fn\n            shortfn = shortfn.replace(\"\\\\\", \"/\")\n\n            if shortfn.startswith(\"game/\"):\n                shortfn = fn[5:]\n\n            if shortfn.startswith(\"tl/\") and not persistent.show_translation_files:\n                continue\n\n            rv.append((shortfn, fn, None))\n\n        rv.sort()\n\n        return [ (None, rv) ]\n\n    class ChangeKind(Action):\n        \"\"\"\n        Changes the kind of thing we're navigating over.\n        \"\"\"\n\n        def __init__(self, kind):\n            self.kind = kind\n\n        def get_selected(self):\n            return persistent.navigation == self.kind\n\n        def __call__(self):\n            if persistent.navigation == self.kind:\n                return\n\n            persistent.navigation = self.kind\n            renpy.jump(\"navigation_loop\")\n\n    class ChangeSort(Action):\n        \"\"\"\n        Changes the sort order.\n        \"\"\"\n\n        def __init__(self, sort):\n            self.sort = sort\n\n        def get_selected(self):\n            return persistent.navigation_sort[persistent.navigation] == self.sort\n\n        def __call__(self):\n            if self.get_selected():\n                return\n\n            persistent.navigation_sort[persistent.navigation] = self.sort\n            renpy.jump(\"navigation_loop\")\n\nscreen navigation:\n\n    python:\n        todo_count = len(project.current.dump.get(\"location\", {}).get(\"todo\", []))\n\n    frame:\n        style_group \"l\"\n        style \"l_root\"\n\n        window:\n\n            has vbox\n\n            frame style \"l_label\":\n                has hbox xfill True\n                text _(\"Navigate: [project.current.display_name!q]\") style \"l_label_text\"\n                alt _(\"Navigate Script\")\n\n                frame:\n                    style \"l_alternate\"\n                    style_group \"l_small\"\n\n                    has hbox\n\n                    if persistent.navigation != \"file\":\n                        text _(\"Order: \")\n                        textbutton _(\"alphabetical\") action navigation.ChangeSort(\"alphabetical\")\n                        text \" | \"\n                        textbutton _(\"by-file\") action navigation.ChangeSort(\"by-file\")\n                        text \" | \"\n                        textbutton _(\"natural\") action navigation.ChangeSort(\"natural\")\n\n                        null width HALF_INDENT\n\n                    textbutton _(\"refresh\") action Jump(\"navigation_refresh\")\n\n\n            add HALF_SPACER\n\n            frame style \"l_indent\":\n                hbox:\n                    spacing HALF_INDENT\n                    text _(\"Category:\")\n                    alt \"\"\n\n                    textbutton _(\"files\") action navigation.ChangeKind(\"file\")\n                    textbutton _(\"labels\") action navigation.ChangeKind(\"label\")\n                    textbutton _(\"defines\") action navigation.ChangeKind(\"define\")\n                    textbutton _(\"transforms\") action navigation.ChangeKind(\"transform\")\n                    textbutton _(\"screens\") action navigation.ChangeKind(\"screen\")\n                    textbutton _(\"callables\") action navigation.ChangeKind(\"callable\")\n                    textbutton (__(\"TODOs\") + \" (\" + str(todo_count) + \")\") action navigation.ChangeKind(\"todo\")\n\n            add SPACER\n            add SEPARATOR\n\n            frame style \"l_indent_margin\":\n\n                if groups:\n\n                    viewport:\n                        mousewheel True\n                        scrollbars \"vertical\"\n                        yadjustment navigation.adjustments[persistent.navigation]\n\n                        vbox:\n                            style_group \"l_navigation\"\n\n                            if persistent.navigation == \"file\":\n                                textbutton _(\"Show translation files\") style \"l_checkbox\" action [ ToggleField(persistent, \"show_translation_files\"), Jump(\"navigation_loop\") ]\n                                add SPACER\n\n                            for group_name, group in groups:\n\n                                if group_name is not None:\n                                    text \"[group_name!q]\"\n\n                                if persistent.navigation == \"todo\":\n                                    vbox:\n                                        for name, filename, line in group:\n                                            textbutton \"[name!q]\" action editor.Edit(filename, line)\n\n                                else:\n                                    hbox:\n                                        box_wrap True\n\n                                        for name, filename, line in group:\n                                            textbutton \"[name!q]\" action editor.Edit(filename, line)\n\n                                if group_name is not None:\n                                    add SPACER\n\n                            if persistent.navigation == \"file\":\n                                add SPACER\n                                textbutton _(\"+ Add script file\") action Jump(\"add_file\") style \"l_button\"\n\n                else:\n\n                    fixed:\n\n                        if persistent.navigation == \"todo\":\n\n                            text _(\"No TODO comments found.\\n\\nTo create one, include \\\"# TODO\\\" in your script.\"):\n                                textalign 0.5\n                                xalign 0.5\n                                yalign 0.5\n\n                        else:\n\n                            text _(\"The list of names is empty.\"):\n                                xalign 0.5\n                                yalign 0.5\n\n    textbutton _(\"Return\") action Jump(\"front_page\") style \"l_left_button\"\n    textbutton _(\"Launch Project\") action project.Launch() style \"l_right_button\"",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "navigation",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 435
+        },
+        "data": {
+          "labelName": "navigation_loop",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 435
+        },
+        "data": {
+          "title": "python in navigation:",
+          "code": "python in navigation:\n\n    kind = persistent.navigation\n\n    if kind == \"file\":\n        groups = group_and_sort_files()\n    else:\n        groups = group_and_sort(kind)\n\n    renpy.call_screen(\"navigation\", groups=groups)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 750
+        },
+        "data": {
+          "labelName": "navigation_refresh",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 750
+        },
+        "data": {
+          "title": "$ project.current.update_dump(True)",
+          "code": "$ project.current.update_dump(True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 750
+        },
+        "data": {
+          "targetLabel": "navigation_loop"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "navigation",
+      "navigation_loop",
+      "navigation_refresh"
+    ],
+    "codeNodeCount": 2
+  },
+  "newCharacters": []
+}

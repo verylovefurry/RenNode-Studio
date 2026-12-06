@@ -1,0 +1,560 @@
+{
+  "input": "out/proj_mwx0pvcr/scripts/indepth_minigame.rpy",
+  "project": "out/proj_mwx0pvcr/normalized.json",
+  "scriptId": "script_4",
+  "stripped": "\nexample minigame:\n\n    init python:\n\n        class PongDisplayable(renpy.Displayable):\n\n            def __init__(self):\n\n                renpy.Displayable.__init__(self)\n\n\n                # The sizes of some of the images.\n                self.PADDLE_WIDTH = 12\n                self.PADDLE_HEIGHT = 95\n                self.PADDLE_X = 240\n                self.BALL_WIDTH = 15\n                self.BALL_HEIGHT = 15\n                self.COURT_TOP = 129\n                self.COURT_BOTTOM = 650\n\n\n                # Some displayables we use.\n                self.paddle = Solid(\"#ffffff\", xsize=self.PADDLE_WIDTH, ysize=self.PADDLE_HEIGHT)\n                self.ball = Solid(\"#ffffff\", xsize=self.BALL_WIDTH, ysize=self.BALL_HEIGHT)\n\n                # If the ball is stuck to the paddle.\n                self.stuck = True\n\n                # The positions of the two paddles.\n                self.playery = (self.COURT_BOTTOM - self.COURT_TOP) / 2\n                self.computery = self.playery\n\n                # The speed of the computer.\n                self.computerspeed = 380.0\n\n                # The position, delta-position, and the speed of the\n                # ball.\n                self.bx = self.PADDLE_X + self.PADDLE_WIDTH + 10\n                self.by = self.playery\n                self.bdx = .5\n                self.bdy = .5\n                self.bspeed = 350.0\n\n                # The time of the past render-frame.\n                self.oldst = None\n\n                # The winner.\n                self.winner = None\n\n            def visit(self):\n                return [ self.paddle, self.ball ]\n\n            # Recomputes the position of the ball, handles bounces, and\n            # draws the screen.\n            def render(self, width, height, st, at):\n\n                # The Render object we'll be drawing into.\n                r = renpy.Render(width, height)\n\n                # Figure out the time elapsed since the previous frame.\n                if self.oldst is None:\n                    self.oldst = st\n\n                dtime = st - self.oldst\n                self.oldst = st\n\n                # Figure out where we want to move the ball to.\n                speed = dtime * self.bspeed\n                oldbx = self.bx\n\n                if self.stuck:\n                    self.by = self.playery\n                else:\n                    self.bx += self.bdx * speed\n                    self.by += self.bdy * speed\n\n                # Move the computer's paddle. It wants to go to self.by, but\n                # may be limited by it's speed limit.\n                cspeed = self.computerspeed * dtime\n                if abs(self.by - self.computery) <= cspeed:\n                    self.computery = self.by\n                else:\n                    self.computery += cspeed * (self.by - self.computery) / abs(self.by - self.computery)\n\n                # Handle bounces.\n\n                # Bounce off of top.\n                ball_top = self.COURT_TOP + self.BALL_HEIGHT / 2\n                if self.by < ball_top:\n                    self.by = ball_top + (ball_top - self.by)\n                    self.bdy = -self.bdy\n\n                    if not self.stuck:\n                        renpy.sound.play(\"pong_beep.opus\", channel=0)\n\n                # Bounce off bottom.\n                ball_bot = self.COURT_BOTTOM - self.BALL_HEIGHT / 2\n                if self.by > ball_bot:\n                    self.by = ball_bot - (self.by - ball_bot)\n                    self.bdy = -self.bdy\n\n                    if not self.stuck:\n                        renpy.sound.play(\"pong_beep.opus\", channel=0)\n\n                # This draws a paddle, and checks for bounces.\n                def paddle(px, py, hotside):\n\n                    # Render the paddle image. We give it an 800x600 area\n                    # to render into, knowing that images will render smaller.\n                    # (This isn't the case with all displayables. Solid, Frame,\n                    # and Fixed will expand to fill the space allotted.)\n                    # We also pass in st and at.\n                    pi = renpy.render(self.paddle, width, height, st, at)\n\n                    # renpy.render returns a Render object, which we can\n                    # blit to the Render we're making.\n                    r.blit(pi, (int(px), int(py - self.PADDLE_HEIGHT / 2)))\n\n                    if py - self.PADDLE_HEIGHT / 2 <= self.by <= py + self.PADDLE_HEIGHT / 2:\n\n                        hit = False\n\n                        if oldbx >= hotside >= self.bx:\n                            self.bx = hotside + (hotside - self.bx)\n                            self.bdx = -self.bdx\n                            hit = True\n\n                        elif oldbx <= hotside <= self.bx:\n                            self.bx = hotside - (self.bx - hotside)\n                            self.bdx = -self.bdx\n                            hit = True\n\n                        if hit:\n                            renpy.sound.play(\"pong_boop.opus\", channel=1)\n                            self.bspeed *= 1.10\n\n                # Draw the two paddles.\n                paddle(self.PADDLE_X, self.playery, self.PADDLE_X + self.PADDLE_WIDTH)\n                paddle(width - self.PADDLE_X - self.PADDLE_WIDTH, self.computery, width - self.PADDLE_X - self.PADDLE_WIDTH)\n\n                # Draw the ball.\n                ball = renpy.render(self.ball, width, height, st, at)\n                r.blit(ball, (int(self.bx - self.BALL_WIDTH / 2),\n                              int(self.by - self.BALL_HEIGHT / 2)))\n\n                # Check for a winner.\n                if self.bx < -50:\n                    self.winner = \"eileen\"\n\n                    # Needed to ensure that event is called, noticing\n                    # the winner.\n                    renpy.timeout(0)\n\n                elif self.bx > width + 50:\n                    self.winner = \"player\"\n                    renpy.timeout(0)\n\n                # Ask that we be re-rendered ASAP, so we can show the next\n                # frame.\n                renpy.redraw(self, 0)\n\n                # Return the Render object.\n                return r\n\n            # Handles events.\n            def event(self, ev, x, y, st):\n\n                import pygame\n\n                # Mousebutton down == start the game by setting stuck to\n                # false.\n                if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:\n                    self.stuck = False\n\n                    # Ensure the pong screen updates.\n                    renpy.restart_interaction()\n\n                # Set the position of the player's paddle.\n                y = max(y, self.COURT_TOP)\n                y = min(y, self.COURT_BOTTOM)\n                self.playery = y\n\n                # If we have a winner, return him or her. Otherwise, ignore\n                # the current event.\n                if self.winner:\n                    return self.winner\n                else:\n                    raise renpy.IgnoreEvent()\n\n    screen pong():\n\n        default pong = PongDisplayable()\n\n        add \"bg pong field\"\n\n        add pong\n\n        text _(\"Player\"):\n            xpos 240\n            xanchor 0.5\n            ypos 25\n            size 40\n\n        text _(\"Eileen\"):\n            xpos (1280 - 240)\n            xanchor 0.5\n            ypos 25\n            size 40\n\n        if pong.stuck:\n            text _(\"Click to Begin\"):\n                xalign 0.5\n                ypos 50\n                size 40\n\nlabel chapter_indepth_minigame:\n    jump demo_minigame\n\nlabel demo_minigame:\n    e \"You may want to mix Ren'Py with other forms of gameplay. There are a couple of ways to do this.\"\n    e \"The first is with the screen system, which can be used to display data and create button and menu based interfaces.\"\n    e \"Screens will work for many simulation-style games and RPGs.\"\n    e \"When screens are not enough, you can write a creator-defined displayable to extend Ren'Py itself. A creator-defined displayable can process raw events and draw to the screen.\" id demo_minigame_a92baa6b\n    e \"That makes it possible to create all kinds of minigames. Would you like to play some pong?\"\n    example minigame hide:\n        label play_pong:\n\n            window hide  # Hide the window and quick menu while in pong\n            $ quick_menu = False\n\n            call screen pong\n\n            $ quick_menu = True\n            window show\n\n        show eileen vhappy\n\n        if _return == \"eileen\":\n\n            e \"I win!\"\n\n        else:\n\n            e \"You won! Congratulations.\"\n    jump pong_done\n\nlabel pong_done:\n    show eileen happy\n    menu:\n        e \"Would you like to play again?\"\n        \"Sure.\":\n            jump play_pong\n        \"No thanks.\":\n            show example minigame large\n            e \"Here's the source code for the minigame. It's very complex, and assumes you understand Python well.\"\n            e \"I won't go over it in detail here. You can read more about it in the {a=https://www.renpy.org/doc/html/udd.html}Creator-Defined Displayable documentation{/a}.\"\n            hide example\n            e \"Minigames can spice up your visual novel, but be careful – not every visual novel player wants to be good at arcade games.\"\n            e \"Part of the reason Ren'Py works well is that it's meant for certain types of games, like visual novels and life simulations.\"\n            e \"The further afield you get from those games, the more you'll find yourself fighting Ren'Py. At some point, it makes sense to consider other engines.\"\n            show eileen vhappy\n            e \"And that's fine with us. We'll always be here for you when you're making visual novels.\"\n            show eileen happy\n            hide example\n            $ reset_example()\n            jump chapter_indepth_translations\n",
+  "result": {
+    "preamble": "example minigame:\n\n    init python:\n\n        class PongDisplayable(renpy.Displayable):\n\n            def __init__(self):\n\n                renpy.Displayable.__init__(self)\n\n\n                # The sizes of some of the images.\n                self.PADDLE_WIDTH = 12\n                self.PADDLE_HEIGHT = 95\n                self.PADDLE_X = 240\n                self.BALL_WIDTH = 15\n                self.BALL_HEIGHT = 15\n                self.COURT_TOP = 129\n                self.COURT_BOTTOM = 650\n\n\n                # Some displayables we use.\n                self.paddle = Solid(\"#ffffff\", xsize=self.PADDLE_WIDTH, ysize=self.PADDLE_HEIGHT)\n                self.ball = Solid(\"#ffffff\", xsize=self.BALL_WIDTH, ysize=self.BALL_HEIGHT)\n\n                # If the ball is stuck to the paddle.\n                self.stuck = True\n\n                # The positions of the two paddles.\n                self.playery = (self.COURT_BOTTOM - self.COURT_TOP) / 2\n                self.computery = self.playery\n\n                # The speed of the computer.\n                self.computerspeed = 380.0\n\n                # The position, delta-position, and the speed of the\n                # ball.\n                self.bx = self.PADDLE_X + self.PADDLE_WIDTH + 10\n                self.by = self.playery\n                self.bdx = .5\n                self.bdy = .5\n                self.bspeed = 350.0\n\n                # The time of the past render-frame.\n                self.oldst = None\n\n                # The winner.\n                self.winner = None\n\n            def visit(self):\n                return [ self.paddle, self.ball ]\n\n            # Recomputes the position of the ball, handles bounces, and\n            # draws the screen.\n            def render(self, width, height, st, at):\n\n                # The Render object we'll be drawing into.\n                r = renpy.Render(width, height)\n\n                # Figure out the time elapsed since the previous frame.\n                if self.oldst is None:\n                    self.oldst = st\n\n                dtime = st - self.oldst\n                self.oldst = st\n\n                # Figure out where we want to move the ball to.\n                speed = dtime * self.bspeed\n                oldbx = self.bx\n\n                if self.stuck:\n                    self.by = self.playery\n                else:\n                    self.bx += self.bdx * speed\n                    self.by += self.bdy * speed\n\n                # Move the computer's paddle. It wants to go to self.by, but\n                # may be limited by it's speed limit.\n                cspeed = self.computerspeed * dtime\n                if abs(self.by - self.computery) <= cspeed:\n                    self.computery = self.by\n                else:\n                    self.computery += cspeed * (self.by - self.computery) / abs(self.by - self.computery)\n\n                # Handle bounces.\n\n                # Bounce off of top.\n                ball_top = self.COURT_TOP + self.BALL_HEIGHT / 2\n                if self.by < ball_top:\n                    self.by = ball_top + (ball_top - self.by)\n                    self.bdy = -self.bdy\n\n                    if not self.stuck:\n                        renpy.sound.play(\"pong_beep.opus\", channel=0)\n\n                # Bounce off bottom.\n                ball_bot = self.COURT_BOTTOM - self.BALL_HEIGHT / 2\n                if self.by > ball_bot:\n                    self.by = ball_bot - (self.by - ball_bot)\n                    self.bdy = -self.bdy\n\n                    if not self.stuck:\n                        renpy.sound.play(\"pong_beep.opus\", channel=0)\n\n                # This draws a paddle, and checks for bounces.\n                def paddle(px, py, hotside):\n\n                    # Render the paddle image. We give it an 800x600 area\n                    # to render into, knowing that images will render smaller.\n                    # (This isn't the case with all displayables. Solid, Frame,\n                    # and Fixed will expand to fill the space allotted.)\n                    # We also pass in st and at.\n                    pi = renpy.render(self.paddle, width, height, st, at)\n\n                    # renpy.render returns a Render object, which we can\n                    # blit to the Render we're making.\n                    r.blit(pi, (int(px), int(py - self.PADDLE_HEIGHT / 2)))\n\n                    if py - self.PADDLE_HEIGHT / 2 <= self.by <= py + self.PADDLE_HEIGHT / 2:\n\n                        hit = False\n\n                        if oldbx >= hotside >= self.bx:\n                            self.bx = hotside + (hotside - self.bx)\n                            self.bdx = -self.bdx\n                            hit = True\n\n                        elif oldbx <= hotside <= self.bx:\n                            self.bx = hotside - (self.bx - hotside)\n                            self.bdx = -self.bdx\n                            hit = True\n\n                        if hit:\n                            renpy.sound.play(\"pong_boop.opus\", channel=1)\n                            self.bspeed *= 1.10\n\n                # Draw the two paddles.\n                paddle(self.PADDLE_X, self.playery, self.PADDLE_X + self.PADDLE_WIDTH)\n                paddle(width - self.PADDLE_X - self.PADDLE_WIDTH, self.computery, width - self.PADDLE_X - self.PADDLE_WIDTH)\n\n                # Draw the ball.\n                ball = renpy.render(self.ball, width, height, st, at)\n                r.blit(ball, (int(self.bx - self.BALL_WIDTH / 2),\n                              int(self.by - self.BALL_HEIGHT / 2)))\n\n                # Check for a winner.\n                if self.bx < -50:\n                    self.winner = \"eileen\"\n\n                    # Needed to ensure that event is called, noticing\n                    # the winner.\n                    renpy.timeout(0)\n\n                elif self.bx > width + 50:\n                    self.winner = \"player\"\n                    renpy.timeout(0)\n\n                # Ask that we be re-rendered ASAP, so we can show the next\n                # frame.\n                renpy.redraw(self, 0)\n\n                # Return the Render object.\n                return r\n\n            # Handles events.\n            def event(self, ev, x, y, st):\n\n                import pygame\n\n                # Mousebutton down == start the game by setting stuck to\n                # false.\n                if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:\n                    self.stuck = False\n\n                    # Ensure the pong screen updates.\n                    renpy.restart_interaction()\n\n                # Set the position of the player's paddle.\n                y = max(y, self.COURT_TOP)\n                y = min(y, self.COURT_BOTTOM)\n                self.playery = y\n\n                # If we have a winner, return him or her. Otherwise, ignore\n                # the current event.\n                if self.winner:\n                    return self.winner\n                else:\n                    raise renpy.IgnoreEvent()\n\n    screen pong():\n\n        default pong = PongDisplayable()\n\n        add \"bg pong field\"\n\n        add pong\n\n        text _(\"Player\"):\n            xpos 240\n            xanchor 0.5\n            ypos 25\n            size 40\n\n        text _(\"Eileen\"):\n            xpos (1280 - 240)\n            xanchor 0.5\n            ypos 25\n            size 40\n\n        if pong.stuck:\n            text _(\"Click to Begin\"):\n                xalign 0.5\n                ypos 50\n                size 40",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_indepth_minigame",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_2",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "targetLabel": "demo_minigame"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "demo_minigame",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You may want to mix Ren'Py with other forms of gameplay. There are a couple of ways to do this.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_5",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The first is with the screen system, which can be used to display data and create button and menu based interfaces.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_6",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Screens will work for many simulation-style games and RPGs.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_7",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 395
+        },
+        "data": {
+          "title": "e \"When screens are not enough, you can write a…",
+          "code": "e \"When screens are not enough, you can write a creator-defined displayable to extend Ren'Py itself. A creator-defined displayable can process raw events and draw to the screen.\" id demo_minigame_a92baa6b"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_8",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "That makes it possible to create all kinds of minigames. Would you like to play some pong?",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_9",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 395
+        },
+        "data": {
+          "title": "example minigame hide:",
+          "code": "example minigame hide:\n    label play_pong:\n\n        window hide  # Hide the window and quick menu while in pong\n        $ quick_menu = False\n\n        call screen pong\n\n        $ quick_menu = True\n        window show\n\n    show eileen vhappy\n\n    if _return == \"eileen\":\n\n        e \"I win!\"\n\n    else:\n\n        e \"You won! Congratulations.\""
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_10",
+        "type": "jump",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "targetLabel": "pong_done"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_11",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 885
+        },
+        "data": {
+          "labelName": "pong_done",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_12",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 885
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_13",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 885
+        },
+        "data": {
+          "promptText": "Would you like to play again?",
+          "speakerId": "char_9",
+          "options": [
+            {
+              "id": "cv_13_o1",
+              "text": "Sure."
+            },
+            {
+              "id": "cv_13_o2",
+              "text": "No thanks."
+            }
+          ]
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_14",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 885
+        },
+        "data": {
+          "targetLabel": "play_pong"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_15",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 885
+        },
+        "data": {
+          "title": "show example minigame large",
+          "code": "show example minigame large"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_16",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 885
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here's the source code for the minigame. It's very complex, and assumes you understand Python well.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_17",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 885
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "I won't go over it in detail here. You can read more about it in the {a=https://www.renpy.org/doc/html/udd.html}Creator-Defined Displayable documentation{/a}.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_18",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1060
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_19",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Minigames can spice up your visual novel, but be careful – not every visual novel player wants to be good at arcade games.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_20",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Part of the reason Ren'Py works well is that it's meant for certain types of games, like visual novels and life simulations.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_21",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The further afield you get from those games, the more you'll find yourself fighting Ren'Py. At some point, it makes sense to consider other engines.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_22",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 1060
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_8",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_23",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1060
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "And that's fine with us. We'll always be here for you when you're making visual novels.",
+          "nvl": false
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_24",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 1060
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_25",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1235
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_26",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1235
+        },
+        "data": {
+          "title": "$ reset_example()",
+          "code": "$ reset_example()"
+        },
+        "scriptId": "script_4"
+      },
+      {
+        "id": "cv_27",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 1235
+        },
+        "data": {
+          "targetLabel": "chapter_indepth_translations"
+        },
+        "scriptId": "script_4"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_13",
+        "sourceHandle": "opt-cv_13_o1",
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_13",
+        "sourceHandle": "opt-cv_13_o2",
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_indepth_minigame",
+      "demo_minigame",
+      "pong_done"
+    ],
+    "codeNodeCount": 6
+  },
+  "newCharacters": []
+}

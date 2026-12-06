@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\installer.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# This file imports the extensions API into the default store, and makes it\n# also contains the strings used by the extensions API, so the Ren'Py translation\n# framework can find them.\ninit python:\n    import installer\n\ninit python hide:\n    _(\"Downloading [extension.download_file].\")\n    _(\"Could not download [extension.download_file] from [extension.download_url]:\\n{b}[extension.download_error]\")\n    _(\"The downloaded file [extension.download_file] from [extension.download_url] is not correct.\")",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

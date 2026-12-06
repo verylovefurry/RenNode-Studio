@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\tail.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n\n\n    class FileTail(object):\n\n        def __init__(self, filename, lines=8):\n            self.filename = filename\n            self.text = \"\"\n            self.lines = lines\n\n        def update(self):\n\n            def filter_text(s):\n                if \"Unknown chunk type '200'\" in s:\n                    return False\n                return True\n\n            try:\n                with open(self.filename, encoding=\"utf-8\") as f:\n                    text = f.read()\n\n                    text = text.strip()\n                    text = text.split(\"\\n\")\n\n                    newtext = [ ]\n                    for l in text:\n\n                        if \"\\r\" in l:\n                            _head, _sep, l = l.rpartition(\"\\r\")\n\n                        if not filter_text(l):\n                            continue\n\n                        while l:\n                            newtext.append(l[:100])\n                            l = l[100:]\n\n                    text = newtext\n                    text = text[-self.lines:]\n                    text = \"\\n\".join(text)\n\n                    if text != self.text:\n                        self.text = text\n                        renpy.restart_interaction()\n\n            except Exception:\n                pass",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

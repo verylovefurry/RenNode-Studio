@@ -1,0 +1,3775 @@
+{
+  "source": "the_question",
+  "projectId": "proj_the_question",
+  "name": "the_question",
+  "tutorial": false,
+  "project": {
+    "id": "proj_the_question",
+    "name": "the_question",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "settings": {
+      "gameTitle": "The Question",
+      "buildName": "the_question",
+      "version": "7.0",
+      "resolutionWidth": 1280,
+      "resolutionHeight": 720,
+      "defaultTypingSfxId": "",
+      "typingSfxVolume": 0.35,
+      "typingSfxInterval": 2,
+      "defaultTextCps": 38,
+      "activeUiPresetId": "preset_renpy_default",
+      "renpySdkPath": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk",
+      "fonts": {
+        "global": "",
+        "dialogue": "",
+        "name": "",
+        "ui": "",
+        "title": ""
+      },
+      "studioUi": false
+    },
+    "titleScreen": {
+      "backgroundPath": "assets/gui/main_menu.jpg",
+      "overlayPath": "assets/gui/overlay/main_menu.png",
+      "useOverlay": true,
+      "logoImagePath": "",
+      "showTitleText": true,
+      "titleText": "The Question",
+      "subtitleText": "",
+      "showVersion": true,
+      "titleColor": "#ffffff",
+      "titleSize": 52,
+      "subtitleSize": 22,
+      "menuTextColor": "#cbd5e1",
+      "menuHoverColor": "#ffffff",
+      "menuFontSize": 24,
+      "buttonIdleImage": "assets/gui/button/idle_background.png",
+      "buttonHoverImage": "assets/gui/button/hover_background.png",
+      "mainMenuBgmId": "",
+      "buttons": [
+        {
+          "id": "start",
+          "label": "시작하기",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.4,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "load",
+          "label": "불러오기",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.453,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "preferences",
+          "label": "환경설정",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.507,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "about",
+          "label": "정보",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.56,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "help",
+          "label": "도움말",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.613,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        },
+        {
+          "id": "quit",
+          "label": "종료",
+          "visible": true,
+          "x": 0.06,
+          "y": 0.667,
+          "w": 0.1,
+          "h": 0.05,
+          "idleImage": "",
+          "hoverImage": ""
+        }
+      ],
+      "logoBox": {
+        "x": 0.62,
+        "y": 0.2,
+        "w": 0.3,
+        "h": 0.2
+      },
+      "titlePos": {
+        "x": 0.6,
+        "y": 0.66
+      },
+      "subtitlePos": {
+        "x": 0.6,
+        "y": 0.76
+      },
+      "versionPos": {
+        "x": 0.6,
+        "y": 0.81
+      },
+      "menuPos": {
+        "x": 0.06,
+        "y": 0.4
+      },
+      "menuDirection": "vertical",
+      "layers": []
+    },
+    "characters": [
+      {
+        "id": "char_d",
+        "displayName": "Sylvie",
+        "codeId": "s",
+        "nameColor": "#c8ffc8",
+        "sprites": [
+          {
+            "id": "sp_5",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "blue giggle",
+            "filePath": "game/images/sylvie blue giggle.png",
+            "tags": [],
+            "imageTag": "sylvie blue giggle"
+          },
+          {
+            "id": "sp_6",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "blue normal",
+            "filePath": "game/images/sylvie blue normal.png",
+            "tags": [],
+            "imageTag": "sylvie blue normal"
+          },
+          {
+            "id": "sp_7",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "blue smile",
+            "filePath": "game/images/sylvie blue smile.png",
+            "tags": [],
+            "imageTag": "sylvie blue smile"
+          },
+          {
+            "id": "sp_8",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "blue surprised",
+            "filePath": "game/images/sylvie blue surprised.png",
+            "tags": [],
+            "imageTag": "sylvie blue surprised"
+          },
+          {
+            "id": "sp_9",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "green giggle",
+            "filePath": "game/images/sylvie green giggle.png",
+            "tags": [],
+            "imageTag": "sylvie green giggle"
+          },
+          {
+            "id": "sp_a",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "green normal",
+            "filePath": "game/images/sylvie green normal.png",
+            "tags": [],
+            "imageTag": "sylvie green normal"
+          },
+          {
+            "id": "sp_b",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "green smile",
+            "filePath": "game/images/sylvie green smile.png",
+            "tags": [],
+            "imageTag": "sylvie green smile"
+          },
+          {
+            "id": "sp_c",
+            "outfit": "default",
+            "pose": "default",
+            "expression": "green surprised",
+            "filePath": "game/images/sylvie green surprised.png",
+            "tags": [],
+            "imageTag": "sylvie green surprised"
+          }
+        ],
+        "external": true,
+        "imageTag": "sylvie"
+      },
+      {
+        "id": "char_e",
+        "displayName": "Me",
+        "codeId": "m",
+        "nameColor": "#c8c8ff",
+        "sprites": [],
+        "external": true
+      }
+    ],
+    "backgrounds": [
+      {
+        "id": "bg_1",
+        "name": "bg club",
+        "folder": "imported",
+        "tags": [],
+        "filePath": "game/images/bg club.jpg",
+        "imageTag": "bg club"
+      },
+      {
+        "id": "bg_2",
+        "name": "bg lecturehall",
+        "folder": "imported",
+        "tags": [],
+        "filePath": "game/images/bg lecturehall.jpg",
+        "imageTag": "bg lecturehall"
+      },
+      {
+        "id": "bg_3",
+        "name": "bg meadow",
+        "folder": "imported",
+        "tags": [],
+        "filePath": "game/images/bg meadow.jpg",
+        "imageTag": "bg meadow"
+      },
+      {
+        "id": "bg_4",
+        "name": "bg uni",
+        "folder": "imported",
+        "tags": [],
+        "filePath": "game/images/bg uni.jpg",
+        "imageTag": "bg uni"
+      }
+    ],
+    "audio": [
+      {
+        "id": "aud_f",
+        "name": "illurock.opus",
+        "category": "bgm",
+        "folder": "imported",
+        "tags": [],
+        "filePath": "game/illurock.opus"
+      }
+    ],
+    "videos": [],
+    "uiPresets": [
+      {
+        "id": "preset_renpy_default",
+        "name": "Ren'Py 기본 GUI (Tutorial)",
+        "description": "Ren'Py 8.6.1 tutorial/game/gui 공식 이미지 기반 기본 UI",
+        "author": "Ren'Py Official",
+        "version": "8.6.1",
+        "isBuiltinBase": true,
+        "slots": {
+          "textbox": "assets/gui/textbox.png",
+          "namebox": "assets/gui/namebox.png",
+          "choiceIdle": "assets/gui/button/choice_idle_background.png",
+          "choiceHover": "assets/gui/button/choice_hover_background.png",
+          "nvl": "assets/gui/nvl.png",
+          "frame": "assets/gui/frame.png",
+          "mainMenuBg": "assets/gui/main_menu.jpg",
+          "mainMenuOverlay": "assets/gui/overlay/main_menu.png",
+          "gameMenuOverlay": "assets/gui/overlay/game_menu.png",
+          "notifyBg": "assets/gui/notify.png"
+        },
+        "text": {
+          "dialogueColor": "#ffffff",
+          "nameColor": "#99ccff",
+          "choiceColor": "#cccccc",
+          "choiceHoverColor": "#ffffff",
+          "dialogueSize": 22,
+          "nameSize": 30,
+          "choiceSize": 22,
+          "showQuickMenu": true
+        },
+        "layout": {
+          "textbox": {
+            "x": 0,
+            "y": 0.743,
+            "w": 1,
+            "h": 0.257
+          },
+          "namebox": {
+            "x": 0.16,
+            "y": 0.705
+          },
+          "dialogue": {
+            "x": 0.21,
+            "y": 0.81,
+            "w": 0.58
+          },
+          "choices": {
+            "x": 0.5,
+            "y": 0.42,
+            "w": 0.62
+          }
+        },
+        "layers": [],
+        "quickButtons": [
+          {
+            "id": "q_rollback",
+            "label": "되감기",
+            "visible": true,
+            "x": 0.347,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_history",
+            "label": "기록",
+            "visible": true,
+            "x": 0.397,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_skip",
+            "label": "스킵",
+            "visible": true,
+            "x": 0.436,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_auto",
+            "label": "자동",
+            "visible": true,
+            "x": 0.475,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_save",
+            "label": "저장",
+            "visible": true,
+            "x": 0.514,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_load",
+            "label": "불러오기",
+            "visible": false,
+            "x": 0.553,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          },
+          {
+            "id": "q_prefs",
+            "label": "설정",
+            "visible": true,
+            "x": 0.614,
+            "y": 0.965,
+            "w": 0.1,
+            "h": 0.05,
+            "idleImage": "",
+            "hoverImage": ""
+          }
+        ],
+        "quickStyle": {
+          "color": "#aaaaaa",
+          "hoverColor": "#ffffff",
+          "size": 14
+        },
+        "title": {
+          "backgroundPath": "assets/gui/main_menu.jpg",
+          "overlayPath": "assets/gui/overlay/main_menu.png",
+          "useOverlay": true,
+          "logoImagePath": "",
+          "showTitleText": true,
+          "titleText": "The Question",
+          "subtitleText": "",
+          "showVersion": true,
+          "titleColor": "#ffffff",
+          "titleSize": 52,
+          "subtitleSize": 22,
+          "menuTextColor": "#cbd5e1",
+          "menuHoverColor": "#ffffff",
+          "menuFontSize": 24,
+          "buttonIdleImage": "assets/gui/button/idle_background.png",
+          "buttonHoverImage": "assets/gui/button/hover_background.png",
+          "mainMenuBgmId": "",
+          "buttons": [
+            {
+              "id": "start",
+              "label": "시작하기",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.4,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "load",
+              "label": "불러오기",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.453,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "preferences",
+              "label": "환경설정",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.507,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "about",
+              "label": "정보",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.56,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "help",
+              "label": "도움말",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.613,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            },
+            {
+              "id": "quit",
+              "label": "종료",
+              "visible": true,
+              "x": 0.06,
+              "y": 0.667,
+              "w": 0.1,
+              "h": 0.05,
+              "idleImage": "",
+              "hoverImage": ""
+            }
+          ],
+          "logoBox": {
+            "x": 0.62,
+            "y": 0.2,
+            "w": 0.3,
+            "h": 0.2
+          },
+          "titlePos": {
+            "x": 0.6,
+            "y": 0.66
+          },
+          "subtitlePos": {
+            "x": 0.6,
+            "y": 0.76
+          },
+          "versionPos": {
+            "x": 0.6,
+            "y": 0.81
+          },
+          "menuPos": {
+            "x": 0.06,
+            "y": 0.4
+          },
+          "menuDirection": "vertical",
+          "layers": []
+        },
+        "gameMenus": {
+          "history": {
+            "background": "assets/gui/main_menu.jpg",
+            "overlay": "assets/gui/overlay/game_menu.png",
+            "useOverlay": true,
+            "showTitle": true,
+            "titleText": "기록",
+            "titlePos": {
+              "x": 0.04,
+              "y": 0.04
+            },
+            "titleColor": "#99ccff",
+            "titleSize": 32,
+            "content": {
+              "x": 0.27,
+              "y": 0.1,
+              "w": 0.7,
+              "h": 0.83
+            },
+            "buttons": [
+              {
+                "id": "nav_history",
+                "label": "기록",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.3,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_save",
+                "label": "저장",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.35,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_load",
+                "label": "불러오기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.4,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_prefs",
+                "label": "설정",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.45,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_main",
+                "label": "타이틀로",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_about",
+                "label": "정보",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.55,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_help",
+                "label": "도움말",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.6,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_quit",
+                "label": "종료",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.65,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_return",
+                "label": "돌아가기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.9,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              }
+            ],
+            "buttonStyle": {
+              "color": "#888888",
+              "hoverColor": "#ffffff",
+              "size": 22
+            },
+            "layers": [],
+            "historyMode": "menu",
+            "panel": {
+              "x": 0.12,
+              "y": 0.08,
+              "w": 0.76,
+              "h": 0.8
+            },
+            "panelColor": "#000000b3",
+            "panelImage": ""
+          },
+          "save": {
+            "background": "assets/gui/main_menu.jpg",
+            "overlay": "assets/gui/overlay/game_menu.png",
+            "useOverlay": true,
+            "showTitle": true,
+            "titleText": "저장",
+            "titlePos": {
+              "x": 0.04,
+              "y": 0.04
+            },
+            "titleColor": "#99ccff",
+            "titleSize": 32,
+            "content": {
+              "x": 0.27,
+              "y": 0.1,
+              "w": 0.7,
+              "h": 0.83
+            },
+            "buttons": [
+              {
+                "id": "nav_history",
+                "label": "기록",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.3,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_save",
+                "label": "저장",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.35,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_load",
+                "label": "불러오기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.4,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_prefs",
+                "label": "설정",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.45,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_main",
+                "label": "타이틀로",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_about",
+                "label": "정보",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.55,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_help",
+                "label": "도움말",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.6,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_quit",
+                "label": "종료",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.65,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_return",
+                "label": "돌아가기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.9,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              }
+            ],
+            "buttonStyle": {
+              "color": "#888888",
+              "hoverColor": "#ffffff",
+              "size": 22
+            },
+            "layers": [],
+            "slots": {
+              "layout": "grid3x2",
+              "slotW": 0.215,
+              "slotH": 0.275,
+              "spacing": 18,
+              "listCount": 10,
+              "idleImage": "assets/gui/button/slot_idle_background.png",
+              "hoverImage": "assets/gui/button/slot_hover_background.png",
+              "thumb": {
+                "x": 0.05,
+                "y": 0.06,
+                "w": 0.9,
+                "h": 0.68
+              },
+              "timeBox": {
+                "x": 0.05,
+                "y": 0.78
+              },
+              "nameBox": {
+                "x": 0.05,
+                "y": 0.89
+              },
+              "textColor": "#cccccc",
+              "textSize": 14,
+              "showName": true
+            }
+          },
+          "load": {
+            "background": "assets/gui/main_menu.jpg",
+            "overlay": "assets/gui/overlay/game_menu.png",
+            "useOverlay": true,
+            "showTitle": true,
+            "titleText": "불러오기",
+            "titlePos": {
+              "x": 0.04,
+              "y": 0.04
+            },
+            "titleColor": "#99ccff",
+            "titleSize": 32,
+            "content": {
+              "x": 0.27,
+              "y": 0.1,
+              "w": 0.7,
+              "h": 0.83
+            },
+            "buttons": [
+              {
+                "id": "nav_history",
+                "label": "기록",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.3,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_save",
+                "label": "저장",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.35,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_load",
+                "label": "불러오기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.4,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_prefs",
+                "label": "설정",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.45,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_main",
+                "label": "타이틀로",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_about",
+                "label": "정보",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.55,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_help",
+                "label": "도움말",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.6,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_quit",
+                "label": "종료",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.65,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_return",
+                "label": "돌아가기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.9,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              }
+            ],
+            "buttonStyle": {
+              "color": "#888888",
+              "hoverColor": "#ffffff",
+              "size": 22
+            },
+            "layers": [],
+            "slots": {
+              "layout": "grid3x2",
+              "slotW": 0.215,
+              "slotH": 0.275,
+              "spacing": 18,
+              "listCount": 10,
+              "idleImage": "assets/gui/button/slot_idle_background.png",
+              "hoverImage": "assets/gui/button/slot_hover_background.png",
+              "thumb": {
+                "x": 0.05,
+                "y": 0.06,
+                "w": 0.9,
+                "h": 0.68
+              },
+              "timeBox": {
+                "x": 0.05,
+                "y": 0.78
+              },
+              "nameBox": {
+                "x": 0.05,
+                "y": 0.89
+              },
+              "textColor": "#cccccc",
+              "textSize": 14,
+              "showName": true
+            }
+          },
+          "preferences": {
+            "background": "assets/gui/main_menu.jpg",
+            "overlay": "assets/gui/overlay/game_menu.png",
+            "useOverlay": true,
+            "showTitle": true,
+            "titleText": "설정",
+            "titlePos": {
+              "x": 0.04,
+              "y": 0.04
+            },
+            "titleColor": "#99ccff",
+            "titleSize": 32,
+            "content": {
+              "x": 0.27,
+              "y": 0.1,
+              "w": 0.7,
+              "h": 0.83
+            },
+            "buttons": [
+              {
+                "id": "nav_history",
+                "label": "기록",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.3,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_save",
+                "label": "저장",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.35,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_load",
+                "label": "불러오기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.4,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_prefs",
+                "label": "설정",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.45,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_main",
+                "label": "타이틀로",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.5,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_about",
+                "label": "정보",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.55,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_help",
+                "label": "도움말",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.6,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_quit",
+                "label": "종료",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.65,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              },
+              {
+                "id": "nav_return",
+                "label": "돌아가기",
+                "visible": true,
+                "x": 0.04,
+                "y": 0.9,
+                "w": 0.1,
+                "h": 0.05,
+                "idleImage": "",
+                "hoverImage": ""
+              }
+            ],
+            "buttonStyle": {
+              "color": "#888888",
+              "hoverColor": "#ffffff",
+              "size": 22
+            },
+            "layers": []
+          }
+        },
+        "pluginLayers": {}
+      }
+    ],
+    "variables": [],
+    "plugins": [],
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "start",
+          "title": "",
+          "isEntry": true
+        },
+        "scriptId": "script_1",
+        "comments": [
+          "# The game starts here."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "bgm",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "action": "play",
+          "audioId": "aud_f",
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "volume": 1,
+          "loop": true
+        },
+        "scriptId": "script_1",
+        "comments": [
+          "# Start by playing some music."
+        ]
+      },
+      {
+        "id": "c1_3",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "bgId": "bg_2",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 80
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's only when I hear the sounds of shuffling feet and supplies being put away that I realize that the lecture's over.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Professor Eileen's lectures are usually interesting, but today I just couldn't concentrate on it.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 80
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I've had a lot of other thoughts on my mind...thoughts that culminate in a question.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_8",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 255
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's a question that I've been meaning to ask a certain someone.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_9",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 255
+        },
+        "data": {
+          "bgId": "bg_4",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 255
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_11",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 255
+        },
+        "data": {
+          "speakerId": null,
+          "text": "When we come out of the university, I spot her right away.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_12",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 255
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_a",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 255
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 255
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I've known Sylvie since we were kids. She's got a big heart and she's always been a good friend to me.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 430
+        },
+        "data": {
+          "speakerId": null,
+          "text": "But recently... I've felt that I want something more.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 430
+        },
+        "data": {
+          "speakerId": null,
+          "text": "More than just talking, more than just walking home together when our classes end.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_17",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 430
+        },
+        "data": {
+          "promptText": "As soon as she catches my eye, I decide...",
+          "speakerId": null,
+          "options": [
+            {
+              "id": "c1_17_o1",
+              "text": "To ask her right away."
+            },
+            {
+              "id": "c1_17_o2",
+              "text": "To ask her later."
+            }
+          ]
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_18",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 430
+        },
+        "data": {
+          "targetLabel": "rightaway"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_19",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 430
+        },
+        "data": {
+          "targetLabel": "later"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_20",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "labelName": "rightaway",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_21",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_b",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_22",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Hi there! How was class?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_23",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Good...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_24",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 745
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I can't bring myself to admit that it all went in one ear and out the other.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_25",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Are you going home now? Wanna walk back with me?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_26",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Sure!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_27",
+        "type": "bg",
+        "position": {
+          "x": 80,
+          "y": 920
+        },
+        "data": {
+          "bgId": "bg_3",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_28",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 920
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_29",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 920
+        },
+        "data": {
+          "speakerId": null,
+          "text": "After a short while, we reach the meadows just outside the neighborhood where we both live.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_30",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 920
+        },
+        "data": {
+          "speakerId": null,
+          "text": "It's a scenic view I've grown used to. Autumn is especially beautiful here.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_31",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 920
+        },
+        "data": {
+          "speakerId": null,
+          "text": "When we were children, we played in these meadows a lot, so they're full of memories.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_32",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Hey... Umm...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_33",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 920
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_b",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_34",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1095
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_35",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": null,
+          "text": "She turns to me and smiles. She looks so welcoming that I feel my nervousness melt away.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_36",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I'll ask her...!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_37",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Ummm... Will you...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_38",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Will you be my artist for a visual novel?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_39",
+        "type": "character",
+        "position": {
+          "x": 1580,
+          "y": 1095
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_c",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_40",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Silence.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_41",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1270
+        },
+        "data": {
+          "speakerId": null,
+          "text": "She looks so shocked that I begin to fear the worst. But then...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_42",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 1270
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_b",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_43",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 1270
+        },
+        "data": {
+          "promptText": "Sure, but what's a \"visual novel?\"",
+          "speakerId": "char_d",
+          "options": [
+            {
+              "id": "c1_43_o1",
+              "text": "It's a videogame."
+            },
+            {
+              "id": "c1_43_o2",
+              "text": "It's an interactive book."
+            }
+          ]
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_44",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1270
+        },
+        "data": {
+          "targetLabel": "game"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_45",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1270
+        },
+        "data": {
+          "targetLabel": "book"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_46",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1585
+        },
+        "data": {
+          "labelName": "game",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_47",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "It's a kind of videogame you can play on your computer or a console.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_48",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Visual novels tell a story with pictures and music.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_49",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Sometimes, you also get to make choices that affect the outcome of the story.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_50",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "So it's like those choose-your-adventure books?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_51",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Exactly! I've got lots of different ideas that I think would work.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_52",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "And I thought maybe you could help me...since I know how you like to draw.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_53",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "It'd be hard for me to make a visual novel alone.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_54",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 1760
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_a",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_55",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Well, sure! I can try. I just hope I don't disappoint you.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_56",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "You know you could never disappoint me, Sylvie.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_57",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 1760
+        },
+        "data": {
+          "targetLabel": "marry"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_58",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2075
+        },
+        "data": {
+          "labelName": "book",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_59",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2075
+        },
+        "data": {
+          "title": "$ book = True",
+          "code": "$ book = True"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_60",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2075
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "It's like an interactive book that you can read on a computer or a console.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_61",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 2075
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_c",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_62",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2075
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Interactive?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_63",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2075
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "You can make choices that lead to different events and endings in the story.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_64",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2075
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "So where does the \"visual\" part come in?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_65",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Visual novels have pictures and even music, sound effects, and sometimes voice acting to go along with the text.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_66",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 2250
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_b",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_67",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "I see! That certainly sounds like fun. I actually used to make webcomics way back when, so I've got lots of story ideas.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_68",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "That's great! So...would you be interested in working with me as an artist?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_69",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2250
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "I'd love to!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_70",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 2250
+        },
+        "data": {
+          "targetLabel": "marry"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_71",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 2565
+        },
+        "data": {
+          "labelName": "marry",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_72",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 2565
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_73",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2565
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_74",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2565
+        },
+        "data": {
+          "speakerId": null,
+          "text": "And so, we become a visual novel creating duo.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_75",
+        "type": "bg",
+        "position": {
+          "x": 1280,
+          "y": 2565
+        },
+        "data": {
+          "bgId": "bg_1",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_76",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2565
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_77",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2565
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Over the years, we make lots of games and have a lot of fun making them.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_78",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 2740
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "book"
+          }
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_79",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2740
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Our first game is based on one of Sylvie's ideas, but afterwards I get to come up with stories of my own, too.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_80",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2740
+        },
+        "data": {
+          "speakerId": null,
+          "text": "We take turns coming up with stories and characters and support each other to make some great games!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_81",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2740
+        },
+        "data": {
+          "speakerId": null,
+          "text": "And one day...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_82",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 2740
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_6",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_83",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2740
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_84",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2740
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Hey...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_85",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2915
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Yes?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_86",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 2915
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_5",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_87",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2915
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Will you marry me?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_88",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2915
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "What? Where did this come from?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_89",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 2915
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_8",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_90",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2915
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "Come on, how long have we been dating?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_91",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2915
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "A while...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_92",
+        "type": "character",
+        "position": {
+          "x": 80,
+          "y": 3090
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_93",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3090
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "These last few years we've been making visual novels together, spending time together, helping each other...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_94",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3090
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "I've gotten to know you and care about you better than anyone else. And I think the same goes for you, right?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_95",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3090
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Sylvie...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_96",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 3090
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_5",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_97",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3090
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "But I know you're the indecisive type. If I held back, who knows when you'd propose?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_98",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 3090
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_6",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_99",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3265
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "So will you marry me?",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_100",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3265
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "Of course I will! I've actually been meaning to propose, honest!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_101",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3265
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "I know, I know.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_102",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3265
+        },
+        "data": {
+          "speakerId": "char_e",
+          "text": "I guess... I was too worried about timing. I wanted to ask the right question at the right time.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_103",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 3265
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_d",
+          "spriteId": "sp_5",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_104",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3265
+        },
+        "data": {
+          "speakerId": "char_d",
+          "text": "You worry too much. If only this were a visual novel and I could pick an option to give you more courage!",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_105",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 3265
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_106",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3440
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_107",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3440
+        },
+        "data": {
+          "speakerId": null,
+          "text": "We get married shortly after that.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_108",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3440
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Our visual novel duo lives on even after we're married...and I try my best to be more decisive.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_109",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3440
+        },
+        "data": {
+          "speakerId": null,
+          "text": "Together, we live happily ever after even now.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_110",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3440
+        },
+        "data": {
+          "speakerId": null,
+          "text": "{b}Good Ending{/b}.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_111",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 3440
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_112",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3755
+        },
+        "data": {
+          "labelName": "later",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_113",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3755
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I can't get up the nerve to ask right now. With a gulp, I decide to ask her later.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_114",
+        "type": "bg",
+        "position": {
+          "x": 680,
+          "y": 3755
+        },
+        "data": {
+          "bgId": "",
+          "fallbackColor": "#000000",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_115",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3755
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_116",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3755
+        },
+        "data": {
+          "speakerId": null,
+          "text": "But I'm an indecisive person.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_117",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 3755
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I couldn't ask her that day and I end up never being able to ask her.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_118",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3755
+        },
+        "data": {
+          "speakerId": null,
+          "text": "I guess I'll never know the answer to my question now...",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_119",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3930
+        },
+        "data": {
+          "speakerId": null,
+          "text": "{b}Bad Ending{/b}.",
+          "nvl": false
+        },
+        "scriptId": "script_1"
+      },
+      {
+        "id": "c1_120",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 3930
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_1"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o1",
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_17",
+        "sourceHandle": "opt-c1_17_o2",
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_24",
+        "sourceHandle": null,
+        "target": "c1_25"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_25",
+        "sourceHandle": null,
+        "target": "c1_26"
+      },
+      {
+        "id": "c1_e24",
+        "source": "c1_26",
+        "sourceHandle": null,
+        "target": "c1_27"
+      },
+      {
+        "id": "c1_e25",
+        "source": "c1_27",
+        "sourceHandle": null,
+        "target": "c1_28"
+      },
+      {
+        "id": "c1_e26",
+        "source": "c1_28",
+        "sourceHandle": null,
+        "target": "c1_29"
+      },
+      {
+        "id": "c1_e27",
+        "source": "c1_29",
+        "sourceHandle": null,
+        "target": "c1_30"
+      },
+      {
+        "id": "c1_e28",
+        "source": "c1_30",
+        "sourceHandle": null,
+        "target": "c1_31"
+      },
+      {
+        "id": "c1_e29",
+        "source": "c1_31",
+        "sourceHandle": null,
+        "target": "c1_32"
+      },
+      {
+        "id": "c1_e30",
+        "source": "c1_32",
+        "sourceHandle": null,
+        "target": "c1_33"
+      },
+      {
+        "id": "c1_e31",
+        "source": "c1_33",
+        "sourceHandle": null,
+        "target": "c1_34"
+      },
+      {
+        "id": "c1_e32",
+        "source": "c1_34",
+        "sourceHandle": null,
+        "target": "c1_35"
+      },
+      {
+        "id": "c1_e33",
+        "source": "c1_35",
+        "sourceHandle": null,
+        "target": "c1_36"
+      },
+      {
+        "id": "c1_e34",
+        "source": "c1_36",
+        "sourceHandle": null,
+        "target": "c1_37"
+      },
+      {
+        "id": "c1_e35",
+        "source": "c1_37",
+        "sourceHandle": null,
+        "target": "c1_38"
+      },
+      {
+        "id": "c1_e36",
+        "source": "c1_38",
+        "sourceHandle": null,
+        "target": "c1_39"
+      },
+      {
+        "id": "c1_e37",
+        "source": "c1_39",
+        "sourceHandle": null,
+        "target": "c1_40"
+      },
+      {
+        "id": "c1_e38",
+        "source": "c1_40",
+        "sourceHandle": null,
+        "target": "c1_41"
+      },
+      {
+        "id": "c1_e39",
+        "source": "c1_41",
+        "sourceHandle": null,
+        "target": "c1_42"
+      },
+      {
+        "id": "c1_e40",
+        "source": "c1_43",
+        "sourceHandle": "opt-c1_43_o1",
+        "target": "c1_44"
+      },
+      {
+        "id": "c1_e41",
+        "source": "c1_43",
+        "sourceHandle": "opt-c1_43_o2",
+        "target": "c1_45"
+      },
+      {
+        "id": "c1_e42",
+        "source": "c1_42",
+        "sourceHandle": null,
+        "target": "c1_43"
+      },
+      {
+        "id": "c1_e43",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e44",
+        "source": "c1_47",
+        "sourceHandle": null,
+        "target": "c1_48"
+      },
+      {
+        "id": "c1_e45",
+        "source": "c1_48",
+        "sourceHandle": null,
+        "target": "c1_49"
+      },
+      {
+        "id": "c1_e46",
+        "source": "c1_49",
+        "sourceHandle": null,
+        "target": "c1_50"
+      },
+      {
+        "id": "c1_e47",
+        "source": "c1_50",
+        "sourceHandle": null,
+        "target": "c1_51"
+      },
+      {
+        "id": "c1_e48",
+        "source": "c1_51",
+        "sourceHandle": null,
+        "target": "c1_52"
+      },
+      {
+        "id": "c1_e49",
+        "source": "c1_52",
+        "sourceHandle": null,
+        "target": "c1_53"
+      },
+      {
+        "id": "c1_e50",
+        "source": "c1_53",
+        "sourceHandle": null,
+        "target": "c1_54"
+      },
+      {
+        "id": "c1_e51",
+        "source": "c1_54",
+        "sourceHandle": null,
+        "target": "c1_55"
+      },
+      {
+        "id": "c1_e52",
+        "source": "c1_55",
+        "sourceHandle": null,
+        "target": "c1_56"
+      },
+      {
+        "id": "c1_e53",
+        "source": "c1_56",
+        "sourceHandle": null,
+        "target": "c1_57"
+      },
+      {
+        "id": "c1_e54",
+        "source": "c1_46",
+        "sourceHandle": null,
+        "target": "c1_47"
+      },
+      {
+        "id": "c1_e55",
+        "source": "c1_59",
+        "sourceHandle": null,
+        "target": "c1_60"
+      },
+      {
+        "id": "c1_e56",
+        "source": "c1_60",
+        "sourceHandle": null,
+        "target": "c1_61"
+      },
+      {
+        "id": "c1_e57",
+        "source": "c1_61",
+        "sourceHandle": null,
+        "target": "c1_62"
+      },
+      {
+        "id": "c1_e58",
+        "source": "c1_62",
+        "sourceHandle": null,
+        "target": "c1_63"
+      },
+      {
+        "id": "c1_e59",
+        "source": "c1_63",
+        "sourceHandle": null,
+        "target": "c1_64"
+      },
+      {
+        "id": "c1_e60",
+        "source": "c1_64",
+        "sourceHandle": null,
+        "target": "c1_65"
+      },
+      {
+        "id": "c1_e61",
+        "source": "c1_65",
+        "sourceHandle": null,
+        "target": "c1_66"
+      },
+      {
+        "id": "c1_e62",
+        "source": "c1_66",
+        "sourceHandle": null,
+        "target": "c1_67"
+      },
+      {
+        "id": "c1_e63",
+        "source": "c1_67",
+        "sourceHandle": null,
+        "target": "c1_68"
+      },
+      {
+        "id": "c1_e64",
+        "source": "c1_68",
+        "sourceHandle": null,
+        "target": "c1_69"
+      },
+      {
+        "id": "c1_e65",
+        "source": "c1_69",
+        "sourceHandle": null,
+        "target": "c1_70"
+      },
+      {
+        "id": "c1_e66",
+        "source": "c1_58",
+        "sourceHandle": null,
+        "target": "c1_59"
+      },
+      {
+        "id": "c1_e67",
+        "source": "c1_72",
+        "sourceHandle": null,
+        "target": "c1_73"
+      },
+      {
+        "id": "c1_e68",
+        "source": "c1_73",
+        "sourceHandle": null,
+        "target": "c1_74"
+      },
+      {
+        "id": "c1_e69",
+        "source": "c1_74",
+        "sourceHandle": null,
+        "target": "c1_75"
+      },
+      {
+        "id": "c1_e70",
+        "source": "c1_75",
+        "sourceHandle": null,
+        "target": "c1_76"
+      },
+      {
+        "id": "c1_e71",
+        "source": "c1_76",
+        "sourceHandle": null,
+        "target": "c1_77"
+      },
+      {
+        "id": "c1_e72",
+        "source": "c1_78",
+        "sourceHandle": "true",
+        "target": "c1_79"
+      },
+      {
+        "id": "c1_e73",
+        "source": "c1_77",
+        "sourceHandle": null,
+        "target": "c1_78"
+      },
+      {
+        "id": "c1_e74",
+        "source": "c1_79",
+        "sourceHandle": null,
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e75",
+        "source": "c1_78",
+        "sourceHandle": "false",
+        "target": "c1_80"
+      },
+      {
+        "id": "c1_e76",
+        "source": "c1_80",
+        "sourceHandle": null,
+        "target": "c1_81"
+      },
+      {
+        "id": "c1_e77",
+        "source": "c1_81",
+        "sourceHandle": null,
+        "target": "c1_82"
+      },
+      {
+        "id": "c1_e78",
+        "source": "c1_82",
+        "sourceHandle": null,
+        "target": "c1_83"
+      },
+      {
+        "id": "c1_e79",
+        "source": "c1_83",
+        "sourceHandle": null,
+        "target": "c1_84"
+      },
+      {
+        "id": "c1_e80",
+        "source": "c1_84",
+        "sourceHandle": null,
+        "target": "c1_85"
+      },
+      {
+        "id": "c1_e81",
+        "source": "c1_85",
+        "sourceHandle": null,
+        "target": "c1_86"
+      },
+      {
+        "id": "c1_e82",
+        "source": "c1_86",
+        "sourceHandle": null,
+        "target": "c1_87"
+      },
+      {
+        "id": "c1_e83",
+        "source": "c1_87",
+        "sourceHandle": null,
+        "target": "c1_88"
+      },
+      {
+        "id": "c1_e84",
+        "source": "c1_88",
+        "sourceHandle": null,
+        "target": "c1_89"
+      },
+      {
+        "id": "c1_e85",
+        "source": "c1_89",
+        "sourceHandle": null,
+        "target": "c1_90"
+      },
+      {
+        "id": "c1_e86",
+        "source": "c1_90",
+        "sourceHandle": null,
+        "target": "c1_91"
+      },
+      {
+        "id": "c1_e87",
+        "source": "c1_91",
+        "sourceHandle": null,
+        "target": "c1_92"
+      },
+      {
+        "id": "c1_e88",
+        "source": "c1_92",
+        "sourceHandle": null,
+        "target": "c1_93"
+      },
+      {
+        "id": "c1_e89",
+        "source": "c1_93",
+        "sourceHandle": null,
+        "target": "c1_94"
+      },
+      {
+        "id": "c1_e90",
+        "source": "c1_94",
+        "sourceHandle": null,
+        "target": "c1_95"
+      },
+      {
+        "id": "c1_e91",
+        "source": "c1_95",
+        "sourceHandle": null,
+        "target": "c1_96"
+      },
+      {
+        "id": "c1_e92",
+        "source": "c1_96",
+        "sourceHandle": null,
+        "target": "c1_97"
+      },
+      {
+        "id": "c1_e93",
+        "source": "c1_97",
+        "sourceHandle": null,
+        "target": "c1_98"
+      },
+      {
+        "id": "c1_e94",
+        "source": "c1_98",
+        "sourceHandle": null,
+        "target": "c1_99"
+      },
+      {
+        "id": "c1_e95",
+        "source": "c1_99",
+        "sourceHandle": null,
+        "target": "c1_100"
+      },
+      {
+        "id": "c1_e96",
+        "source": "c1_100",
+        "sourceHandle": null,
+        "target": "c1_101"
+      },
+      {
+        "id": "c1_e97",
+        "source": "c1_101",
+        "sourceHandle": null,
+        "target": "c1_102"
+      },
+      {
+        "id": "c1_e98",
+        "source": "c1_102",
+        "sourceHandle": null,
+        "target": "c1_103"
+      },
+      {
+        "id": "c1_e99",
+        "source": "c1_103",
+        "sourceHandle": null,
+        "target": "c1_104"
+      },
+      {
+        "id": "c1_e100",
+        "source": "c1_104",
+        "sourceHandle": null,
+        "target": "c1_105"
+      },
+      {
+        "id": "c1_e101",
+        "source": "c1_105",
+        "sourceHandle": null,
+        "target": "c1_106"
+      },
+      {
+        "id": "c1_e102",
+        "source": "c1_106",
+        "sourceHandle": null,
+        "target": "c1_107"
+      },
+      {
+        "id": "c1_e103",
+        "source": "c1_107",
+        "sourceHandle": null,
+        "target": "c1_108"
+      },
+      {
+        "id": "c1_e104",
+        "source": "c1_108",
+        "sourceHandle": null,
+        "target": "c1_109"
+      },
+      {
+        "id": "c1_e105",
+        "source": "c1_109",
+        "sourceHandle": null,
+        "target": "c1_110"
+      },
+      {
+        "id": "c1_e106",
+        "source": "c1_110",
+        "sourceHandle": null,
+        "target": "c1_111"
+      },
+      {
+        "id": "c1_e107",
+        "source": "c1_71",
+        "sourceHandle": null,
+        "target": "c1_72"
+      },
+      {
+        "id": "c1_e108",
+        "source": "c1_113",
+        "sourceHandle": null,
+        "target": "c1_114"
+      },
+      {
+        "id": "c1_e109",
+        "source": "c1_114",
+        "sourceHandle": null,
+        "target": "c1_115"
+      },
+      {
+        "id": "c1_e110",
+        "source": "c1_115",
+        "sourceHandle": null,
+        "target": "c1_116"
+      },
+      {
+        "id": "c1_e111",
+        "source": "c1_116",
+        "sourceHandle": null,
+        "target": "c1_117"
+      },
+      {
+        "id": "c1_e112",
+        "source": "c1_117",
+        "sourceHandle": null,
+        "target": "c1_118"
+      },
+      {
+        "id": "c1_e113",
+        "source": "c1_118",
+        "sourceHandle": null,
+        "target": "c1_119"
+      },
+      {
+        "id": "c1_e114",
+        "source": "c1_119",
+        "sourceHandle": null,
+        "target": "c1_120"
+      },
+      {
+        "id": "c1_e115",
+        "source": "c1_112",
+        "sourceHandle": null,
+        "target": "c1_113"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "script_1",
+        "fileName": "script.rpy",
+        "title": "script",
+        "preamble": "# Declare characters used by this game.\ndefine s = Character(_(\"Sylvie\"), color=\"#c8ffc8\")\n\ndefine m = Character(_(\"Me\"), color=\"#c8c8ff\")\n\n# This is a variable that is True if you've compared a VN to a book, and False\n# otherwise.\ndefault book = False",
+        "epilogue": ""
+      }
+    ],
+    "fonts": [],
+    "images": [],
+    "animations": {},
+    "rawFiles": [
+      "gui.rpy",
+      "options.rpy",
+      "screens.rpy",
+      "testcases.rpy",
+      "tl/czech/common.rpy",
+      "tl/czech/options.rpy",
+      "tl/czech/screens.rpy",
+      "tl/czech/script.rpy",
+      "tl/danish/common.rpy",
+      "tl/danish/options.rpy",
+      "tl/danish/screens.rpy",
+      "tl/danish/script.rpy",
+      "tl/french/common.rpy",
+      "tl/french/options.rpy",
+      "tl/french/screens.rpy",
+      "tl/french/script.rpy",
+      "tl/italian/common.rpy",
+      "tl/italian/options.rpy",
+      "tl/italian/screens.rpy",
+      "tl/italian/script.rpy",
+      "tl/japanese/common.rpy",
+      "tl/japanese/options.rpy",
+      "tl/japanese/screens.rpy",
+      "tl/japanese/script.rpy",
+      "tl/korean/common.rpy",
+      "tl/korean/options.rpy",
+      "tl/korean/screens.rpy",
+      "tl/korean/script.rpy",
+      "tl/malay/common.rpy",
+      "tl/malay/options.rpy",
+      "tl/malay/screens.rpy",
+      "tl/malay/script.rpy",
+      "tl/russian/common.rpy",
+      "tl/russian/options.rpy",
+      "tl/russian/screens.rpy",
+      "tl/russian/script.rpy",
+      "tl/schinese/common.rpy",
+      "tl/schinese/options.rpy",
+      "tl/schinese/screens.rpy",
+      "tl/schinese/script.rpy",
+      "tl/spanish/common.rpy",
+      "tl/spanish/options.rpy",
+      "tl/spanish/screens.rpy",
+      "tl/spanish/script.rpy",
+      "tl/tchinese/options.rpy",
+      "tl/tchinese/screens.rpy",
+      "tl/tchinese/script.rpy",
+      "tl/ukrainian/common.rpy",
+      "tl/ukrainian/options.rpy",
+      "tl/ukrainian/screens.rpy",
+      "tl/ukrainian/script.rpy"
+    ]
+  },
+  "warnings": [],
+  "chapterCount": 1,
+  "codeNodeCount": 11,
+  "linked": -1,
+  "copied": [
+    "gui.rpy",
+    "gui/bar/bottom.png",
+    "gui/bar/left.png",
+    "gui/bar/right.png",
+    "gui/bar/top.png",
+    "gui/button/check_foreground.png",
+    "gui/button/check_selected_foreground.png",
+    "gui/button/choice_hover_background.png",
+    "gui/button/choice_idle_background.png",
+    "gui/button/hover_background.png",
+    "gui/button/idle_background.png",
+    "gui/button/quick_hover_background.png",
+    "gui/button/quick_idle_background.png",
+    "gui/button/radio_foreground.png",
+    "gui/button/radio_selected_foreground.png",
+    "gui/button/slot_hover_background.png",
+    "gui/button/slot_idle_background.png",
+    "gui/frame.png",
+    "gui/game_menu.png",
+    "gui/main_menu.png",
+    "gui/namebox.png",
+    "gui/notify.png",
+    "gui/nvl.png",
+    "gui/overlay/confirm.png",
+    "gui/overlay/game_menu.png",
+    "gui/overlay/main_menu.png",
+    "gui/phone/nvl.png",
+    "gui/phone/overlay/game_menu.png",
+    "gui/phone/overlay/main_menu.png",
+    "gui/phone/textbox.png",
+    "gui/scrollbar/horizontal_hover_bar.png",
+    "gui/scrollbar/horizontal_hover_thumb.png",
+    "gui/scrollbar/horizontal_idle_bar.png",
+    "gui/scrollbar/horizontal_idle_thumb.png",
+    "gui/scrollbar/vertical_hover_bar.png",
+    "gui/scrollbar/vertical_hover_thumb.png",
+    "gui/scrollbar/vertical_idle_bar.png",
+    "gui/scrollbar/vertical_idle_thumb.png",
+    "gui/skip.png",
+    "gui/slider/horizontal_hover_bar.png",
+    "gui/slider/horizontal_hover_thumb.png",
+    "gui/slider/horizontal_idle_bar.png",
+    "gui/slider/horizontal_idle_thumb.png",
+    "gui/slider/vertical_hover_bar.png",
+    "gui/slider/vertical_hover_thumb.png",
+    "gui/slider/vertical_idle_bar.png",
+    "gui/slider/vertical_idle_thumb.png",
+    "gui/textbox.png",
+    "gui/window_icon.png",
+    "illurock.opus",
+    "images/bg club.jpg",
+    "images/bg lecturehall.jpg",
+    "images/bg meadow.jpg",
+    "images/bg uni.jpg",
+    "images/sylvie blue giggle.png",
+    "images/sylvie blue normal.png",
+    "images/sylvie blue smile.png",
+    "images/sylvie blue surprised.png",
+    "images/sylvie green giggle.png",
+    "images/sylvie green normal.png",
+    "images/sylvie green smile.png",
+    "images/sylvie green surprised.png",
+    "options.rpy",
+    "screens.rpy",
+    "testcases.rpy",
+    "tl/None/common.rpym",
+    "tl/czech/common.rpy",
+    "tl/czech/options.rpy",
+    "tl/czech/screens.rpy",
+    "tl/czech/script.rpy",
+    "tl/danish/common.rpy",
+    "tl/danish/options.rpy",
+    "tl/danish/screens.rpy",
+    "tl/danish/script.rpy",
+    "tl/french/common.rpy",
+    "tl/french/options.rpy",
+    "tl/french/screens.rpy",
+    "tl/french/script.rpy",
+    "tl/italian/common.rpy",
+    "tl/italian/options.rpy",
+    "tl/italian/screens.rpy",
+    "tl/italian/script.rpy",
+    "tl/japanese/common.rpy",
+    "tl/japanese/options.rpy",
+    "tl/japanese/screens.rpy",
+    "tl/japanese/script.rpy",
+    "tl/korean/common.rpy",
+    "tl/korean/options.rpy",
+    "tl/korean/screens.rpy",
+    "tl/korean/script.rpy",
+    "tl/malay/common.rpy",
+    "tl/malay/options.rpy",
+    "tl/malay/screens.rpy",
+    "tl/malay/script.rpy",
+    "tl/russian/common.rpy",
+    "tl/russian/options.rpy",
+    "tl/russian/screens.rpy",
+    "tl/russian/script.rpy",
+    "tl/schinese/common.rpy",
+    "tl/schinese/options.rpy",
+    "tl/schinese/screens.rpy",
+    "tl/schinese/script.rpy",
+    "tl/spanish/common.rpy",
+    "tl/spanish/options.rpy",
+    "tl/spanish/screens.rpy",
+    "tl/spanish/script.rpy",
+    "tl/tchinese/options.rpy",
+    "tl/tchinese/screens.rpy",
+    "tl/tchinese/script.rpy",
+    "tl/ukrainian/common.rpy",
+    "tl/ukrainian/options.rpy",
+    "tl/ukrainian/screens.rpy",
+    "tl/ukrainian/script.rpy"
+  ]
+}

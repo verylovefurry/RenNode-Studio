@@ -1,0 +1,17 @@
+{
+  "normalizeChanged": true,
+  "scriptFiles": [
+    "script.rpy",
+    "tutorial_01.rpy",
+    "tutorial_02.rpy",
+    "tutorial_03.rpy"
+  ],
+  "fontPatch": {},
+  "varNameMap": {
+    "affection": "v_affection",
+    "met_eileen": "v_met_eileen",
+    "tries": "v_tries",
+    "player_name": "v_player_name",
+    "tutorial_clears": "persistent.v_tutorial_clears"
+  }
+}

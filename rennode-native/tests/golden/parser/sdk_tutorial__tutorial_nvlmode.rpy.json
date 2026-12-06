@@ -1,0 +1,499 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\tutorial\\game\\tutorial_nvlmode.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Declare an nvl-version of eileen.\nexample nvl1:\n    define nvle = Character(_(\"Eileen\"), color=\"#c8ffc8\", kind=nvl)\n\ndefine config.adv_nvl_transition = dissolve\n\ndefine config.nvl_adv_transition = dissolve\n\nexample nvl3a:\n    define menu = nvl_menu\n\ndefine menu = renpy.display_menu\n\ndefine config.lint_ignore_redefine += [ \"store.menu\" ]",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "tutorial_nvlmode",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "window hide",
+          "code": "window hide"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "nvlMode",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "action": "clear"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "nvl show dissolve",
+          "code": "nvl show dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "nvle \"NVL-style games are games that cover the …",
+          "code": "nvle \"NVL-style games are games that cover the full screen with text, rather than placing it in a window at the bottom of the screen. Like this.\" id tutorial_nvlmode_ac125210"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "title": "show example nvl1 bottom",
+          "code": "show example nvl1 bottom"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "To use NVL-mode, you need to define Characters with a kind=nvl.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "title": "example large bottom:",
+          "code": "example large bottom:\n\n    nvle \"Then just use that character in a say statement.\"\n\n    nvl clear\n\n    nvle \"You use 'nvl clear' to clear the screen when that becomes necessary.\"\n\n    nvl hide dissolve\n    nvl show dissolve\n\n    nvle \"The 'nvl show' and 'nvl hide' statements use transitions to show and hide the NVL window.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "$ menu = nvl_menu",
+          "code": "$ menu = nvl_menu"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Doing this during the game isn't recommended, it's better to do",
+          "# it in an init block. We have to do it here because we need to use",
+          "# both kinds of menus."
+        ]
+      },
+      {
+        "id": "c1_10",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 295
+        },
+        "data": {
+          "title": "show example nvl3a nvl3 large bottom",
+          "code": "show example nvl3a nvl3 large bottom"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 295
+        },
+        "data": {
+          "title": "example nvl3 hide:",
+          "code": "example nvl3 hide:\n\n    menu:\n\n        nvle \"NVL-mode also supports showing menus to the player, providing it's the last thing on the screen. Understand?\"\n\n        \"Yes.\":\n\n            nvl clear\n\n            nvle \"Good!\"\n\n        \"No.\":\n\n            nvl clear\n\n            nvle \"Well, hopefully the code below makes it a little more clear.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "after_nvl_menu",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Games can mix NVL-mode and the normal ADV-mode by having some characters that have kind=nvl, and some that do not.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char2",
+          "text": "You can specify transitions that occur when going from NVL-mode to ADV-mode.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_16",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "As well as when going from ADV-mode to NVL-mode.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_17",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 610
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "Text tags like {{w}{w} work in NVL-mode.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_18",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 610
+        },
+        "data": {
+          "title": "extend \" As does the \\\"extend\\\" special charact…",
+          "code": "extend \" As does the \\\"extend\\\" special character.\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_19",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 785
+        },
+        "data": {
+          "speakerId": "imp_char1",
+          "text": "And that's it for NVL-mode.",
+          "nvl": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_20",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 785
+        },
+        "data": {
+          "title": "$ menu = renpy.display_menu",
+          "code": "$ menu = renpy.display_menu"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_21",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 785
+        },
+        "data": {
+          "title": "nvl hide dissolve",
+          "code": "nvl hide dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_22",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 785
+        },
+        "data": {
+          "title": "$ _last_say_who = None",
+          "code": "$ _last_say_who = None"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_23",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 785
+        },
+        "data": {
+          "title": "window show dissolve",
+          "code": "window show dissolve"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_24",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 785
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_9",
+        "sourceHandle": null,
+        "target": "c1_10"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_15",
+        "sourceHandle": null,
+        "target": "c1_16"
+      },
+      {
+        "id": "c1_e14",
+        "source": "c1_16",
+        "sourceHandle": null,
+        "target": "c1_17"
+      },
+      {
+        "id": "c1_e15",
+        "source": "c1_17",
+        "sourceHandle": null,
+        "target": "c1_18"
+      },
+      {
+        "id": "c1_e16",
+        "source": "c1_18",
+        "sourceHandle": null,
+        "target": "c1_19"
+      },
+      {
+        "id": "c1_e17",
+        "source": "c1_19",
+        "sourceHandle": null,
+        "target": "c1_20"
+      },
+      {
+        "id": "c1_e18",
+        "source": "c1_20",
+        "sourceHandle": null,
+        "target": "c1_21"
+      },
+      {
+        "id": "c1_e19",
+        "source": "c1_21",
+        "sourceHandle": null,
+        "target": "c1_22"
+      },
+      {
+        "id": "c1_e20",
+        "source": "c1_22",
+        "sourceHandle": null,
+        "target": "c1_23"
+      },
+      {
+        "id": "c1_e21",
+        "source": "c1_23",
+        "sourceHandle": null,
+        "target": "c1_24"
+      },
+      {
+        "id": "c1_e22",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e23",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "tutorial_nvlmode",
+      "after_nvl_menu"
+    ],
+    "codeNodeCount": 14
+  },
+  "newCharacters": [
+    {
+      "id": "imp_char1",
+      "displayName": "nvle",
+      "codeId": "nvle",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    },
+    {
+      "id": "imp_char2",
+      "displayName": "e",
+      "codeId": "e",
+      "nameColor": "#ffffff",
+      "sprites": [],
+      "external": true
+    }
+  ]
+}

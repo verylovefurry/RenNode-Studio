@@ -1,0 +1,1090 @@
+{
+  "input": "out/proj_mwwb51r0/scripts/indepth_displayables.rpy",
+  "project": "out/proj_mwwb51r0/normalized.json",
+  "scriptId": "script_3",
+  "stripped": "\nimage logo blink:\n    \"logo base\"\n    pause 0.5\n    linear .5 alpha 0.0\n    pause 0.5\n    linear .5 alpha 1.0\n    repeat\n\ntransform logopos:\n    xalign .5\n    ypos 50\n\nlabel chapter_indepth_displayables:\n    return\n\nlabel simple_displayables:\n    e \"Ren'Py has the concept of a displayable, which is something like an image that can be shown and hidden.\"\n    example:\n        image logo base = \"logo base.png\"\n    show logo base at logopos\n    e \"The image statement is used to give an image name to a displayable. The easy way is to simply give an image filename.\"\n    example:\n        image logo alias = \"logo base\"\n    show logo alias at logopos\n    e \"But that's not the only thing that an image can refer to. When the string doesn't have a dot in it, Ren'Py interprets that as a reference to a second image.\"\n    hide logo with dissolve\n    example:\n        image bg red = \"#c00\"\n        image bg blue = \"#0000cc\"\n        image overlay red = \"#c008\"\n        image overlay blue = \"#0000cc88\"\n    show bg blue with dissolve\n    e \"The string can also contain a color code, consisting of hexadecimal digits, just like the colors used by web browsers.\"\n    e \"Three or six digit colors are opaque, containing red, green, and blue values. The four and eight digit versions append alpha, allowing translucent colors.\"\n    show bg washington with dissolve\n    example:\n        image logo rotated = Transform(\"logo base\", rotate=45)\n    show logo rotated at logopos\n    with dissolve\n    e \"The Transform displayable takes a displayable and can apply transform properties to it.\"\n    e \"Notice how, since it takes a displayable, it can take another image. In fact, it can take any displayable defined here.\"\n    example:\n        image logo solidexample = Solid(\"#0000cc\", xysize=(200, 200))\n    show logo solidexample at logopos\n    with dissolve\n    e \"There's a more complete form of Solid, that can take style properties. This lets us change the size of the Solid, where normally it fills the screen.\"\n    example:\n        image logo text = Text(_(\"This is a text displayable.\"), size=30)\n    show logo text at logopos\n    with dissolve\n    e \"The Text displayable lets Ren'Py treat text as if it was an image.\"\n    example:\n        image logo text rotate = Transform(Text(_(\"This is a text displayable.\"), size=30), rotate=45)\n    show logo text rotate at logopos\n    with dissolve\n    e \"This means that we can apply other displayables, like Transform, to Text in the same way we do to images.\"\n    example:\n        image logo composite = Composite((240, 460),\n            (0, 0), \"logo blink\",\n            (0, 50), \"logo base.png\",\n            (0, 100), \"logo base.png\")\n    show logo composite at logopos\n    with dissolve\n    e \"The Composite displayable lets us group multiple displayables together into a single one, from bottom to top.\"\n    hide logo\n    example:\n        image ninepatch frame = Frame(\"ninepatch\", 40, 40, 40, 40)\n    show ninepatch frame at logopos:\n        size (120, 120)\n    e \"Some displayables are often used to customize the Ren'Py interface, with the Frame displayable being one of them. The frame displayable takes another displayable, and the size of the left, top, right, and bottom borders.\"\n    show ninepatch frame at logopos:\n        size (120, 120)\n        linear 3.0 size (360, 360)\n        pause 1.0\n        linear 3.0 size (120, 120)\n        pause 1.0\n        repeat\n    e \"The Frame displayable expands or shrinks to fit the area available to it. It does this by scaling the center in two dimensions and the sides in one, while keeping the corners the same size.\"\n    example:\n        image ninepatch frame tiled = Frame(\"ninepatch\", 40, 40, 40, 40, tile=True)\n    show ninepatch frame tiled\n    e \"A Frame can also tile sections of the displayable supplied to it, rather than scaling.\"\n    example:\n        image ninepatch paper tiled = Frame(\"ninepatch paper\", 40, 40, 40, 40, tile=True)\n    show ninepatch paper tiled\n    with dissolve\n    e \"Frames might look a little weird in the abstract, but when used with a texture, you can see how we create scalable interface components.\"\n    hide ninepatch\n    hide example\n    with dissolve\n    e \"These are just the simplest displayables, the ones you'll use directly the most often.\"\n    e \"You can even write custom displayables for minigames, if you're proficient at Python. But for many visual novels, these will be all you'll need.\"\n    return\n",
+  "result": {
+    "preamble": "image logo blink:\n    \"logo base\"\n    pause 0.5\n    linear .5 alpha 0.0\n    pause 0.5\n    linear .5 alpha 1.0\n    repeat\n\ntransform logopos:\n    xalign .5\n    ypos 50",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_indepth_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_2",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "simple_displayables",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Ren'Py has the concept of a displayable, which is something like an image that can be shown and hidden.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_5",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo base = \"logo base.png\""
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_6",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 395
+        },
+        "data": {
+          "title": "show logo base at logopos",
+          "code": "show logo base at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The image statement is used to give an image name to a displayable. The easy way is to simply give an image filename.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_8",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 395
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo alias = \"logo base\""
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_9",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 395
+        },
+        "data": {
+          "title": "show logo alias at logopos",
+          "code": "show logo alias at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_10",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "But that's not the only thing that an image can refer to. When the string doesn't have a dot in it, Ren'Py interprets that as a reference to a second image.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 570
+        },
+        "data": {
+          "title": "hide logo with dissolve",
+          "code": "hide logo with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_12",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 570
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image bg red = \"#c00\"\n    image bg blue = \"#0000cc\"\n    image overlay red = \"#c008\"\n    image overlay blue = \"#0000cc88\""
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_13",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 570
+        },
+        "data": {
+          "title": "show bg blue with dissolve",
+          "code": "show bg blue with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_14",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The string can also contain a color code, consisting of hexadecimal digits, just like the colors used by web browsers.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_15",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Three or six digit colors are opaque, containing red, green, and blue values. The four and eight digit versions append alpha, allowing translucent colors.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_16",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 570
+        },
+        "data": {
+          "title": "show bg washington with dissolve",
+          "code": "show bg washington with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_17",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo rotated = Transform(\"logo base\", rotate=45)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_18",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "title": "show logo rotated at logopos",
+          "code": "show logo rotated at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_19",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_20",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The Transform displayable takes a displayable and can apply transform properties to it.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_21",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Notice how, since it takes a displayable, it can take another image. In fact, it can take any displayable defined here.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_22",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 745
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo solidexample = Solid(\"#0000cc\", xysize=(200, 200))"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_23",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 745
+        },
+        "data": {
+          "title": "show logo solidexample at logopos",
+          "code": "show logo solidexample at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_24",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 920
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_25",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There's a more complete form of Solid, that can take style properties. This lets us change the size of the Solid, where normally it fills the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_26",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 920
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo text = Text(_(\"This is a text displayable.\"), size=30)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_27",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 920
+        },
+        "data": {
+          "title": "show logo text at logopos",
+          "code": "show logo text at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_28",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 920
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_29",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The Text displayable lets Ren'Py treat text as if it was an image.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_30",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 920
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo text rotate = Transform(Text(_(\"This is a text displayable.\"), size=30), rotate=45)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_31",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1095
+        },
+        "data": {
+          "title": "show logo text rotate at logopos",
+          "code": "show logo text rotate at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_32",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1095
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_33",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "This means that we can apply other displayables, like Transform, to Text in the same way we do to images.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_34",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1095
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image logo composite = Composite((240, 460),\n        (0, 0), \"logo blink\",\n        (0, 50), \"logo base.png\",\n        (0, 100), \"logo base.png\")"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_35",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1095
+        },
+        "data": {
+          "title": "show logo composite at logopos",
+          "code": "show logo composite at logopos"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_36",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 1095
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_37",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The Composite displayable lets us group multiple displayables together into a single one, from bottom to top.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_38",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1270
+        },
+        "data": {
+          "title": "hide logo",
+          "code": "hide logo"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_39",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1270
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image ninepatch frame = Frame(\"ninepatch\", 40, 40, 40, 40)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_40",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1270
+        },
+        "data": {
+          "title": "show ninepatch frame at logopos:",
+          "code": "show ninepatch frame at logopos:\n    size (120, 120)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_41",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1270
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Some displayables are often used to customize the Ren'Py interface, with the Frame displayable being one of them. The frame displayable takes another displayable, and the size of the left, top, right, and bottom borders.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_42",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1270
+        },
+        "data": {
+          "title": "show ninepatch frame at logopos:",
+          "code": "show ninepatch frame at logopos:\n    size (120, 120)\n    linear 3.0 size (360, 360)\n    pause 1.0\n    linear 3.0 size (120, 120)\n    pause 1.0\n    repeat"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_43",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1270
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The Frame displayable expands or shrinks to fit the area available to it. It does this by scaling the center in two dimensions and the sides in one, while keeping the corners the same size.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_44",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1270
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image ninepatch frame tiled = Frame(\"ninepatch\", 40, 40, 40, 40, tile=True)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_45",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1445
+        },
+        "data": {
+          "title": "show ninepatch frame tiled",
+          "code": "show ninepatch frame tiled"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_46",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1445
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A Frame can also tile sections of the displayable supplied to it, rather than scaling.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_47",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1445
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    image ninepatch paper tiled = Frame(\"ninepatch paper\", 40, 40, 40, 40, tile=True)"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_48",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1445
+        },
+        "data": {
+          "title": "show ninepatch paper tiled",
+          "code": "show ninepatch paper tiled"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_49",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1445
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_50",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1445
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Frames might look a little weird in the abstract, but when used with a texture, you can see how we create scalable interface components.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_51",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1445
+        },
+        "data": {
+          "title": "hide ninepatch",
+          "code": "hide ninepatch"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_52",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1620
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_53",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1620
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_54",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1620
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "These are just the simplest displayables, the ones you'll use directly the most often.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_55",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1620
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "You can even write custom displayables for minigames, if you're proficient at Python. But for many visual novels, these will be all you'll need.",
+          "nvl": false
+        },
+        "scriptId": "script_3"
+      },
+      {
+        "id": "cv_56",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 1620
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_3"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_10",
+        "sourceHandle": null,
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_27",
+        "sourceHandle": null,
+        "target": "cv_28"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_29",
+        "sourceHandle": null,
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_32",
+        "sourceHandle": null,
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_34",
+        "sourceHandle": null,
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_37",
+        "sourceHandle": null,
+        "target": "cv_38"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e45",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e46",
+        "source": "cv_48",
+        "sourceHandle": null,
+        "target": "cv_49"
+      },
+      {
+        "id": "cv_e47",
+        "source": "cv_49",
+        "sourceHandle": null,
+        "target": "cv_50"
+      },
+      {
+        "id": "cv_e48",
+        "source": "cv_50",
+        "sourceHandle": null,
+        "target": "cv_51"
+      },
+      {
+        "id": "cv_e49",
+        "source": "cv_51",
+        "sourceHandle": null,
+        "target": "cv_52"
+      },
+      {
+        "id": "cv_e50",
+        "source": "cv_52",
+        "sourceHandle": null,
+        "target": "cv_53"
+      },
+      {
+        "id": "cv_e51",
+        "source": "cv_53",
+        "sourceHandle": null,
+        "target": "cv_54"
+      },
+      {
+        "id": "cv_e52",
+        "source": "cv_54",
+        "sourceHandle": null,
+        "target": "cv_55"
+      },
+      {
+        "id": "cv_e53",
+        "source": "cv_55",
+        "sourceHandle": null,
+        "target": "cv_56"
+      },
+      {
+        "id": "cv_e54",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_indepth_displayables",
+      "simple_displayables"
+    ],
+    "codeNodeCount": 35
+  },
+  "newCharacters": []
+}

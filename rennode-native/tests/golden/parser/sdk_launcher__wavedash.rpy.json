@@ -1,0 +1,89 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\wavedash.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n\n    WAVEDASH_CLI_OVERRIDES = (\n        \"WAVEDASH_ENTRYPOINT\",\n        \"WAVEDASH_GAME_ID\",\n        \"WAVEDASH_GODOT_VERSION\",\n        \"WAVEDASH_UNITY_VERSION\",\n        \"WAVEDASH_UPDATE_REPO_NAME\",\n        \"WAVEDASH_UPDATE_REPO_OWNER\",\n        \"WAVEDASH_UPLOAD_DIR\",\n        )\n\n    def find_wavedash():\n        \"\"\"Returns the path to the Wavedash CLI, downloading it if necessary.\"\"\"\n\n        import hashlib\n        import hmac\n        import platform\n        import shutil\n        import tarfile\n        import zipfile\n\n        import requests\n\n        machine = platform.machine().lower()\n\n        if renpy.windows:\n            target = \"x86_64-pc-windows-msvc\"\n            archive_format = \"zip\"\n            executable = \"wavedash.exe\"\n        elif renpy.macintosh:\n            if machine in (\"aarch64\", \"arm64\"):\n                target = \"aarch64-apple-darwin\"\n            elif machine in (\"amd64\", \"x86_64\"):\n                target = \"x86_64-apple-darwin\"\n            else:\n                return None\n\n            archive_format = \"tar.gz\"\n            executable = \"wavedash\"\n        elif renpy.linux:\n            if machine in (\"aarch64\", \"arm64\"):\n                target = \"aarch64-unknown-linux-gnu\"\n            elif machine in (\"amd64\", \"x86_64\"):\n                target = \"x86_64-unknown-linux-gnu\"\n            else:\n                return None\n\n            archive_format = \"tar.gz\"\n            executable = \"wavedash\"\n        else:\n            return None\n\n        directory = os.path.join(config.renpy_base, \"tmp\", \"wavedash-\" + target)\n        executable = os.path.join(directory, executable)\n\n        if os.path.isfile(executable) and os.access(executable, os.X_OK):\n            return executable\n\n        interface.processing(_(\"Downloading the Wavedash CLI.\"))\n\n        archive_name = f\"wavedash-{target}.{archive_format}\"\n        archive = os.path.join(directory, archive_name)\n        url = \"https://github.com/wvdsh/cli/releases/latest/download/\" + archive_name\n\n        with interface.error_handling(_(\"Downloading the Wavedash CLI.\"), label=\"web\"):\n            os.makedirs(directory, exist_ok=True)\n\n            response = requests.get(\n                url,\n                headers={ \"User-Agent\" : \"Renpy\" },\n                proxies=renpy.proxies,\n                timeout=60,\n                )\n            response.raise_for_status()\n\n            checksum_response = requests.get(\n                url + \".sha256\",\n                headers={ \"User-Agent\" : \"Renpy\" },\n                proxies=renpy.proxies,\n                timeout=60,\n                )\n            checksum_response.raise_for_status()\n\n            expected_checksum = checksum_response.text.split()[0].lower()\n            actual_checksum = hashlib.sha256(response.content).hexdigest()\n\n            if not hmac.compare_digest(actual_checksum, expected_checksum):\n                raise Exception(\"The Wavedash CLI download failed checksum verification.\")\n\n            with open(archive, \"wb\") as f:\n                f.write(response.content)\n\n            if archive_format == \"zip\":\n                with zipfile.ZipFile(archive) as zf:\n                    zf.extractall(directory)\n            else:\n                with tarfile.open(archive, \"r:gz\") as tf:\n                    tf.extractall(directory, filter=\"data\")\n\n            extracted_executable = os.path.join(directory, \"wavedash-\" + target, os.path.basename(executable))\n\n            if os.path.isfile(extracted_executable):\n                shutil.move(extracted_executable, executable)\n\n            if not os.path.isfile(executable):\n                raise Exception(\"The Wavedash CLI executable was not found in the downloaded archive.\")\n\n            os.chmod(executable, 0o755)\n\n        return executable\n\n\n    def wavedash_status(wavedash):\n        \"\"\"Returns whether the CLI is authenticated and has an update.\"\"\"\n\n        import subprocess\n\n        creationflags = 0\n\n        if renpy.windows:\n            creationflags = subprocess.CREATE_NO_WINDOW\n\n        try:\n            completed = subprocess.run(\n                [ wavedash, \"auth\", \"status\" ],\n                stdout=subprocess.PIPE,\n                stderr=subprocess.STDOUT,\n                text=True,\n                encoding=\"utf-8\",\n                errors=\"replace\",\n                timeout=10,\n                creationflags=creationflags,\n                )\n        except (OSError, subprocess.TimeoutExpired):\n            return False, False\n\n        if completed.returncode != 0:\n            return False, False\n\n        # The CLI exits successfully even when no credentials are available.\n        authenticated = \"Not authenticated.\" not in completed.stdout\n        update_available = \"Update available:\" in completed.stdout\n\n        return authenticated, update_available\n\n\n    def clear_wavedash_cli_overrides(cc):\n        \"\"\"Makes the generated manifest authoritative for an upload.\"\"\"\n\n        if renpy.windows:\n            for variable in WAVEDASH_CLI_OVERRIDES:\n                cc.write(\"set\", '\"{}=\"'.format(variable))\n        else:\n            cc.write(\"unset\", *WAVEDASH_CLI_OVERRIDES)\n\n\n    def read_generated_wavedash_game_id(filename):\n        \"\"\"Returns the game ID from a wavedash.toml generated by Ren'Py.\"\"\"\n\n        import json\n\n        with open(filename, encoding=\"utf-8\") as f:\n            line = f.readline()\n\n        prefix = \"game_id = \"\n\n        if not line.startswith(prefix):\n            raise ValueError(\"The first line of wavedash.toml does not contain game_id.\")\n\n        game_id = json.loads(line[len(prefix):])\n\n        if not isinstance(game_id, str):\n            raise ValueError(\"The game_id in wavedash.toml is not a string.\")\n\n        return game_id",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "wavedash",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "call",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "build_update_dump"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n\n    build = project.current.dump[\"build\"]\n    wavedash_id = build.get(\"wavedash_id\")\n\n    if not isinstance(wavedash_id, str) or not wavedash_id:\n        interface.error(\n            _(\"The Wavedash game ID has not been set.\"),\n            _(\"Create a game at {a=https://wavedash.com/dev-portal}wavedash.com/dev-portal{/a}, then add a line like \\n{vspace=5}define build.wavedash_id = \\\"YOUR_GAME_ID_HERE\\\"\\n{vspace=5} to options.rpy.\"),\n            label=\"web\"\n            )\n\n    destination = get_web_destination(project.current)\n    config_file = os.path.join(destination, \"wavedash.toml\")\n    built_wavedash_id = None\n    needs_web_build = False\n\n    if not os.path.isfile(config_file):\n        if not interface.yesno(_(\"The web distribution could not be found. Would you like to build it now and upload it to Wavedash?\")):\n            renpy.jump(\"web\")\n\n        needs_web_build = True\n    else:\n        try:\n            built_wavedash_id = read_generated_wavedash_game_id(config_file)\n        except Exception:\n            interface.error(\n                _(\"The Wavedash configuration in the web distribution could not be read.\"),\n                _(\"Please choose 'Web', 'Build Web Application' and try again.\"),\n                label=\"web\"\n                )\n\n        if built_wavedash_id != wavedash_id:\n            if not interface.yesno(_(\"The Wavedash game ID changed after the web distribution was built. Would you like to rebuild it now and upload it to Wavedash?\")):\n                renpy.jump(\"web\")\n\n            needs_web_build = True\n\n    if needs_web_build:\n        if WEB_PATH is None:\n            if not interface.yesno(_(\"Before packaging web apps, you'll need to download RenPyWeb, Ren'Py's web support. Would you like to download RenPyWeb now?\")):\n                renpy.jump(\"web\")\n\n            # Web support only contains build files, so it can be used\n            # immediately after refreshing WEB_PATH.\n            add_dlc(\"web\", restart=False)\n            find_web()\n\n            if WEB_PATH is None:\n                interface.error(\n                    _(\"RenPyWeb could not be installed.\"),\n                    label=\"web\"\n                    )\n\n        build_web(project.current, gui=True, launch=False)\n\n        try:\n            built_wavedash_id = read_generated_wavedash_game_id(config_file)\n        except Exception:\n            interface.error(\n                _(\"The Wavedash configuration in the web distribution could not be read.\"),\n                _(\"Please choose 'Web', 'Build Web Application' and try again.\"),\n                label=\"web\"\n                )\n\n    if built_wavedash_id != wavedash_id:\n        interface.error(\n            _(\"The web distribution was built for a different Wavedash game.\"),\n            label=\"web\"\n            )\n\n    wavedash = find_wavedash()\n\n    if wavedash is None:\n        interface.error(\n            _(\"The Wavedash CLI is not available for this platform.\"),\n            label=\"web\"\n            )\n\n    authenticated, update_available = wavedash_status(wavedash)\n    cc = ConsoleCommand()\n\n    # The generated config is authoritative for launcher uploads. Keep the\n    # authentication token, but prevent CLI environment overrides from\n    # selecting a different game, directory, entrypoint, or update source.\n    clear_wavedash_cli_overrides(cc)\n\n    if update_available:\n        cc.add(wavedash, \"update\")\n\n    if not authenticated:\n        cc.add(wavedash, \"auth\", \"login\")\n\n        # Only upload when browser authentication succeeds.\n        if renpy.windows:\n            cc.write(\"if\", \"not\", \"errorlevel\", \"1\", \"(\")\n        else:\n            cc.write(\"if\", \"[\", \"$?\", \"-eq\", \"0\", \"];\", \"then\")\n\n        cc.add(wavedash, \"build\", \"push\", \"--config\", config_file)\n\n        if renpy.windows:\n            cc.write(\")\")\n        else:\n            cc.write(\"fi\")\n    else:\n        cc.add(wavedash, \"build\", \"push\", \"--config\", config_file)\n\n    cc.run()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "web"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "wavedash"
+    ],
+    "codeNodeCount": 1
+  },
+  "newCharacters": []
+}

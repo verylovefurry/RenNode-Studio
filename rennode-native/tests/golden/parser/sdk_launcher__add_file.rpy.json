@@ -1,0 +1,93 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\add_file.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "add_file",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>",
+          "#",
+          "# Permission is hereby granted, free of charge, to any person",
+          "# obtaining a copy of this software and associated documentation files",
+          "# (the \"Software\"), to deal in the Software without restriction,",
+          "# including without limitation the rights to use, copy, modify, merge,",
+          "# publish, distribute, sublicense, and/or sell copies of the Software,",
+          "# and to permit persons to whom the Software is furnished to do so,",
+          "# subject to the following conditions:",
+          "#",
+          "# The above copyright notice and this permission notice shall be",
+          "# included in all copies or substantial portions of the Software.",
+          "#",
+          "# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,",
+          "# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF",
+          "# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND",
+          "# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE",
+          "# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION",
+          "# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION",
+          "# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+        ]
+      },
+      {
+        "id": "c1_2",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "python hide:",
+          "code": "python hide:\n    import os\n    filename = \"\"\n    while True:\n        filename = interface.input(\n            _(\"FILENAME\"),\n            _(\"Enter the name of the script file to create.\"),\n            allow=interface.FILENAME_LETTERS,\n            cancel=Jump(\"navigation\"),\n            default=filename,\n        )\n        filename = filename.strip()\n        if not filename:\n            interface.error(_(\"The file name may not be empty.\"), label=None)\n            continue\n\n        if \".\" in filename and not filename.endswith(\".rpy\"):\n            interface.error(_(\"The filename must have the .rpy extension.\"), label=None)\n            continue\n        elif \".\" not in filename:\n            filename += \".rpy\"\n\n        path = os.path.join(project.current.gamedir, filename)\n        dir = os.path.dirname(path)\n\n        if os.path.exists(path):\n            interface.error(_(\"The file already exists.\"), label=None)\n            continue\n\n        break\n\n    try:\n        os.makedirs(dir)\n    except Exception:\n        pass\n\n    contents = u\"\\uFEFF\"\n    contents += _(\"# Ren'Py automatically loads all script files ending with .rpy. To use this\\n# file, define a label and jump to it from another file.\\n\")\n\n    with open(path, \"wb\") as f:\n        f.write(contents.encode(\"utf-8\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "jump",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "navigation_refresh"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": null,
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "add_file"
+    ],
+    "codeNodeCount": 1
+  },
+  "newCharacters": []
+}

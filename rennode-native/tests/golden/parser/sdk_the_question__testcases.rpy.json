@@ -1,0 +1,16 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\the_question\\game\\testcases.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "testsuite global:\n    before testcase:\n        $ _test.transition_timeout = 0.05\n        $ _test.timeout = 2.0\n\n        if not screen \"main_menu\":\n            run MainMenu(confirm=False)\n\n\n    teardown:\n        exit\n\ntestcase bad_end:\n    click \"start\"\n    advance until screen \"choice\"\n    click \"ask her later\"\n    advance until screen \"main_menu\"\n\ntestcase good_end:\n    click \"start\"\n    advance until \"ask her right away\"\n    click \"ask her right away\"\n    advance until (\"an interactive book\" or \"video game\")\n    assert not \"video game\" ## Last condition fails since it's \"videogame\" in script\n    assert \"videogame\"\n    click \"an interactive book\"\n    advance until screen \"main_menu\"\n\ntestcase history_screen_from_quick_menu:\n    click \"Start\"\n\n    # Open and close history using mouse\n    click \"History\"\n    pause 0.5\n    click \"Return\"\n\n    # Open and close history using keysyms\n    keysym \"K_RETURN\" \"History\"\n    pause 0.5\n    keysym \"game_menu\"\n\n    assert not screen \"history\"",
+    "epilogue": "",
+    "nodes": [],
+    "edges": [],
+    "warnings": [],
+    "labels": [],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

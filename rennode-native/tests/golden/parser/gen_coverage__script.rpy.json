@@ -1,0 +1,358 @@
+{
+  "input": "out/gen_coverage/scripts/script.rpy",
+  "project": "out/gen_coverage/normalized.json",
+  "scriptId": "script_main",
+  "stripped": "\n\nlabel start:\n    # [섹션] 게임 시작\n    scene bg_washington with Dissolve(0.80)\n    play music \"assets/audio/sunflower-slow-drag.ogg\" fadein 1 volume 0.7 # Sunflower Slow Drag\n    show ch_e sp_vhappy at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n    ch_e \"렌노드 스튜디오에 오신 걸 환영해요! 저는 안내를 맡은 에일린이에요.\"\n    ch_e \"이 튜토리얼은 전부 노드로 만들어져 있어요. 노드 에디터에서 노드를 하나씩 눌러 보면 어떻게 만들었는지 볼 수 있어요.\"\n    jump tutorial_menu\n\nlabel tutorial_menu:\n    # [섹션] 과정 선택 메뉴\n    show ch_e sp_happy at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n    menu:\n        ch_e \"어떤 과정을 볼까요?\"\n        \"01. 각 노드 설명\":\n            jump chapter_tutorial_01\n        \"02. 간단한 노드 활용\":\n            jump chapter_tutorial_02\n        \"03. 심화 과정\":\n            jump chapter_tutorial_03\n        \"튜토리얼 끝내기\":\n            show ch_e sp_vhappy at rn_pos(xp=0.50, yp=1.00, sc=1.00, xf=1.0) with dissolve\n            ch_e \"수고하셨어요. 이제 직접 노드를 이어 붙여 나만의 이야기를 만들어 보세요!\"\n            # [엔딩] 튜토리얼 끝\n            return\n",
+  "result": {
+    "preamble": "",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "start",
+          "title": "게임 시작",
+          "isEntry": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_2",
+        "type": "bg",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "bgId": "bg_washington",
+          "fallbackColor": "#111827",
+          "transition": "dissolve",
+          "duration": 0.8
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_3",
+        "type": "bgm",
+        "position": {
+          "x": 680,
+          "y": 80
+        },
+        "data": {
+          "action": "play",
+          "audioId": "au_sunflower",
+          "fadeIn": 1,
+          "fadeOut": 0,
+          "volume": 0.7,
+          "loop": true
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_4",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 80
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_vhappy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_5",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "렌노드 스튜디오에 오신 걸 환영해요! 저는 안내를 맡은 에일린이에요.",
+          "nvl": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_6",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 80
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "이 튜토리얼은 전부 노드로 만들어져 있어요. 노드 에디터에서 노드를 하나씩 눌러 보면 어떻게 만들었는지 볼 수 있어요.",
+          "nvl": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_7",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 80
+        },
+        "data": {
+          "targetLabel": "tutorial_menu"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_8",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "labelName": "tutorial_menu",
+          "title": "과정 선택 메뉴",
+          "isEntry": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_9",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 570
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_happy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_10",
+        "type": "choice",
+        "position": {
+          "x": 680,
+          "y": 570
+        },
+        "data": {
+          "promptText": "어떤 과정을 볼까요?",
+          "speakerId": "char_eileen",
+          "options": [
+            {
+              "id": "cv_10_o1",
+              "text": "01. 각 노드 설명"
+            },
+            {
+              "id": "cv_10_o2",
+              "text": "02. 간단한 노드 활용"
+            },
+            {
+              "id": "cv_10_o3",
+              "text": "03. 심화 과정"
+            },
+            {
+              "id": "cv_10_o4",
+              "text": "튜토리얼 끝내기"
+            }
+          ]
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_11",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 570
+        },
+        "data": {
+          "targetLabel": "chapter_tutorial_01"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_12",
+        "type": "jump",
+        "position": {
+          "x": 1280,
+          "y": 570
+        },
+        "data": {
+          "targetLabel": "chapter_tutorial_02"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_13",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 570
+        },
+        "data": {
+          "targetLabel": "chapter_tutorial_03"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_14",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 570
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_eileen",
+          "spriteId": "char_eileen_vhappy",
+          "positionPreset": "custom",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "dissolve"
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_15",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_eileen",
+          "text": "수고하셨어요. 이제 직접 노드를 이어 붙여 나만의 이야기를 만들어 보세요!",
+          "nvl": false
+        },
+        "scriptId": "script_main"
+      },
+      {
+        "id": "cv_16",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "endingTitle": "튜토리얼 끝"
+        },
+        "scriptId": "script_main"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_2",
+        "sourceHandle": null,
+        "target": "cv_3"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_10",
+        "sourceHandle": "opt-cv_10_o1",
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_10",
+        "sourceHandle": "opt-cv_10_o2",
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_10",
+        "sourceHandle": "opt-cv_10_o3",
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_10",
+        "sourceHandle": "opt-cv_10_o4",
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "start",
+      "tutorial_menu"
+    ],
+    "codeNodeCount": 0
+  },
+  "newCharacters": []
+}

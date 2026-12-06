@@ -1,0 +1,209 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\launcher\\game\\new_project.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\ninit python:\n    import shutil\n    import os\n    import time\n    import re",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "new_project",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.projects_directory is None"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "call",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "targetLabel": "choose_projects_directory"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "if",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "persistent.projects_directory is None"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "$ interface.error(_(\"The projects directory cou…",
+          "code": "$ interface.error(_(\"The projects directory could not be set. Giving up.\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    new_project_language = __(\"{#language name and font}\")\n    gui_kind = \"new_gui_project\"\n\n    # When translating this, feel free to replace [new_project_language] with the translation of your language.\n    interface.info(_(\"You will be creating an [new_project_language]{#this substitution may be localized} language project. Change the launcher language in preferences to create a project in another language.\"), cancel=Jump(\"front_page\"))"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    if project.manager.templates:\n        gui_kind, gui_template_path = interface.choice(\n            _(\"Please select a template project to use.\"),\n            [ ( (\"new_gui_project\", None), _(\"Do not use a template project.\") ) ] +\n            [ ( (\"new_template_project\", p.path ), p.name) for p in project.manager.templates ],\n            (\"new_gui_project\", None),\n            cancel=Jump(\"front_page\"),\n        )"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "title": "python:",
+          "code": "python:\n    project_name = \"\"\n    while True:\n        project_name = interface.input(\n            _(\"PROJECT NAME\"),\n            _(\"Please enter the name of your project:\"),\n            allow=interface.PROJECT_LETTERS,\n            cancel=Jump(\"front_page\"),\n            default=project_name,\n        )\n\n        project_name = project_name.strip()\n        if not project_name:\n            interface.error(_(\"The project name may not be empty.\"), label=None)\n            continue\n\n        project_dir = os.path.join(persistent.projects_directory, project_name)\n\n        if project.manager.get(project_name) is not None:\n            interface.error(_(\"[project_name!q] already exists. Please choose a different project name.\"), project_name=project_name, label=None)\n            continue\n\n        if os.path.exists(project_dir):\n            interface.error(_(\"[project_dir!q] already exists. Please choose a different project name.\"), project_dir=project_dir, label=None)\n            continue\n        break"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_9",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "title": "jump expression gui_kind",
+          "code": "jump expression gui_kind"
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_4",
+        "sourceHandle": "true",
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_3",
+        "sourceHandle": null,
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_4",
+        "sourceHandle": "false",
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "new_project"
+    ],
+    "codeNodeCount": 5
+  },
+  "newCharacters": []
+}

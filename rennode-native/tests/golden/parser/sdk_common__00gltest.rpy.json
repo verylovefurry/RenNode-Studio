@@ -1,0 +1,305 @@
+{
+  "input": "C:\\AI\\렌파이 보조\\(참고용)renpy-8.6.1-sdk\\renpy\\common\\00gltest.rpy",
+  "project": "out/gen_blank/normalized.json",
+  "scriptId": "sdk",
+  "originY": 120,
+  "result": {
+    "preamble": "# Copyright 2004-2026 Tom Rothamel <pytom@bishoujo.us>\n#\n# Permission is hereby granted, free of charge, to any person\n# obtaining a copy of this software and associated documentation files\n# (the \"Software\"), to deal in the Software without restriction,\n# including without limitation the rights to use, copy, modify, merge,\n# publish, distribute, sublicense, and/or sell copies of the Software,\n# and to permit persons to whom the Software is furnished to do so,\n# subject to the following conditions:\n#\n# The above copyright notice and this permission notice shall be\n# included in all copies or substantial portions of the Software.\n#\n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\n# LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n# WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n# This contains code to choose between OpenGL and Software rendering, when\n# a system supports both.\ninit -1500:\n\n    python:\n        class _SetRenderer(Action):\n            \"\"\"\n            Sets the preferred renderer.\n            \"\"\"\n\n            def __init__(self, renderer):\n                self.renderer = renderer\n\n            def __call__(self):\n                _preferences.renderer = self.renderer\n                renpy.restart_interaction()\n\n            def get_selected(self):\n                return _preferences.renderer == self.renderer\n\n    # This is displayed to ask the user to choose the renderer he or she\n    # wants to use. It takes no parameters, doesn't return anything, and\n    # is expected to call _SetRenderer actions and quit when done.\n    #\n    # This screen can be customized by the creator, provided the actions\n    # remain available.\n    screen _choose_renderer:\n        layer config.interface_layer\n\n        $ gl = False\n        $ gles = False\n        $ angle = False\n\n        if renpy.android or renpy.ios or renpy.emscripten:\n            $ gles = True\n\n        elif renpy.windows:\n            $ gl = True\n            $ angle = True\n\n        elif renpy.macintosh:\n            $ gl = True\n\n        elif renpy.linux:\n            $ gl = True\n            $ gles = True\n\n        else:\n            $ gl = True\n            $ gles = True\n\n\n        frame:\n            style_group \"\"\n\n            has side \"c b\":\n                spacing gui._scale(10)\n                xfill True\n                yfill True\n\n            fixed:\n\n                vbox:\n\n                    xmaximum 0.48\n\n                    label _(\"Renderer\")\n\n                    textbutton _(\"Automatically Choose\"):\n                        action _SetRenderer(\"auto\")\n                        style_suffix \"radio_button\"\n\n                    if gl:\n                        textbutton _(\"Force GL2 Renderer\"):\n                            action _SetRenderer(\"gl2\")\n                            style_suffix \"radio_button\"\n\n                    if renpy.renpy.windows:\n                        textbutton _(\"Force ANGLE2 Renderer\"):\n                            action _SetRenderer(\"angle2\")\n                            style_suffix \"radio_button\"\n\n                    if gles:\n                        textbutton _(\"Force GLES2 Renderer\"):\n                            action _SetRenderer(\"gles2\")\n                            style_suffix \"radio_button\"\n\n                    label _(\"Gamepad\")\n\n                    textbutton _(\"Enable (No Blocklist)\"):\n                        action SetField(_preferences, \"pad_enabled\", \"all\")\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"Enable\"):\n                        action SetField(_preferences, \"pad_enabled\", True)\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"Disable\"):\n                        action SetField(_preferences, \"pad_enabled\", False)\n                        style_suffix \"radio_button\"\n\n                    null height 10\n\n                    textbutton _(\"Calibrate\"):\n                        action ui.invokesinnewcontext(_gamepad.calibrate)\n                        xfill True\n\n                vbox:\n\n                    xmaximum 0.48\n                    xpos 0.5\n\n                    label _(\"Powersave\")\n\n                    textbutton _(\"Enable\"):\n                        action Preference(\"gl powersave\", True)\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"Disable\"):\n                        action Preference(\"gl powersave\", False)\n                        style_suffix \"radio_button\"\n\n                    label _(\"Framerate\")\n\n                    textbutton _(\"Screen\"):\n                        action Preference(\"gl framerate\", None)\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"60\"):\n                        action Preference(\"gl framerate\", 60)\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"30\"):\n                        action Preference(\"gl framerate\", 30)\n                        style_suffix \"radio_button\"\n\n                    label _(\"Tearing\")\n\n                    textbutton _(\"Enable\"):\n                        action Preference(\"gl tearing\", True)\n                        style_suffix \"radio_button\"\n\n                    textbutton _(\"Disable\"):\n                        action Preference(\"gl tearing\", False)\n                        style_suffix \"radio_button\"\n\n            vbox:\n\n                text _(\"Changes will take effect the next time this program is run.\") substitute True\n\n                null height 10\n\n                hbox:\n                    spacing gui._scale(25)\n\n                    textbutton _(u\"Quit\"):\n                        action Quit(confirm=False)\n                        yalign 1.0\n\n                    if not renpy.display.interface.safe_mode:\n                        textbutton _(\"Return\"):\n                            action Return(0)\n                            yalign 1.0\n\n\n    # This is displayed when a display performance problem occurs.\n    #\n    # `problem` is the kind of problem that is occurring. It can be:\n    # - \"sw\" if the software renderer was selected.\n    # - \"gl2\" if GL2 should be used but wasn't selected.\n    # - other things, added in the future.\n    #\n    # `url` is the url of a web page on renpy.org that will include\n    # info on troubleshooting display problems.\n    #\n    # `allow_continue` controls whether this error can be ignored.\n    screen _performance_warning:\n        layer config.interface_layer\n\n        frame:\n            style_group \"\"\n\n            has vbox\n\n            label _(\"Performance Warning\")\n\n            null height 10\n\n            if problem == \"sw\":\n                text _(\"This computer is using software rendering.\")\n            elif problem == \"gl2\":\n                text _(\"This game requires use of GL2 that can't be initialised.\")\n            else:\n                text _(\"This computer has a problem displaying graphics: [problem].\") substitute True\n\n            null height 10\n\n            text _(\"Its graphics drivers may be out of date or not operating correctly. This can lead to slow or incorrect graphics display.\")\n\n            null height 10\n\n            text _(\"The {a=edit:1:log.txt}log.txt{/a} file may contain information to help you determine what is wrong with your computer.\")\n\n            null height 10\n\n            if url:\n                text _(\"More details on how to fix this can be found in the {a=[url]}documentation{/a}.\") substitute True\n\n                null height 10\n\n            if allow_continue:\n                textbutton _(\"Continue, Show this warning again\"):\n                    action Return(True)\n                    xfill True\n\n                textbutton _(\"Continue, Don't show warning again\"):\n                    action Return(False)\n                    xfill True\n\n                null height 10\n\n            # Since on mac and linux it is impossible to enter safe_mode,\n            # if the user cannot ignore the error, he should not get stuck.\n            textbutton _(\"Change render options\"):\n                action Jump(\"_choose_renderer\")\n                xfill True\n\n            null height 10\n\n            textbutton _(\"Quit\"):\n                action Quit(confirm=False)\n                xfill True\n\ninit -1500 python:\n    # The image that we fill the screen with in GL-test mode.\n    config.gl_test_image = \"black\"\n\n    config.performance_test = True\n\n    def __gl_test():\n\n        import os\n\n        # If we've entered safe mode, display the renderer choice screen.\n        # This screen will cause us to quit.\n\n        if _restart:\n            return\n\n        if not config.gl_enable:\n            return\n\n        if renpy.display.interface.safe_mode:\n            renpy.call_in_new_context(\"_choose_renderer\")\n\n        if not config.performance_test:\n            return\n\n        _gl_performance_test()\n\n    def _gl_performance_test():\n\n        import os\n\n        performance_test = os.environ.get(\"RENPY_PERFORMANCE_TEST\", None)\n\n        if performance_test is not None:\n            performance_test = int(performance_test)\n\n        if performance_test == 0:\n            return\n\n        if not _preferences.performance_test and not performance_test:\n            return\n\n        # Don't bother on android or ios or emscripten - there's nothing the user can do.\n        if renpy.mobile:\n            return\n\n        # This will cause the screen to start displaying.\n        ui.pausebehavior(0)\n        ui.interact(suppress_underlay=True, suppress_overlay=True)\n\n        # The problem we have.\n        problem = None\n\n        # Can user ignore it?\n        allow_continue = True\n\n        renderer_info = renpy.get_renderer_info()\n\n        # Software renderer check.\n        if config.renderer != \"sw\" and renderer_info[\"renderer\"] == \"sw\":\n            problem = \"sw\"\n            allow_continue = False\n\n        if problem is None:\n            return\n\n        # Disable \"Return\" button on _choose_renderer screen.\n        if not allow_continue:\n            renpy.display.interface.safe_mode = True\n\n        url = \"https://renpy.org/doc/html/problems.html#dealing-with-display-problems\"\n\n        # Give the warning message to the user.\n        renpy.show_screen(\"_performance_warning\", problem=problem, allow_continue=allow_continue, url=url, _transient=True)\n        result = ui.interact(suppress_overlay=True, suppress_underlay=True)\n\n        # Store the user's choice, and continue.\n        _preferences.performance_test = result\n        return",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "c1_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 120
+        },
+        "data": {
+          "labelName": "_gl_test",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_2",
+        "type": "if",
+        "position": {
+          "x": 380,
+          "y": 120
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "renpy.session.get(\"_keep_renderer\", False)"
+          }
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_3",
+        "type": "end",
+        "position": {
+          "x": 680,
+          "y": 120
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_4",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 120
+        },
+        "data": {
+          "title": "scene black zorder 0",
+          "code": "scene black zorder 0"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Show the test image."
+        ]
+      },
+      {
+        "id": "c1_5",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 120
+        },
+        "data": {
+          "title": "show expression config.gl_test_image",
+          "code": "show expression config.gl_test_image"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_6",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 120
+        },
+        "data": {
+          "title": "with None",
+          "code": "with None"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_7",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 120
+        },
+        "data": {
+          "title": "$ __gl_test()",
+          "code": "$ __gl_test()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_8",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 295
+        },
+        "data": {
+          "title": "scene black zorder 0",
+          "code": "scene black zorder 0"
+        },
+        "scriptId": "sdk",
+        "comments": [
+          "# Hide the test image."
+        ]
+      },
+      {
+        "id": "c1_9",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 295
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_10",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 610
+        },
+        "data": {
+          "labelName": "_choose_renderer",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 610
+        },
+        "data": {
+          "title": "scene expression \"#000\"",
+          "code": "scene expression \"#000\""
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_12",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 610
+        },
+        "data": {
+          "title": "$ renpy.shown_window()",
+          "code": "$ renpy.shown_window()"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_13",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 610
+        },
+        "data": {
+          "title": "$ renpy.show_screen(\"_choose_renderer\", _transi…",
+          "code": "$ renpy.show_screen(\"_choose_renderer\", _transient=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_14",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 610
+        },
+        "data": {
+          "title": "$ ui.interact(suppress_overlay=True, suppress_u…",
+          "code": "$ ui.interact(suppress_overlay=True, suppress_underlay=True)"
+        },
+        "scriptId": "sdk"
+      },
+      {
+        "id": "c1_15",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 610
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "sdk"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c1_e1",
+        "source": "c1_2",
+        "sourceHandle": "true",
+        "target": "c1_3"
+      },
+      {
+        "id": "c1_e2",
+        "source": "c1_2",
+        "sourceHandle": "false",
+        "target": "c1_4"
+      },
+      {
+        "id": "c1_e3",
+        "source": "c1_4",
+        "sourceHandle": null,
+        "target": "c1_5"
+      },
+      {
+        "id": "c1_e4",
+        "source": "c1_5",
+        "sourceHandle": null,
+        "target": "c1_6"
+      },
+      {
+        "id": "c1_e5",
+        "source": "c1_6",
+        "sourceHandle": null,
+        "target": "c1_7"
+      },
+      {
+        "id": "c1_e6",
+        "source": "c1_7",
+        "sourceHandle": null,
+        "target": "c1_8"
+      },
+      {
+        "id": "c1_e7",
+        "source": "c1_8",
+        "sourceHandle": null,
+        "target": "c1_9"
+      },
+      {
+        "id": "c1_e8",
+        "source": "c1_1",
+        "sourceHandle": null,
+        "target": "c1_2"
+      },
+      {
+        "id": "c1_e9",
+        "source": "c1_11",
+        "sourceHandle": null,
+        "target": "c1_12"
+      },
+      {
+        "id": "c1_e10",
+        "source": "c1_12",
+        "sourceHandle": null,
+        "target": "c1_13"
+      },
+      {
+        "id": "c1_e11",
+        "source": "c1_13",
+        "sourceHandle": null,
+        "target": "c1_14"
+      },
+      {
+        "id": "c1_e12",
+        "source": "c1_14",
+        "sourceHandle": null,
+        "target": "c1_15"
+      },
+      {
+        "id": "c1_e13",
+        "source": "c1_10",
+        "sourceHandle": null,
+        "target": "c1_11"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "_gl_test",
+      "_choose_renderer"
+    ],
+    "codeNodeCount": 9
+  },
+  "newCharacters": []
+}

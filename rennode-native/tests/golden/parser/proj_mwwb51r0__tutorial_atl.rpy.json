@@ -1,0 +1,6100 @@
+{
+  "input": "out/proj_mwwb51r0/scripts/tutorial_atl.rpy",
+  "project": "out/proj_mwwb51r0/normalized.json",
+  "scriptId": "script_9",
+  "stripped": "\nimage bg band = Transform(\"concert1\", zoom=.75)\n\nimage logo small = Transform(\"logo base\", zoom=.66)\n\nimage concert:\n    subpixel True\n    size (1280, 720)\n    xalign .5\n    yalign .5\n\n    parallel:\n        \"concert2\"\n        pause 1.0\n\n        block:\n            \"concert1\" with Dissolve(.1)\n            pause .4\n            \"concert2\" with Dissolve(.1)\n            pause .4\n            \"concert3\" with Dissolve(.1)\n            pause .4\n            \"concert2\" with Dissolve(.1)\n            pause .4\n            repeat\n\n        time 43.0\n\n    parallel:\n\n\n        # Lucy Strums.\n        crop (213, 778, 590, 332)\n        pause 1.0\n        easeout .6 crop (286, 818, 469, 264)\n\n        crop (87, 370, 590, 332)\n        easein .8 crop (14, 306, 791, 445)\n\n        # Mary cymbals.\n        time 2.9\n        crop (1035, 656, 417, 235)\n        time 3.4\n        crop (564, 545, 552, 311)\n        time 3.9\n        crop (1035, 656, 417, 235)\n        time 4.4\n        crop (564, 545, 552, 311)\n\n        # Zoom out.\n        time 5.0\n        linear 4.0 crop (0, 482, 1738, 978)\n        easein 4.0 crop (267, 91, 2133, 1200)\n        easeout 4.0 crop (0, 91, 2133, 1200)\n\n\n        # Pan up Eileen\n        time 17.0\n        crop (1047, 849, 1132, 637)\n\n        linear 4.0 crop (868, 58, 1532, 862)\n\n        time 22.25\n\n        # Mary's random crops.\n        block:\n            choice:\n                crop (741, 517, 725, 408)\n            choice:\n                crop (409, 594, 1157, 651)\n            choice:\n                crop (719, 526, 753, 424)\n            choice:\n                crop (692, 521, 449, 253)\n            choice:\n                crop (468, 903, 1038, 584)\n\n            pass\n\n            choice:\n                zoom 1.0\n            choice:\n                zoom 1.3\n            choice:\n                zoom 1.5\n\n            pause .43\n\n            repeat\n\n        # Lucy and Mary\n        time 26.97\n        zoom 1\n        crop (0, 482, 1738, 978)\n        pause 1.0\n\n        # Mary\n        crop (0, 775, 984, 554)\n        easein 5.5 crop (0, 279, 984, 554)\n\n        # Final shot.\n        easeout 4.0 crop (0, 91, 2133, 1200)\n        easein 4.0 crop (267, 91, 2133, 1200)\n\nimage pos:\n    \"target1.png\"\n    block:\n        rotate 0\n        linear 2.0 rotate 360.0\n        repeat\n\nimage anchor:\n    \"target2.png\"\n    block:\n        rotate 360.0\n        linear 2.0 rotate 0.0\n        repeat\n\nexample atl_right:\n    transform right:\n        xalign 1.0\n        yalign 1.0\n\nexample atl_image:\n    image eileen animated:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n        pause .5\n        repeat\n\nexample atl_image1:\n    image eileen animated twice:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n        pause .5\n        repeat 2\n\nexample atl_image2:\n    image eileen animated once:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n\nexample atl_with:\n    image bg atl transitions:\n        \"bg washington\"\n        \"bg whitehouse\" with dissolve\n        pause 1.0\n        \"bg washington\" with dissolve\n        pause 1.0\n        repeat\n\nexample atl_transform:\n    transform topright:\n        xalign 1.0 yalign 0.0\n\nexample atl_transform1:\n    transform move_jump:\n        xalign 1.0 yalign 0.0\n        pause 1.0\n        xalign 0.0\n        pause 1.0\n        repeat\n\nexample atl_transform2:\n    transform move_slide:\n        xalign 1.0 yalign 0.0\n        linear 3.0 xalign 0.0\n        pause 1.0\n        repeat\n\ntransform reset:\n    xpos 0.5\n    xanchor 0.5\n    ypos 0.3\n    yanchor 0.5\n\n    zoom 1.0\n    xzoom 1.0\n    yzoom 1.0\n\n    crop None\n\n    xsize None\n    ysize None\n    fit None\n\n    alpha 1.0\n\n    rotate None\n    rotate_pad True\n    nearest False\n    additive 0.0\n\n    xtile 1\n    ytile 1\n\n    xpan None\n    ypan None\n\nlabel chapter_tutorial_atl:\n    return\n\nlabel tutorial_positions:\n    e \"In this tutorial, I'll teach you how Ren'Py positions things on the screen. But before that, let's learn a little bit about how Python handles numbers.\"\n    e \"There are two main kinds of numbers in Python: integers and floating point numbers. An integer consists entirely of digits, while a floating point number has a decimal point.\"\n    e \"For example, 100 is an integer, while 0.5 is a floating point number, or float for short. In this system, there are two zeros: 0 is an integer, and 0.0 is a float.\"\n    e \"Ren'Py uses integers to represent absolute coordinates, and floats to represent fractions of an area with known size.\"\n    e \"When we're positioning something, the area is usually the entire screen.\"\n    e \"Let me get out of the way, and I'll show you where some positions are.\"\n    hide eileen\n    with moveoutright\n    show pos:\n       xanchor 0.5 yanchor 0.5 xpos 0.5 ypos 0.5\n       subpixel True\n    with dissolve\n    show pos:\n        linear .5 xpos 0.0 ypos 0.0\n    e \"The origin is the upper-left corner of the screen. That's where the x position (xpos) and the y position (ypos) are both zero.\"\n    show pos:\n        ypos 0.0\n        linear .5 xpos 0.5\n    e \"When we increase xpos, we move to the right. So here's an xpos of .5, meaning half the width across the screen.\"\n    show pos:\n        linear .5 xpos 1.0\n    e \"Increasing xpos to 1.0 moves us to the right-hand border of the screen.\"\n    show pos:\n        xpos 1280\n        linear .5 xpos 640\n    e \"We can also use an absolute xpos, which is given in an absolute number of pixels from the left side of the screen. For example, since this window is 1280 pixels across, using an xpos of 640 will return the target to the center of the top row.\"\n    e \"The y-axis position, or ypos works the same way. Right now, we have a ypos of 0.0.\"\n    show pos:\n        xpos 640\n        linear .5 ypos .5\n    e \"Here's a ypos of 0.5.\"\n    show pos:\n        linear .5 ypos 1.0\n    e \"A ypos of 1.0 specifies a position at the bottom of the screen. If you look carefully, you can see the position indicator spinning below the text window.\"\n    e \"Like xpos, ypos can also be an integer. In this case, ypos would give the total number of pixels from the top of the screen.\"\n    show pos:\n        linear .5 xpos .75 ypos .25\n    menu:\n        e \"Can you guess where this position is, relative to the screen?\"\n        \"xpos 1.0 ypos .5\":\n            e \"Sorry, that's wrong. The xpos is .75, and the ypos is .25.\"\n            e \"In other words, it's 75%% of the way from the left side, and 25%% of the way from the top.\"\n            jump _rn_c9_33\n        \"xpos .75 ypos .25\":\n            e \"Good job! You got that position right.\"\n            jump _rn_c9_33\n        \"xpos .25 ypos .33\":\n            e \"Sorry, that's wrong. The xpos is .75, and the ypos is .25.\"\n            e \"In other words, it's 75%% of the way from the left side, and 25%% of the way from the top.\"\n            jump _rn_c9_33\n\nlabel _rn_c9_33:\n    hide pos\n    show logo solid:\n        xpos 523 ypos 100\n    show anchor:\n        xanchor 0.5 yanchor 0.5\n        xpos 523 ypos 100\n    with dissolve\n    e \"The second position we care about is the anchor. The anchor is a spot on the thing being positioned.\"\n    e \"For example, here we have an xanchor of 0.0 and a yanchor of 0.0. It's in the upper-left corner of the logo image.\"\n    show anchor:\n        linear .5 xpos 757\n    e \"When we increase the xanchor to 1.0, the anchor moves to the right corner of the image.\"\n    show anchor:\n        linear .5 ypos 460\n    e \"Similarly, when both xanchor and yanchor are 1.0, the anchor is the bottom-right corner.\"\n    show pos:\n        xanchor .5 yanchor .5\n        xpos 957 ypos 460\n    e \"To place an image on the screen, we need both the position and the anchor.\"\n    show logo solid:\n        linear .5 xpos 723 ypos 100\n    show anchor:\n        linear .5 xpos 957 ypos 460\n    e \"We then line them up, so that both the position and anchor are at the same point on the screen.\"\n    show anchor:\n        linear .5 xpos 0 ypos 0\n    show pos:\n        linear .5 xpos 0 ypos 0\n    show logo solid:\n        linear .5 xpos 0 ypos 0\n    e \"When we place both in the upper-left corner, the image moves to the upper-left corner of the screen.\"\n    show anchor:\n        linear .5 xpos 0.5 ypos 0.5\n    show pos:\n        linear .5 xpos 0.5 ypos 0.5\n    show logo solid:\n        linear .5 xalign 0.5 yalign 0.5\n    e \"With the right combination of position and anchor, any place on the screen can be specified, without even knowing the size of the image.\"\n    show logo solid:\n        linear .5 yalign .3\n    with None\n    hide anchor\n    hide pos\n    with dissolve\n    e \"It's often useful to set xpos and xanchor to the same value. We call that xalign, and it gives a fractional position on the screen.\"\n    show logo solid:\n        linear .5 xalign 0.0\n    e \"For example, when we set xalign to 0.0, things are aligned to the left side of the screen.\"\n    show logo solid:\n        linear .5 xalign 1.0\n    e \"When we set it to 1.0, then we're aligned to the right side of the screen.\"\n    show logo solid:\n        linear .5 xalign .5\n    e \"And when we set it to 0.5, we're back to the center of the screen.\"\n    e \"Setting yalign is similar, except along the y-axis.\"\n    e \"Remember that xalign is just setting xpos and xanchor to the same value, and yalign is just setting ypos and yanchor to the same value.\"\n    show logo solid:\n        linear .5 xcenter .75\n    e \"The xcenter and ycenter properties position the center of the image.  Here, with xcenter set to .75, the center of the image is three-quarters of the way to the right side of the screen.\"\n    show logo solid:\n        linear 1.0 xcenter 1.0\n    e \"The difference between xalign and xcenter is more obvious when xcenter is 1.0, and the image is halfway off the right side of the screen.\"\n    show logo solid:\n        linear .5 xalign 0.5 yalign 0.5\n        linear .5 xoffset 50 yoffset 20\n    $ renpy.pause(0.50, hard=False)\n    e \"There are the xoffset and yoffset properties, which are applied after everything else, and offset things to the right or bottom, respectively.\"\n    show logo solid:\n        linear .5 xoffset -50 yoffset -20\n    e \"Of course, you can use negative numbers to offset things to the left and top.\"\n    show logo solid:\n        linear .5 align (0.5, 0.5) offset (0, 0)\n    e \"Lastly, I'll mention that there are combined properties like align, pos, anchor, and center. Align takes a pair of numbers, and sets xalign to the first and yalign to the second. The others are similar.\"\n    hide logo\n    with dissolve\n    show eileen happy\n    with moveinright\n    e \"Once you understand positions, you can use transformations to move things around the Ren'Py screen.\"\n    return\n\nlabel tutorial_atl:\n    e \"Ren'Py uses transforms to animate, manipulate, and place images. We've already seen the very simplest of transforms in use:\"\n    example simple_transform:\n        show eileen happy at right\n    with move\n    e \"Transforms can be very simple affairs that place the image somewhere on the screen, like the right transform.\"\n    hide example\n    e \"But transforms can also be far more complicated affairs, that introduce animation and effects into the mix. To demonstrate, let's have a Gratuitous Rock Concert!\"\n    stop music fadeout 1\n    scene concert\n    with fade\n    play music \"renpyallstars.ogg\" noloop # renpyallstars.ogg\n    e \"But first, let's have... a Gratuitous Rock Concert!\"\n    play music \"sunflower-slow-drag.ogg\" fadeout 1 # 교체: sunflower-slow-drag.ogg\n    scene bg washington\n    show eileen happy\n    with dissolve\n    e \"That was a lot of work, but it was built out of small parts.\"\n    e \"Most transforms in Ren'Py are built using the Animation and Transform Language, or ATL for short.\"\n    e \"There are currently three places where ATL can be used in Ren'Py.\"\n    show example atl_image\n    show eileen animated\n    e \"The first place ATL can be used is as part of an image statement. Instead of a displayable, an image may be defined as a block of ATL code.\"\n    e \"When used in this way, we have to be sure that ATL includes one or more displayables to actually show.\"\n    show example atl_transform\n    show eileen happy at right\n    e \"The second way is through the use of the transform statement. This assigns the ATL block to a python variable, allowing it to be used in at clauses and inside other transforms.\"\n    example:\n\n        show logo base:\n            xalign .3 yalign .7\n            linear 1.0 xalign .7 yalign .3\n            linear 1.0 xalign .3 yalign .7\n            repeat\n    with dissolve\n    e \"Finally, an ATL block can be used as part of a show statement, instead of the at clause.\" id tutorial_atl_da7a7759\n    example:\n        show logo base:\n            yoffset 10\n    e \"When ATL is used as part of a show statement, values of properties exist even when the transform is changed. So even though your click stopped the motion, the image remains in the same place.\" id tutorial_atl_1dd345c6\n    hide logo\n    show eileen happy at center\n    with moveoutleft\n    hide screen example\n    e \"The key to ATL is what we call composability. ATL is made up of relatively simple commands, which can be combined together to create complicated transforms.\"\n    e \"Before I explain how ATL works, let me explain what animation and transformation are.\"\n    show eileen animated:\n        center\n    e \"Animation is when the displayable being shown changes. For example, right now I am changing my expression.\"\n    show eileen happy\n    show magic:\n        yalign .5 subpixel True\n\n        parallel:\n            xalign .5\n            linear 3.0 xalign .75\n            linear 6.0 xalign .25\n            linear 3.0 xalign .5\n            repeat\n\n        parallel:\n            alpha 1.0 zoom 1.0\n            linear .75 alpha .5 zoom .9\n            linear .75 alpha 1.0 zoom 1.0\n            repeat\n\n        parallel:\n            rotate 0\n            linear 5 rotate 360\n            repeat\n    with dissolve\n    e \"Transformation involves moving or distorting an image. This includes placing it on the screen, zooming it in and out, rotating it, and changing its opacity.\"\n    hide magic\n    with dissolve\n    show example atl_image\n    show eileen animated\n    e \"To introduce ATL, let's start by looking at a simple animation. Here's one that consists of five lines of ATL code, contained within an image statement.\" id tutorial_atl_fbc9bf83\n    e \"To change a displayable, simply mention it on a line of ATL. Here, we're switching back and forth between two images.\"\n    e \"Since we're defining an image, the first line of ATL must give a displayable. Otherwise, there would be nothing to show.\"\n    e \"The second and fourth lines are pause statements, which cause ATL to wait half a second each before continuing. That's how we give the delay between images.\"\n    e \"The final line is a repeat statement. This causes the current block of ATL to be restarted. You can only have one repeat statement per block.\"\n    show example atl_image1\n    show eileen animated twice\n    e \"If we were to write repeat 2 instead, the animation would loop twice, then stop.\"\n    show example atl_image2\n    show eileen animated once\n    e \"Omitting the repeat statement means that the animation stops once we reach the end of the block of ATL code.\"\n    show example atl_with\n    show bg atl transitions\n    e \"By default, displayables are replaced instantaneously. We can also use a with clause to give a transition between displayables.\"\n    show bg washington\n    with dissolve\n    hide screen example\n    e \"With animation done, we'll see how we can use ATL to transform images, starting with positioning an image on the screen.\"\n    show logo base behind eileen\n    show logo base at topright\n    with dissolve\n    show example atl_transform\n    e \"The simplest thing we can do is to statically position an image. This is done by giving the names of the position properties, followed by the property values.\" id tutorial_atl_ddc55039\n    show example atl_transform1\n    show logo base at move_jump\n    e \"With a few more statements, we can move things around on the screen.\"\n    e \"This example starts the image off at the top-right of the screen, and waits a second. It then moves it to the left side, waits another second, and repeats.\"\n    e \"The pause and repeat statements are the same statements we used in our animations. They work throughout ATL code.\"\n    show example atl_transform2\n    show logo base at move_slide\n    e \"Having the image jump around on the screen isn't all that useful. That's why ATL has the interpolation statement.\"\n    e \"The interpolation statement allows you to smoothly vary the value of a transform property, from an old to a new value.\"\n    e \"Here, we have an interpolation statement on the second ATL line. It starts off with the name of a time function, in this case linear.\"\n    e \"That's followed by an amount of time, in this case three seconds. It ends with a list of properties, each followed by its new value.\"\n    e \"The value of each property is interpolated from its value when the statement starts to the value at the end of the statement. This is done once per frame, allowing smooth animation.\"\n    hide example\n    show eileen happy at right\n    with move\n    show logo base:\n        alignaround (.5, .3)\n        linear 2.0 xalign .5 yalign .3 clockwise circles 3\n    e \"ATL supports more complicated move types, like circle and spline motion. But I won't be showing those here.\"\n    hide logo with dissolve\n    e \"Apart from displayables, pause, interpolation, and repeat, there are a few other statements we can use as part of ATL.\"\n    example large:\n        show eileen happy:\n            right\n            pause 1.25\n            left\n            pause 1.25\n            repeat\n    with dissolve\n    e \"ATL transforms created using the statement become ATL statements themselves. Since the default positions are also transforms, this means that we can use left, right, and center inside of an ATL block.\"\n    show eileen happy at center\n    show logo base behind eileen\n    with dissolve\n    example:\n        show logo base:\n            xalign 0.0 yalign 0.0\n            block:\n                linear 1.0 xalign 1.0\n                linear 1.0 xalign 0.0\n                repeat\n            time 11.5\n            linear .5 xalign 1.0\n    e \"Here, we have two new statements. The block statement allows you to include a block of ATL code. Since the repeat statement applies to blocks, this lets you repeat only part of an ATL transform.\"\n    e \"We also have the time statement, which runs after the given number of seconds have elapsed from the start of the block. It will run even if another statement is running, stopping the other statement.\"\n    e \"So this example bounces the image back and forth for eleven and a half seconds, and then moves it to the right side of the screen.\"\n    example:\n        show logo base:\n            parallel:\n                linear 1.0 xalign 0.0\n                linear 1.0 xalign 1.0\n                repeat\n            parallel:\n                linear 1.3 yalign 1.0\n                linear 1.3 yalign 0.0\n                repeat\n    e \"The parallel statement lets us run two blocks of ATL code at the same time.\"\n    e \"Here, the top block move the image in the horizontal direction, and the bottom block moves it in the vertical direction. Since they're moving at different speeds, it looks like the image is bouncing on the screen.\"\n    show logo base:\n        yalign 0.0\n        xalign 0.0\n    example:\n        show logo base:\n            choice:\n                linear 1.0 xalign 0.0\n            choice:\n                linear 1.0 xalign 1.0\n            repeat\n    e \"Finally, the choice statement makes Ren'Py randomly pick a block of ATL code. This allows you to add some variation as to what Ren'Py shows.\"\n    hide logo base\n    with dissolve\n    hide example\n    e \"This tutorial game has only scratched the surface of what you can do with ATL. For example, we haven't even covered the on and event statements. For more information, you might want to check out {a=https://renpy.org/doc/html/atl.html}the ATL chapter in the reference manual{/a}.\"\n    return\n\nlabel transform_properties:\n    e \"Ren'Py has quite a few transform properties that can be used with ATL, the Transform displayable, and the add Screen Language statement.\"\n    e \"Here, we'll show them off so you can see them in action and get used to what each does.\"\n    show eileen happy at right\n    with move\n    example:\n        show logo base:\n            xpos 0.5\n            xanchor 0.5\n            ypos 0.3\n            yanchor 0.5\n    with dissolve\n    e \"First off, all of the position properties are also transform properties. These include the pos, anchor, align, center, and offset properties.\"\n    hide eileen\n    hide logo base\n    show bg band:\n        xanchor 0 yanchor 0\n        xpos 0 ypos -428\n    with dissolve\n    example:\n        show bg band:\n            xanchor 0 yanchor 0\n            xpos 0 ypos -428\n            linear 3.0 xpos -220 ypos -60\n    e \"The position properties can also be used to pan over a displayable larger than the screen, by giving xpos and ypos negative values.\"\n    # Let's not demo this until it's not terrible.\n    if False:\n        example:\n            show bg band:\n                subpixel False\n                linear 60.0 xpos 0\n        \"The subpixel property controls how things are lined up with the screen. When False, images can be pixel-perfect, but there can be pixel jumping.\"\n        example:\n            show bg band:\n                subpixel True\n                linear 60.0 xpos 0\n        \"When it's set to True, movement is smoother at the cost of blurring images a little.\"\n        jump _rn_c9_216\n    else:\n        jump _rn_c9_216\n\nlabel _rn_c9_216:\n    hide bg\n    show bg washington\n    show eileen happy at right\n    hide logo\n    example:\n        show logo small:\n            anchor (0.5, 0.5)\n            around (640, 216)\n            angle 270\n            radius 200\n    with dissolve\n    e \"Transforms also support polar coordinates. The around property sets the center of the coordinate system to coordinates given in pixels.\"\n    example:\n        show logo small:\n            linear 1.0 angle 315\n            linear 1.0 angle 270\n            repeat\n    e \"The angle property gives the angle in degrees. Angles run clockwise, with the zero angle at the top of the screen.\"\n    example:\n        show logo small:\n            linear 1.0 radius 100\n            linear 1.0 radius 200\n            repeat\n    e \"The radius property gives the distance in pixels from the anchor of the displayable to the center of the coordinate system.\"\n    hide logo small\n    show logo base at reset\n    with dissolve\n    example:\n        show logo base:\n            zoom 1.0\n            linear 1.0 zoom 1.5\n            linear 1.0 zoom 1.0\n            repeat\n    e \"There are several ways to resize a displayable. The zoom property lets us scale a displayable by a factor, making it bigger and smaller.\"\n    show logo base at reset\n    example:\n        show logo base:\n            xzoom .75 yzoom 1.25\n            linear 1.0 xzoom 1.25 yzoom .75\n            linear 1.0 xzoom .75 yzoom 1.25\n            repeat\n    with dissolve\n    e \"The xzoom and yzoom properties allow the displayable to be scaled in the X and Y directions independently.\"\n    show logo base at reset\n    example:\n        show logo base:\n            linear 1.0 xzoom -1.0 yzoom 1.0\n    with dissolve\n    e \"By making xzoom or yzoom a negative number, we can flip the image horizontally or vertically.\"\n    show logo base at reset\n    example:\n        show logo base:\n            size (350, 540)\n    with dissolve\n    e \"Instead of zooming by a scale factor, the size transform property can be used to scale a displayable to a size in pixels.\"\n    show logo base at reset\n    example:\n        show logo base:\n            alpha 1.0\n            linear 1.0 alpha 0.0\n            pause .5\n            linear 1.0 alpha 1.0\n            pause .5\n            repeat\n    with dissolve\n    e \"The alpha property is used to change the opacity of a displayable. This can make it appear and disappear.\"\n    show logo base at reset\n    example:\n        show logo base:\n            xanchor 0.5 yanchor 0.5\n            rotate 0\n            linear 4.0 rotate 360\n            repeat\n    with dissolve\n    e \"The rotate property rotates a displayable.\"\n    example:\n        show logo base:\n            xalign 0.0 yalign 0.0\n            rotate 0\n            linear 4.0 rotate 360\n            repeat\n    with dissolve\n    e \"By default, when a displayable is rotated, Ren'Py will include extra space on all four sides, so the size doesn't change as it rotates. Here, you can see the extra space on the left and top, and it's also there on the right and bottom.\"\n    example:\n        show logo base:\n            rotate_pad False\n            xalign 0.0 yalign 0.0\n            rotate 0\n            linear 4.0 rotate 360\n            repeat\n    with dissolve\n    e \"By setting rotate_pad to False, we can get rid of the space, at the cost of the size of the displayable changing as it rotates.\"\n    show logo base at reset\n    example:\n        show logo base:\n            xtile 3\n            ytile 2\n    with dissolve\n    e \"The tile transform properties, xtile and ytile, repeat the displayable multiple times.\"\n    show logo base at reset\n    example:\n        show logo base:\n            crop (0, 0, 117, 360)\n    with dissolve\n    e \"The crop property crops a rectangle out of a displayable, showing only part of it.\"\n    hide logo base\n    with dissolve\n    example:\n        show bg washington:\n            crop (0, 0, 800, 600)\n            size (1280, 720)\n\n            linear 4.0 crop (451, 437, 409, 230)\n    with dissolve\n    e \"When used together, crop and size can be used to focus in on specific parts of an image.\"\n    hide bg\n    example:\n        show bg panorama:\n            xpan 0\n            linear 10.0 xpan 360\n            repeat\n    with dissolve\n    e \"The xpan and ypan properties can be used to pan over a displayable, given an angle in degrees, with 0 being the center.\"\n    hide example\n    scene bg washington\n    show eileen happy\n    with dissolve\n    e \"Those are all the transform properties we have to work with. By putting them together in the right order, you can create complex things.\"\n    show eileen happy\n    return\n\nlabel _rn_n_cameraEffect_mwwbea42soq:\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    with vpunch\n    return\n\nlabel _rn_n_characterAnim_mwwbepiijw4:\n    show eileen at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    show eileen at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    show eileen at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    show eileen at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    show eileen at rn_anim_jump(cnt=2, dur=0.18, amp=44)\n    $ renpy.pause(0.72, hard=False)\n    return\n",
+  "result": {
+    "preamble": "image bg band = Transform(\"concert1\", zoom=.75)\n\nimage logo small = Transform(\"logo base\", zoom=.66)\n\nimage concert:\n    subpixel True\n    size (1280, 720)\n    xalign .5\n    yalign .5\n\n    parallel:\n        \"concert2\"\n        pause 1.0\n\n        block:\n            \"concert1\" with Dissolve(.1)\n            pause .4\n            \"concert2\" with Dissolve(.1)\n            pause .4\n            \"concert3\" with Dissolve(.1)\n            pause .4\n            \"concert2\" with Dissolve(.1)\n            pause .4\n            repeat\n\n        time 43.0\n\n    parallel:\n\n\n        # Lucy Strums.\n        crop (213, 778, 590, 332)\n        pause 1.0\n        easeout .6 crop (286, 818, 469, 264)\n\n        crop (87, 370, 590, 332)\n        easein .8 crop (14, 306, 791, 445)\n\n        # Mary cymbals.\n        time 2.9\n        crop (1035, 656, 417, 235)\n        time 3.4\n        crop (564, 545, 552, 311)\n        time 3.9\n        crop (1035, 656, 417, 235)\n        time 4.4\n        crop (564, 545, 552, 311)\n\n        # Zoom out.\n        time 5.0\n        linear 4.0 crop (0, 482, 1738, 978)\n        easein 4.0 crop (267, 91, 2133, 1200)\n        easeout 4.0 crop (0, 91, 2133, 1200)\n\n\n        # Pan up Eileen\n        time 17.0\n        crop (1047, 849, 1132, 637)\n\n        linear 4.0 crop (868, 58, 1532, 862)\n\n        time 22.25\n\n        # Mary's random crops.\n        block:\n            choice:\n                crop (741, 517, 725, 408)\n            choice:\n                crop (409, 594, 1157, 651)\n            choice:\n                crop (719, 526, 753, 424)\n            choice:\n                crop (692, 521, 449, 253)\n            choice:\n                crop (468, 903, 1038, 584)\n\n            pass\n\n            choice:\n                zoom 1.0\n            choice:\n                zoom 1.3\n            choice:\n                zoom 1.5\n\n            pause .43\n\n            repeat\n\n        # Lucy and Mary\n        time 26.97\n        zoom 1\n        crop (0, 482, 1738, 978)\n        pause 1.0\n\n        # Mary\n        crop (0, 775, 984, 554)\n        easein 5.5 crop (0, 279, 984, 554)\n\n        # Final shot.\n        easeout 4.0 crop (0, 91, 2133, 1200)\n        easein 4.0 crop (267, 91, 2133, 1200)\n\nimage pos:\n    \"target1.png\"\n    block:\n        rotate 0\n        linear 2.0 rotate 360.0\n        repeat\n\nimage anchor:\n    \"target2.png\"\n    block:\n        rotate 360.0\n        linear 2.0 rotate 0.0\n        repeat\n\nexample atl_right:\n    transform right:\n        xalign 1.0\n        yalign 1.0\n\nexample atl_image:\n    image eileen animated:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n        pause .5\n        repeat\n\nexample atl_image1:\n    image eileen animated twice:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n        pause .5\n        repeat 2\n\nexample atl_image2:\n    image eileen animated once:\n        \"eileen vhappy\"\n        pause .5\n        \"eileen happy\"\n\nexample atl_with:\n    image bg atl transitions:\n        \"bg washington\"\n        \"bg whitehouse\" with dissolve\n        pause 1.0\n        \"bg washington\" with dissolve\n        pause 1.0\n        repeat\n\nexample atl_transform:\n    transform topright:\n        xalign 1.0 yalign 0.0\n\nexample atl_transform1:\n    transform move_jump:\n        xalign 1.0 yalign 0.0\n        pause 1.0\n        xalign 0.0\n        pause 1.0\n        repeat\n\nexample atl_transform2:\n    transform move_slide:\n        xalign 1.0 yalign 0.0\n        linear 3.0 xalign 0.0\n        pause 1.0\n        repeat\n\ntransform reset:\n    xpos 0.5\n    xanchor 0.5\n    ypos 0.3\n    yanchor 0.5\n\n    zoom 1.0\n    xzoom 1.0\n    yzoom 1.0\n\n    crop None\n\n    xsize None\n    ysize None\n    fit None\n\n    alpha 1.0\n\n    rotate None\n    rotate_pad True\n    nearest False\n    additive 0.0\n\n    xtile 1\n    ytile 1\n\n    xpan None\n    ypan None",
+    "epilogue": "",
+    "nodes": [
+      {
+        "id": "cv_1",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "labelName": "chapter_tutorial_atl",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_2",
+        "type": "end",
+        "position": {
+          "x": 380,
+          "y": 80
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_3",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 395
+        },
+        "data": {
+          "labelName": "tutorial_positions",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_4",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In this tutorial, I'll teach you how Ren'Py positions things on the screen. But before that, let's learn a little bit about how Python handles numbers.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_5",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are two main kinds of numbers in Python: integers and floating point numbers. An integer consists entirely of digits, while a floating point number has a decimal point.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_6",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "For example, 100 is an integer, while 0.5 is a floating point number, or float for short. In this system, there are two zeros: 0 is an integer, and 0.0 is a float.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_7",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Ren'Py uses integers to represent absolute coordinates, and floats to represent fractions of an area with known size.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_8",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When we're positioning something, the area is usually the entire screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_9",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 395
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Let me get out of the way, and I'll show you where some positions are.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_10",
+        "type": "character",
+        "position": {
+          "x": 80,
+          "y": 570
+        },
+        "data": {
+          "action": "hide",
+          "characterId": "char_9",
+          "spriteId": "",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_11",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 570
+        },
+        "data": {
+          "title": "with moveoutright",
+          "code": "with moveoutright"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_12",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 570
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n   xanchor 0.5 yanchor 0.5 xpos 0.5 ypos 0.5\n   subpixel True"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_13",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 570
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_14",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 570
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 xpos 0.0 ypos 0.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_15",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 570
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The origin is the upper-left corner of the screen. That's where the x position (xpos) and the y position (ypos) are both zero.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_16",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 570
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    ypos 0.0\n    linear .5 xpos 0.5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_17",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When we increase xpos, we move to the right. So here's an xpos of .5, meaning half the width across the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_18",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 745
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 xpos 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_19",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Increasing xpos to 1.0 moves us to the right-hand border of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_20",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 745
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    xpos 1280\n    linear .5 xpos 640"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_21",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "We can also use an absolute xpos, which is given in an absolute number of pixels from the left side of the screen. For example, since this window is 1280 pixels across, using an xpos of 640 will return the target to the center of the top row.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_22",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 745
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The y-axis position, or ypos works the same way. Right now, we have a ypos of 0.0.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_23",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 745
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    xpos 640\n    linear .5 ypos .5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_24",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here's a ypos of 0.5.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_25",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 920
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 ypos 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_26",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "A ypos of 1.0 specifies a position at the bottom of the screen. If you look carefully, you can see the position indicator spinning below the text window.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_27",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Like xpos, ypos can also be an integer. In this case, ypos would give the total number of pixels from the top of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_28",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 920
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 xpos .75 ypos .25"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_29",
+        "type": "choice",
+        "position": {
+          "x": 1580,
+          "y": 920
+        },
+        "data": {
+          "promptText": "Can you guess where this position is, relative to the screen?",
+          "speakerId": "char_9",
+          "options": [
+            {
+              "id": "cv_29_o1",
+              "text": "xpos 1.0 ypos .5"
+            },
+            {
+              "id": "cv_29_o2",
+              "text": "xpos .75 ypos .25"
+            },
+            {
+              "id": "cv_29_o3",
+              "text": "xpos .25 ypos .33"
+            }
+          ]
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_30",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 920
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Sorry, that's wrong. The xpos is .75, and the ypos is .25.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_31",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In other words, it's 75%% of the way from the left side, and 25%% of the way from the top.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_32",
+        "type": "jump",
+        "position": {
+          "x": 380,
+          "y": 1095
+        },
+        "data": {
+          "targetLabel": "_rn_c9_33"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_33",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Good job! You got that position right.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_34",
+        "type": "jump",
+        "position": {
+          "x": 980,
+          "y": 1095
+        },
+        "data": {
+          "targetLabel": "_rn_c9_33"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_35",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Sorry, that's wrong. The xpos is .75, and the ypos is .25.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_36",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1095
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "In other words, it's 75%% of the way from the left side, and 25%% of the way from the top.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_37",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 1095
+        },
+        "data": {
+          "targetLabel": "_rn_c9_33"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_38",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 1585
+        },
+        "data": {
+          "labelName": "_rn_c9_33",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_39",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 1585
+        },
+        "data": {
+          "title": "hide pos",
+          "code": "hide pos"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_40",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1585
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    xpos 523 ypos 100"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_41",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1585
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    xanchor 0.5 yanchor 0.5\n    xpos 523 ypos 100"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_42",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1585
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_43",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The second position we care about is the anchor. The anchor is a spot on the thing being positioned.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_44",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 1585
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "For example, here we have an xanchor of 0.0 and a yanchor of 0.0. It's in the upper-left corner of the logo image.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_45",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1760
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    linear .5 xpos 757"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_46",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When we increase the xanchor to 1.0, the anchor moves to the right corner of the image.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_47",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1760
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    linear .5 ypos 460"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_48",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Similarly, when both xanchor and yanchor are 1.0, the anchor is the bottom-right corner.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_49",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1760
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    xanchor .5 yanchor .5\n    xpos 957 ypos 460"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_50",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1760
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "To place an image on the screen, we need both the position and the anchor.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_51",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1760
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xpos 723 ypos 100"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_52",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 1935
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    linear .5 xpos 957 ypos 460"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_53",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 1935
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "We then line them up, so that both the position and anchor are at the same point on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_54",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 1935
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    linear .5 xpos 0 ypos 0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_55",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 1935
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 xpos 0 ypos 0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_56",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 1935
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xpos 0 ypos 0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_57",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 1935
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When we place both in the upper-left corner, the image moves to the upper-left corner of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_58",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 1935
+        },
+        "data": {
+          "title": "show anchor:",
+          "code": "show anchor:\n    linear .5 xpos 0.5 ypos 0.5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_59",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2110
+        },
+        "data": {
+          "title": "show pos:",
+          "code": "show pos:\n    linear .5 xpos 0.5 ypos 0.5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_60",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2110
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xalign 0.5 yalign 0.5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_61",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2110
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "With the right combination of position and anchor, any place on the screen can be specified, without even knowing the size of the image.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_62",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2110
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 yalign .3"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_63",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2110
+        },
+        "data": {
+          "title": "with None",
+          "code": "with None"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_64",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2110
+        },
+        "data": {
+          "title": "hide anchor",
+          "code": "hide anchor"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_65",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2110
+        },
+        "data": {
+          "title": "hide pos",
+          "code": "hide pos"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_66",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2285
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_67",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2285
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "It's often useful to set xpos and xanchor to the same value. We call that xalign, and it gives a fractional position on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_68",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 2285
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xalign 0.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_69",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 2285
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "For example, when we set xalign to 0.0, things are aligned to the left side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_70",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 2285
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xalign 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_71",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 2285
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When we set it to 1.0, then we're aligned to the right side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_72",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 2285
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xalign .5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_73",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 2460
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "And when we set it to 0.5, we're back to the center of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_74",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 2460
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Setting yalign is similar, except along the y-axis.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_75",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2460
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Remember that xalign is just setting xpos and xanchor to the same value, and yalign is just setting ypos and yanchor to the same value.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_76",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2460
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xcenter .75"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_77",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2460
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The xcenter and ycenter properties position the center of the image.  Here, with xcenter set to .75, the center of the image is three-quarters of the way to the right side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_78",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2460
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear 1.0 xcenter 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_79",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2460
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The difference between xalign and xcenter is more obvious when xcenter is 1.0, and the image is halfway off the right side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_80",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2635
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xalign 0.5 yalign 0.5\n    linear .5 xoffset 50 yoffset 20"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_81",
+        "type": "pause",
+        "position": {
+          "x": 380,
+          "y": 2635
+        },
+        "data": {
+          "seconds": 0.5,
+          "hard": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_82",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 2635
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are the xoffset and yoffset properties, which are applied after everything else, and offset things to the right or bottom, respectively.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_83",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2635
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 xoffset -50 yoffset -20"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_84",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2635
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Of course, you can use negative numbers to offset things to the left and top.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_85",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 2635
+        },
+        "data": {
+          "title": "show logo solid:",
+          "code": "show logo solid:\n    linear .5 align (0.5, 0.5) offset (0, 0)"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_86",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 2635
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Lastly, I'll mention that there are combined properties like align, pos, anchor, and center. Align takes a pair of numbers, and sets xalign to the first and yalign to the second. The others are similar.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_87",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 2810
+        },
+        "data": {
+          "title": "hide logo",
+          "code": "hide logo"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_88",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 2810
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_89",
+        "type": "character",
+        "position": {
+          "x": 680,
+          "y": 2810
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_90",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 2810
+        },
+        "data": {
+          "title": "with moveinright",
+          "code": "with moveinright"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_91",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 2810
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Once you understand positions, you can use transformations to move things around the Ren'Py screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_92",
+        "type": "end",
+        "position": {
+          "x": 1580,
+          "y": 2810
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_93",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 3125
+        },
+        "data": {
+          "labelName": "tutorial_atl",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_94",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3125
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Ren'Py uses transforms to animate, manipulate, and place images. We've already seen the very simplest of transforms in use:",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_95",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3125
+        },
+        "data": {
+          "title": "example simple_transform:",
+          "code": "example simple_transform:\n    show eileen happy at right"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_96",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3125
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_97",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3125
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Transforms can be very simple affairs that place the image somewhere on the screen, like the right transform.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_98",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3125
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_99",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 3125
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "But transforms can also be far more complicated affairs, that introduce animation and effects into the mix. To demonstrate, let's have a Gratuitous Rock Concert!",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_100",
+        "type": "bgm",
+        "position": {
+          "x": 80,
+          "y": 3300
+        },
+        "data": {
+          "action": "stop",
+          "audioId": "",
+          "fadeIn": 0,
+          "fadeOut": 1,
+          "volume": 1,
+          "loop": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_101",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3300
+        },
+        "data": {
+          "title": "scene concert",
+          "code": "scene concert"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_102",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3300
+        },
+        "data": {
+          "title": "with fade",
+          "code": "with fade"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_103",
+        "type": "bgm",
+        "position": {
+          "x": 980,
+          "y": 3300
+        },
+        "data": {
+          "action": "play",
+          "audioId": "aud_g",
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "volume": 1,
+          "loop": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_104",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3300
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "But first, let's have... a Gratuitous Rock Concert!",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_105",
+        "type": "bgm",
+        "position": {
+          "x": 1580,
+          "y": 3300
+        },
+        "data": {
+          "action": "swap",
+          "audioId": "aud_h",
+          "fadeIn": 0,
+          "fadeOut": 1,
+          "volume": 1,
+          "loop": true
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_106",
+        "type": "bg",
+        "position": {
+          "x": 1880,
+          "y": 3300
+        },
+        "data": {
+          "bgId": "bg_4",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_107",
+        "type": "character",
+        "position": {
+          "x": 80,
+          "y": 3475
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_108",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3475
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_109",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 3475
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "That was a lot of work, but it was built out of small parts.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_110",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 3475
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Most transforms in Ren'Py are built using the Animation and Transform Language, or ATL for short.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_111",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3475
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are currently three places where ATL can be used in Ren'Py.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_112",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3475
+        },
+        "data": {
+          "title": "show example atl_image",
+          "code": "show example atl_image"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_113",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3475
+        },
+        "data": {
+          "title": "show eileen animated",
+          "code": "show eileen animated"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_114",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 3650
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The first place ATL can be used is as part of an image statement. Instead of a displayable, an image may be defined as a block of ATL code.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_115",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 3650
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When used in this way, we have to be sure that ATL includes one or more displayables to actually show.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_116",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3650
+        },
+        "data": {
+          "title": "show example atl_transform",
+          "code": "show example atl_transform"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_117",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 3650
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "right"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_118",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 3650
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The second way is through the use of the transform statement. This assigns the ATL block to a python variable, allowing it to be used in at clauses and inside other transforms.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_119",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3650
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n\n    show logo base:\n        xalign .3 yalign .7\n        linear 1.0 xalign .7 yalign .3\n        linear 1.0 xalign .3 yalign .7\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_120",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3650
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_121",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 3825
+        },
+        "data": {
+          "title": "e \"Finally, an ATL block can be used as part of…",
+          "code": "e \"Finally, an ATL block can be used as part of a show statement, instead of the at clause.\" id tutorial_atl_da7a7759"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_122",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 3825
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        yoffset 10"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_123",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 3825
+        },
+        "data": {
+          "title": "e \"When ATL is used as part of a show statement…",
+          "code": "e \"When ATL is used as part of a show statement, values of properties exist even when the transform is changed. So even though your click stopped the motion, the image remains in the same place.\" id tutorial_atl_1dd345c6"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_124",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 3825
+        },
+        "data": {
+          "title": "hide logo",
+          "code": "hide logo"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_125",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 3825
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "center"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_126",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 3825
+        },
+        "data": {
+          "title": "with moveoutleft",
+          "code": "with moveoutleft"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_127",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 3825
+        },
+        "data": {
+          "title": "hide screen example",
+          "code": "hide screen example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_128",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4000
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The key to ATL is what we call composability. ATL is made up of relatively simple commands, which can be combined together to create complicated transforms.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_129",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4000
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Before I explain how ATL works, let me explain what animation and transformation are.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_130",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4000
+        },
+        "data": {
+          "title": "show eileen animated:",
+          "code": "show eileen animated:\n    center"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_131",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4000
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Animation is when the displayable being shown changes. For example, right now I am changing my expression.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_132",
+        "type": "character",
+        "position": {
+          "x": 1280,
+          "y": 4000
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_133",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4000
+        },
+        "data": {
+          "title": "show magic:",
+          "code": "show magic:\n    yalign .5 subpixel True\n\n    parallel:\n        xalign .5\n        linear 3.0 xalign .75\n        linear 6.0 xalign .25\n        linear 3.0 xalign .5\n        repeat\n\n    parallel:\n        alpha 1.0 zoom 1.0\n        linear .75 alpha .5 zoom .9\n        linear .75 alpha 1.0 zoom 1.0\n        repeat\n\n    parallel:\n        rotate 0\n        linear 5 rotate 360\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_134",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4000
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_135",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4175
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Transformation involves moving or distorting an image. This includes placing it on the screen, zooming it in and out, rotating it, and changing its opacity.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_136",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4175
+        },
+        "data": {
+          "title": "hide magic",
+          "code": "hide magic"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_137",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4175
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_138",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4175
+        },
+        "data": {
+          "title": "show example atl_image",
+          "code": "show example atl_image"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_139",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4175
+        },
+        "data": {
+          "title": "show eileen animated",
+          "code": "show eileen animated"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_140",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4175
+        },
+        "data": {
+          "title": "e \"To introduce ATL, let's start by looking at …",
+          "code": "e \"To introduce ATL, let's start by looking at a simple animation. Here's one that consists of five lines of ATL code, contained within an image statement.\" id tutorial_atl_fbc9bf83"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_141",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 4175
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "To change a displayable, simply mention it on a line of ATL. Here, we're switching back and forth between two images.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_142",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 4350
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Since we're defining an image, the first line of ATL must give a displayable. Otherwise, there would be nothing to show.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_143",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4350
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The second and fourth lines are pause statements, which cause ATL to wait half a second each before continuing. That's how we give the delay between images.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_144",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4350
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The final line is a repeat statement. This causes the current block of ATL to be restarted. You can only have one repeat statement per block.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_145",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4350
+        },
+        "data": {
+          "title": "show example atl_image1",
+          "code": "show example atl_image1"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_146",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4350
+        },
+        "data": {
+          "title": "show eileen animated twice",
+          "code": "show eileen animated twice"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_147",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 4350
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "If we were to write repeat 2 instead, the animation would loop twice, then stop.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_148",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4350
+        },
+        "data": {
+          "title": "show example atl_image2",
+          "code": "show example atl_image2"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_149",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4525
+        },
+        "data": {
+          "title": "show eileen animated once",
+          "code": "show eileen animated once"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_150",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4525
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Omitting the repeat statement means that the animation stops once we reach the end of the block of ATL code.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_151",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4525
+        },
+        "data": {
+          "title": "show example atl_with",
+          "code": "show example atl_with"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_152",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4525
+        },
+        "data": {
+          "title": "show bg atl transitions",
+          "code": "show bg atl transitions"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_153",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4525
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By default, displayables are replaced instantaneously. We can also use a with clause to give a transition between displayables.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_154",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4525
+        },
+        "data": {
+          "title": "show bg washington",
+          "code": "show bg washington"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_155",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4525
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_156",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4700
+        },
+        "data": {
+          "title": "hide screen example",
+          "code": "hide screen example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_157",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 4700
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "With animation done, we'll see how we can use ATL to transform images, starting with positioning an image on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_158",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 4700
+        },
+        "data": {
+          "title": "show logo base behind eileen",
+          "code": "show logo base behind eileen"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_159",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 4700
+        },
+        "data": {
+          "title": "show logo base at topright",
+          "code": "show logo base at topright"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_160",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 4700
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_161",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4700
+        },
+        "data": {
+          "title": "show example atl_transform",
+          "code": "show example atl_transform"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_162",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4700
+        },
+        "data": {
+          "title": "e \"The simplest thing we can do is to staticall…",
+          "code": "e \"The simplest thing we can do is to statically position an image. This is done by giving the names of the position properties, followed by the property values.\" id tutorial_atl_ddc55039"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_163",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 4875
+        },
+        "data": {
+          "title": "show example atl_transform1",
+          "code": "show example atl_transform1"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_164",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 4875
+        },
+        "data": {
+          "title": "show logo base at move_jump",
+          "code": "show logo base at move_jump"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_165",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 4875
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "With a few more statements, we can move things around on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_166",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 4875
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "This example starts the image off at the top-right of the screen, and waits a second. It then moves it to the left side, waits another second, and repeats.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_167",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 4875
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The pause and repeat statements are the same statements we used in our animations. They work throughout ATL code.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_168",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 4875
+        },
+        "data": {
+          "title": "show example atl_transform2",
+          "code": "show example atl_transform2"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_169",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 4875
+        },
+        "data": {
+          "title": "show logo base at move_slide",
+          "code": "show logo base at move_slide"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_170",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5050
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Having the image jump around on the screen isn't all that useful. That's why ATL has the interpolation statement.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_171",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 5050
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The interpolation statement allows you to smoothly vary the value of a transform property, from an old to a new value.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_172",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5050
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here, we have an interpolation statement on the second ATL line. It starts off with the name of a time function, in this case linear.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_173",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5050
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "That's followed by an amount of time, in this case three seconds. It ends with a list of properties, each followed by its new value.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_174",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5050
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The value of each property is interpolated from its value when the statement starts to the value at the end of the statement. This is done once per frame, allowing smooth animation.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_175",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5050
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_176",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 5050
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "right"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_177",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5225
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_178",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5225
+        },
+        "data": {
+          "title": "show logo base:",
+          "code": "show logo base:\n    alignaround (.5, .3)\n    linear 2.0 xalign .5 yalign .3 clockwise circles 3"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_179",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5225
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "ATL supports more complicated move types, like circle and spline motion. But I won't be showing those here.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_180",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5225
+        },
+        "data": {
+          "title": "hide logo with dissolve",
+          "code": "hide logo with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_181",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 5225
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Apart from displayables, pause, interpolation, and repeat, there are a few other statements we can use as part of ATL.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_182",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5225
+        },
+        "data": {
+          "title": "example large:",
+          "code": "example large:\n    show eileen happy:\n        right\n        pause 1.25\n        left\n        pause 1.25\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_183",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 5225
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_184",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5400
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "ATL transforms created using the statement become ATL statements themselves. Since the default positions are also transforms, this means that we can use left, right, and center inside of an ATL block.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_185",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 5400
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "center"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_186",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5400
+        },
+        "data": {
+          "title": "show logo base behind eileen",
+          "code": "show logo base behind eileen"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_187",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 5400
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_188",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5400
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xalign 0.0 yalign 0.0\n        block:\n            linear 1.0 xalign 1.0\n            linear 1.0 xalign 0.0\n            repeat\n        time 11.5\n        linear .5 xalign 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_189",
+        "type": "dialogue",
+        "position": {
+          "x": 1580,
+          "y": 5400
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here, we have two new statements. The block statement allows you to include a block of ATL code. Since the repeat statement applies to blocks, this lets you repeat only part of an ATL transform.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_190",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5400
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "We also have the time statement, which runs after the given number of seconds have elapsed from the start of the block. It will run even if another statement is running, stopping the other statement.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_191",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 5575
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "So this example bounces the image back and forth for eleven and a half seconds, and then moves it to the right side of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_192",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5575
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        parallel:\n            linear 1.0 xalign 0.0\n            linear 1.0 xalign 1.0\n            repeat\n        parallel:\n            linear 1.3 yalign 1.0\n            linear 1.3 yalign 0.0\n            repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_193",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 5575
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The parallel statement lets us run two blocks of ATL code at the same time.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_194",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5575
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here, the top block move the image in the horizontal direction, and the bottom block moves it in the vertical direction. Since they're moving at different speeds, it looks like the image is bouncing on the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_195",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 5575
+        },
+        "data": {
+          "title": "show logo base:",
+          "code": "show logo base:\n    yalign 0.0\n    xalign 0.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_196",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 5575
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        choice:\n            linear 1.0 xalign 0.0\n        choice:\n            linear 1.0 xalign 1.0\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_197",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 5575
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Finally, the choice statement makes Ren'Py randomly pick a block of ATL code. This allows you to add some variation as to what Ren'Py shows.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_198",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 5750
+        },
+        "data": {
+          "title": "hide logo base",
+          "code": "hide logo base"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_199",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 5750
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_200",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 5750
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_201",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 5750
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "This tutorial game has only scratched the surface of what you can do with ATL. For example, we haven't even covered the on and event statements. For more information, you might want to check out {a=https://renpy.org/doc/html/atl.html}the ATL chapter in the reference manual{/a}.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_202",
+        "type": "end",
+        "position": {
+          "x": 1280,
+          "y": 5750
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_203",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6065
+        },
+        "data": {
+          "labelName": "transform_properties",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_204",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 6065
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Ren'Py has quite a few transform properties that can be used with ATL, the Transform displayable, and the add Screen Language statement.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_205",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6065
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Here, we'll show them off so you can see them in action and get used to what each does.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_206",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 6065
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "right"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_207",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6065
+        },
+        "data": {
+          "title": "with move",
+          "code": "with move"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_208",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6065
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xpos 0.5\n        xanchor 0.5\n        ypos 0.3\n        yanchor 0.5"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_209",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6065
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_210",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 6240
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "First off, all of the position properties are also transform properties. These include the pos, anchor, align, center, and offset properties.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_211",
+        "type": "character",
+        "position": {
+          "x": 380,
+          "y": 6240
+        },
+        "data": {
+          "action": "hide",
+          "characterId": "char_9",
+          "spriteId": "",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_212",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6240
+        },
+        "data": {
+          "title": "hide logo base",
+          "code": "hide logo base"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_213",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6240
+        },
+        "data": {
+          "title": "show bg band:",
+          "code": "show bg band:\n    xanchor 0 yanchor 0\n    xpos 0 ypos -428"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_214",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6240
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_215",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6240
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg band:\n        xanchor 0 yanchor 0\n        xpos 0 ypos -428\n        linear 3.0 xpos -220 ypos -60"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_216",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 6240
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The position properties can also be used to pan over a displayable larger than the screen, by giving xpos and ypos negative values.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_217",
+        "type": "if",
+        "position": {
+          "x": 80,
+          "y": 6415
+        },
+        "data": {
+          "title": "조건 분기",
+          "condition": {
+            "variable": "",
+            "operator": "==",
+            "valueType": "boolean",
+            "value": true,
+            "expression": "False"
+          }
+        },
+        "scriptId": "script_9",
+        "comments": [
+          "# Let's not demo this until it's not terrible."
+        ]
+      },
+      {
+        "id": "cv_218",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 6415
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg band:\n        subpixel False\n        linear 60.0 xpos 0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_219",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 6415
+        },
+        "data": {
+          "speakerId": null,
+          "text": "The subpixel property controls how things are lined up with the screen. When False, images can be pixel-perfect, but there can be pixel jumping.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_220",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 6415
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg band:\n        subpixel True\n        linear 60.0 xpos 0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_221",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 6415
+        },
+        "data": {
+          "speakerId": null,
+          "text": "When it's set to True, movement is smoother at the cost of blurring images a little.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_222",
+        "type": "jump",
+        "position": {
+          "x": 1580,
+          "y": 6415
+        },
+        "data": {
+          "targetLabel": "_rn_c9_216"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_223",
+        "type": "jump",
+        "position": {
+          "x": 1880,
+          "y": 6415
+        },
+        "data": {
+          "targetLabel": "_rn_c9_216"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_224",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 6905
+        },
+        "data": {
+          "labelName": "_rn_c9_216",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_225",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 6905
+        },
+        "data": {
+          "title": "hide bg",
+          "code": "hide bg"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_226",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 6905
+        },
+        "data": {
+          "title": "show bg washington",
+          "code": "show bg washington"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_227",
+        "type": "character",
+        "position": {
+          "x": 980,
+          "y": 6905
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "raw",
+          "rawAt": "right"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_228",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 6905
+        },
+        "data": {
+          "title": "hide logo",
+          "code": "hide logo"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_229",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 6905
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo small:\n        anchor (0.5, 0.5)\n        around (640, 216)\n        angle 270\n        radius 200"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_230",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 6905
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_231",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7080
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Transforms also support polar coordinates. The around property sets the center of the coordinate system to coordinates given in pixels.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_232",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7080
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo small:\n        linear 1.0 angle 315\n        linear 1.0 angle 270\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_233",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7080
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The angle property gives the angle in degrees. Angles run clockwise, with the zero angle at the top of the screen.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_234",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7080
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo small:\n        linear 1.0 radius 100\n        linear 1.0 radius 200\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_235",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7080
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The radius property gives the distance in pixels from the anchor of the displayable to the center of the coordinate system.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_236",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7080
+        },
+        "data": {
+          "title": "hide logo small",
+          "code": "hide logo small"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_237",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7080
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_238",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7255
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_239",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7255
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        zoom 1.0\n        linear 1.0 zoom 1.5\n        linear 1.0 zoom 1.0\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_240",
+        "type": "dialogue",
+        "position": {
+          "x": 680,
+          "y": 7255
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "There are several ways to resize a displayable. The zoom property lets us scale a displayable by a factor, making it bigger and smaller.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_241",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7255
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_242",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7255
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xzoom .75 yzoom 1.25\n        linear 1.0 xzoom 1.25 yzoom .75\n        linear 1.0 xzoom .75 yzoom 1.25\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_243",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7255
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_244",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 7255
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The xzoom and yzoom properties allow the displayable to be scaled in the X and Y directions independently.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_245",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7430
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_246",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7430
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        linear 1.0 xzoom -1.0 yzoom 1.0"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_247",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7430
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_248",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 7430
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By making xzoom or yzoom a negative number, we can flip the image horizontally or vertically.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_249",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 7430
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_250",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7430
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        size (350, 540)"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_251",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7430
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_252",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7605
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Instead of zooming by a scale factor, the size transform property can be used to scale a displayable to a size in pixels.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_253",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7605
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_254",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7605
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        alpha 1.0\n        linear 1.0 alpha 0.0\n        pause .5\n        linear 1.0 alpha 1.0\n        pause .5\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_255",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7605
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_256",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7605
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The alpha property is used to change the opacity of a displayable. This can make it appear and disappear.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_257",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7605
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_258",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7605
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xanchor 0.5 yanchor 0.5\n        rotate 0\n        linear 4.0 rotate 360\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_259",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 7780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_260",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 7780
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The rotate property rotates a displayable.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_261",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7780
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xalign 0.0 yalign 0.0\n        rotate 0\n        linear 4.0 rotate 360\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_262",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_263",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7780
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By default, when a displayable is rotated, Ren'Py will include extra space on all four sides, so the size doesn't change as it rotates. Here, you can see the extra space on the left and top, and it's also there on the right and bottom.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_264",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7780
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        rotate_pad False\n        xalign 0.0 yalign 0.0\n        rotate 0\n        linear 4.0 rotate 360\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_265",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7780
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_266",
+        "type": "dialogue",
+        "position": {
+          "x": 80,
+          "y": 7955
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "By setting rotate_pad to False, we can get rid of the space, at the cost of the size of the displayable changing as it rotates.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_267",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 7955
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_268",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 7955
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        xtile 3\n        ytile 2"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_269",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 7955
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_270",
+        "type": "dialogue",
+        "position": {
+          "x": 1280,
+          "y": 7955
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The tile transform properties, xtile and ytile, repeat the displayable multiple times.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_271",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 7955
+        },
+        "data": {
+          "title": "show logo base at reset",
+          "code": "show logo base at reset"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_272",
+        "type": "code",
+        "position": {
+          "x": 1880,
+          "y": 7955
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show logo base:\n        crop (0, 0, 117, 360)"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_273",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 8130
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_274",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 8130
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The crop property crops a rectangle out of a displayable, showing only part of it.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_275",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8130
+        },
+        "data": {
+          "title": "hide logo base",
+          "code": "hide logo base"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_276",
+        "type": "code",
+        "position": {
+          "x": 980,
+          "y": 8130
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_277",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 8130
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg washington:\n        crop (0, 0, 800, 600)\n        size (1280, 720)\n\n        linear 4.0 crop (451, 437, 409, 230)"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_278",
+        "type": "code",
+        "position": {
+          "x": 1580,
+          "y": 8130
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_279",
+        "type": "dialogue",
+        "position": {
+          "x": 1880,
+          "y": 8130
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "When used together, crop and size can be used to focus in on specific parts of an image.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_280",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 8305
+        },
+        "data": {
+          "title": "hide bg",
+          "code": "hide bg"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_281",
+        "type": "code",
+        "position": {
+          "x": 380,
+          "y": 8305
+        },
+        "data": {
+          "title": "example:",
+          "code": "example:\n    show bg panorama:\n        xpan 0\n        linear 10.0 xpan 360\n        repeat"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_282",
+        "type": "code",
+        "position": {
+          "x": 680,
+          "y": 8305
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_283",
+        "type": "dialogue",
+        "position": {
+          "x": 980,
+          "y": 8305
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "The xpan and ypan properties can be used to pan over a displayable, given an angle in degrees, with 0 being the center.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_284",
+        "type": "code",
+        "position": {
+          "x": 1280,
+          "y": 8305
+        },
+        "data": {
+          "title": "hide example",
+          "code": "hide example"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_285",
+        "type": "bg",
+        "position": {
+          "x": 1580,
+          "y": 8305
+        },
+        "data": {
+          "bgId": "bg_4",
+          "fallbackColor": "#111827",
+          "transition": "none",
+          "duration": 0.6
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_286",
+        "type": "character",
+        "position": {
+          "x": 1880,
+          "y": 8305
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_287",
+        "type": "code",
+        "position": {
+          "x": 80,
+          "y": 8480
+        },
+        "data": {
+          "title": "with dissolve",
+          "code": "with dissolve"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_288",
+        "type": "dialogue",
+        "position": {
+          "x": 380,
+          "y": 8480
+        },
+        "data": {
+          "speakerId": "char_9",
+          "text": "Those are all the transform properties we have to work with. By putting them together in the right order, you can create complex things.",
+          "nvl": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_289",
+        "type": "character",
+        "position": {
+          "x": 680,
+          "y": 8480
+        },
+        "data": {
+          "action": "show",
+          "characterId": "char_9",
+          "spriteId": "sp_7",
+          "positionPreset": "center",
+          "xalign": 0.5,
+          "yalign": 1,
+          "flipX": false,
+          "scale": 1,
+          "transition": "none",
+          "placement": "keep"
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_290",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 8480
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_291",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 8795
+        },
+        "data": {
+          "labelName": "_rn_n_cameraEffect_mwwbea42soq",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_292",
+        "type": "cameraEffect",
+        "position": {
+          "x": 380,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_293",
+        "type": "cameraEffect",
+        "position": {
+          "x": 680,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_294",
+        "type": "cameraEffect",
+        "position": {
+          "x": 980,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_295",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1280,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_296",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1580,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_297",
+        "type": "cameraEffect",
+        "position": {
+          "x": 1880,
+          "y": 8795
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_298",
+        "type": "cameraEffect",
+        "position": {
+          "x": 80,
+          "y": 8970
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_299",
+        "type": "cameraEffect",
+        "position": {
+          "x": 380,
+          "y": 8970
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_300",
+        "type": "cameraEffect",
+        "position": {
+          "x": 680,
+          "y": 8970
+        },
+        "data": {
+          "effect": "vpunch",
+          "zoom": 1,
+          "duration": 0.4
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_301",
+        "type": "end",
+        "position": {
+          "x": 980,
+          "y": 8970
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_302",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 9285
+        },
+        "data": {
+          "labelName": "_rn_n_characterAnim_mwwbepiijw4",
+          "title": "",
+          "isEntry": false
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_303",
+        "type": "characterAnim",
+        "position": {
+          "x": 380,
+          "y": 9285
+        },
+        "data": {
+          "characterId": "char_9",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_304",
+        "type": "characterAnim",
+        "position": {
+          "x": 680,
+          "y": 9285
+        },
+        "data": {
+          "characterId": "char_9",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_305",
+        "type": "characterAnim",
+        "position": {
+          "x": 980,
+          "y": 9285
+        },
+        "data": {
+          "characterId": "char_9",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_306",
+        "type": "characterAnim",
+        "position": {
+          "x": 1280,
+          "y": 9285
+        },
+        "data": {
+          "characterId": "char_9",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_307",
+        "type": "characterAnim",
+        "position": {
+          "x": 1580,
+          "y": 9285
+        },
+        "data": {
+          "characterId": "char_9",
+          "animation": "jump",
+          "repeatCount": 2,
+          "duration": 0.18,
+          "intensity": 44
+        },
+        "scriptId": "script_9"
+      },
+      {
+        "id": "cv_308",
+        "type": "end",
+        "position": {
+          "x": 1880,
+          "y": 9285
+        },
+        "data": {
+          "endingTitle": ""
+        },
+        "scriptId": "script_9"
+      }
+    ],
+    "edges": [
+      {
+        "id": "cv_e1",
+        "source": "cv_1",
+        "sourceHandle": null,
+        "target": "cv_2"
+      },
+      {
+        "id": "cv_e2",
+        "source": "cv_4",
+        "sourceHandle": null,
+        "target": "cv_5"
+      },
+      {
+        "id": "cv_e3",
+        "source": "cv_5",
+        "sourceHandle": null,
+        "target": "cv_6"
+      },
+      {
+        "id": "cv_e4",
+        "source": "cv_6",
+        "sourceHandle": null,
+        "target": "cv_7"
+      },
+      {
+        "id": "cv_e5",
+        "source": "cv_7",
+        "sourceHandle": null,
+        "target": "cv_8"
+      },
+      {
+        "id": "cv_e6",
+        "source": "cv_8",
+        "sourceHandle": null,
+        "target": "cv_9"
+      },
+      {
+        "id": "cv_e7",
+        "source": "cv_9",
+        "sourceHandle": null,
+        "target": "cv_10"
+      },
+      {
+        "id": "cv_e8",
+        "source": "cv_10",
+        "sourceHandle": null,
+        "target": "cv_11"
+      },
+      {
+        "id": "cv_e9",
+        "source": "cv_11",
+        "sourceHandle": null,
+        "target": "cv_12"
+      },
+      {
+        "id": "cv_e10",
+        "source": "cv_12",
+        "sourceHandle": null,
+        "target": "cv_13"
+      },
+      {
+        "id": "cv_e11",
+        "source": "cv_13",
+        "sourceHandle": null,
+        "target": "cv_14"
+      },
+      {
+        "id": "cv_e12",
+        "source": "cv_14",
+        "sourceHandle": null,
+        "target": "cv_15"
+      },
+      {
+        "id": "cv_e13",
+        "source": "cv_15",
+        "sourceHandle": null,
+        "target": "cv_16"
+      },
+      {
+        "id": "cv_e14",
+        "source": "cv_16",
+        "sourceHandle": null,
+        "target": "cv_17"
+      },
+      {
+        "id": "cv_e15",
+        "source": "cv_17",
+        "sourceHandle": null,
+        "target": "cv_18"
+      },
+      {
+        "id": "cv_e16",
+        "source": "cv_18",
+        "sourceHandle": null,
+        "target": "cv_19"
+      },
+      {
+        "id": "cv_e17",
+        "source": "cv_19",
+        "sourceHandle": null,
+        "target": "cv_20"
+      },
+      {
+        "id": "cv_e18",
+        "source": "cv_20",
+        "sourceHandle": null,
+        "target": "cv_21"
+      },
+      {
+        "id": "cv_e19",
+        "source": "cv_21",
+        "sourceHandle": null,
+        "target": "cv_22"
+      },
+      {
+        "id": "cv_e20",
+        "source": "cv_22",
+        "sourceHandle": null,
+        "target": "cv_23"
+      },
+      {
+        "id": "cv_e21",
+        "source": "cv_23",
+        "sourceHandle": null,
+        "target": "cv_24"
+      },
+      {
+        "id": "cv_e22",
+        "source": "cv_24",
+        "sourceHandle": null,
+        "target": "cv_25"
+      },
+      {
+        "id": "cv_e23",
+        "source": "cv_25",
+        "sourceHandle": null,
+        "target": "cv_26"
+      },
+      {
+        "id": "cv_e24",
+        "source": "cv_26",
+        "sourceHandle": null,
+        "target": "cv_27"
+      },
+      {
+        "id": "cv_e25",
+        "source": "cv_27",
+        "sourceHandle": null,
+        "target": "cv_28"
+      },
+      {
+        "id": "cv_e26",
+        "source": "cv_30",
+        "sourceHandle": null,
+        "target": "cv_31"
+      },
+      {
+        "id": "cv_e27",
+        "source": "cv_31",
+        "sourceHandle": null,
+        "target": "cv_32"
+      },
+      {
+        "id": "cv_e28",
+        "source": "cv_29",
+        "sourceHandle": "opt-cv_29_o1",
+        "target": "cv_30"
+      },
+      {
+        "id": "cv_e29",
+        "source": "cv_33",
+        "sourceHandle": null,
+        "target": "cv_34"
+      },
+      {
+        "id": "cv_e30",
+        "source": "cv_29",
+        "sourceHandle": "opt-cv_29_o2",
+        "target": "cv_33"
+      },
+      {
+        "id": "cv_e31",
+        "source": "cv_35",
+        "sourceHandle": null,
+        "target": "cv_36"
+      },
+      {
+        "id": "cv_e32",
+        "source": "cv_36",
+        "sourceHandle": null,
+        "target": "cv_37"
+      },
+      {
+        "id": "cv_e33",
+        "source": "cv_29",
+        "sourceHandle": "opt-cv_29_o3",
+        "target": "cv_35"
+      },
+      {
+        "id": "cv_e34",
+        "source": "cv_28",
+        "sourceHandle": null,
+        "target": "cv_29"
+      },
+      {
+        "id": "cv_e35",
+        "source": "cv_3",
+        "sourceHandle": null,
+        "target": "cv_4"
+      },
+      {
+        "id": "cv_e36",
+        "source": "cv_39",
+        "sourceHandle": null,
+        "target": "cv_40"
+      },
+      {
+        "id": "cv_e37",
+        "source": "cv_40",
+        "sourceHandle": null,
+        "target": "cv_41"
+      },
+      {
+        "id": "cv_e38",
+        "source": "cv_41",
+        "sourceHandle": null,
+        "target": "cv_42"
+      },
+      {
+        "id": "cv_e39",
+        "source": "cv_42",
+        "sourceHandle": null,
+        "target": "cv_43"
+      },
+      {
+        "id": "cv_e40",
+        "source": "cv_43",
+        "sourceHandle": null,
+        "target": "cv_44"
+      },
+      {
+        "id": "cv_e41",
+        "source": "cv_44",
+        "sourceHandle": null,
+        "target": "cv_45"
+      },
+      {
+        "id": "cv_e42",
+        "source": "cv_45",
+        "sourceHandle": null,
+        "target": "cv_46"
+      },
+      {
+        "id": "cv_e43",
+        "source": "cv_46",
+        "sourceHandle": null,
+        "target": "cv_47"
+      },
+      {
+        "id": "cv_e44",
+        "source": "cv_47",
+        "sourceHandle": null,
+        "target": "cv_48"
+      },
+      {
+        "id": "cv_e45",
+        "source": "cv_48",
+        "sourceHandle": null,
+        "target": "cv_49"
+      },
+      {
+        "id": "cv_e46",
+        "source": "cv_49",
+        "sourceHandle": null,
+        "target": "cv_50"
+      },
+      {
+        "id": "cv_e47",
+        "source": "cv_50",
+        "sourceHandle": null,
+        "target": "cv_51"
+      },
+      {
+        "id": "cv_e48",
+        "source": "cv_51",
+        "sourceHandle": null,
+        "target": "cv_52"
+      },
+      {
+        "id": "cv_e49",
+        "source": "cv_52",
+        "sourceHandle": null,
+        "target": "cv_53"
+      },
+      {
+        "id": "cv_e50",
+        "source": "cv_53",
+        "sourceHandle": null,
+        "target": "cv_54"
+      },
+      {
+        "id": "cv_e51",
+        "source": "cv_54",
+        "sourceHandle": null,
+        "target": "cv_55"
+      },
+      {
+        "id": "cv_e52",
+        "source": "cv_55",
+        "sourceHandle": null,
+        "target": "cv_56"
+      },
+      {
+        "id": "cv_e53",
+        "source": "cv_56",
+        "sourceHandle": null,
+        "target": "cv_57"
+      },
+      {
+        "id": "cv_e54",
+        "source": "cv_57",
+        "sourceHandle": null,
+        "target": "cv_58"
+      },
+      {
+        "id": "cv_e55",
+        "source": "cv_58",
+        "sourceHandle": null,
+        "target": "cv_59"
+      },
+      {
+        "id": "cv_e56",
+        "source": "cv_59",
+        "sourceHandle": null,
+        "target": "cv_60"
+      },
+      {
+        "id": "cv_e57",
+        "source": "cv_60",
+        "sourceHandle": null,
+        "target": "cv_61"
+      },
+      {
+        "id": "cv_e58",
+        "source": "cv_61",
+        "sourceHandle": null,
+        "target": "cv_62"
+      },
+      {
+        "id": "cv_e59",
+        "source": "cv_62",
+        "sourceHandle": null,
+        "target": "cv_63"
+      },
+      {
+        "id": "cv_e60",
+        "source": "cv_63",
+        "sourceHandle": null,
+        "target": "cv_64"
+      },
+      {
+        "id": "cv_e61",
+        "source": "cv_64",
+        "sourceHandle": null,
+        "target": "cv_65"
+      },
+      {
+        "id": "cv_e62",
+        "source": "cv_65",
+        "sourceHandle": null,
+        "target": "cv_66"
+      },
+      {
+        "id": "cv_e63",
+        "source": "cv_66",
+        "sourceHandle": null,
+        "target": "cv_67"
+      },
+      {
+        "id": "cv_e64",
+        "source": "cv_67",
+        "sourceHandle": null,
+        "target": "cv_68"
+      },
+      {
+        "id": "cv_e65",
+        "source": "cv_68",
+        "sourceHandle": null,
+        "target": "cv_69"
+      },
+      {
+        "id": "cv_e66",
+        "source": "cv_69",
+        "sourceHandle": null,
+        "target": "cv_70"
+      },
+      {
+        "id": "cv_e67",
+        "source": "cv_70",
+        "sourceHandle": null,
+        "target": "cv_71"
+      },
+      {
+        "id": "cv_e68",
+        "source": "cv_71",
+        "sourceHandle": null,
+        "target": "cv_72"
+      },
+      {
+        "id": "cv_e69",
+        "source": "cv_72",
+        "sourceHandle": null,
+        "target": "cv_73"
+      },
+      {
+        "id": "cv_e70",
+        "source": "cv_73",
+        "sourceHandle": null,
+        "target": "cv_74"
+      },
+      {
+        "id": "cv_e71",
+        "source": "cv_74",
+        "sourceHandle": null,
+        "target": "cv_75"
+      },
+      {
+        "id": "cv_e72",
+        "source": "cv_75",
+        "sourceHandle": null,
+        "target": "cv_76"
+      },
+      {
+        "id": "cv_e73",
+        "source": "cv_76",
+        "sourceHandle": null,
+        "target": "cv_77"
+      },
+      {
+        "id": "cv_e74",
+        "source": "cv_77",
+        "sourceHandle": null,
+        "target": "cv_78"
+      },
+      {
+        "id": "cv_e75",
+        "source": "cv_78",
+        "sourceHandle": null,
+        "target": "cv_79"
+      },
+      {
+        "id": "cv_e76",
+        "source": "cv_79",
+        "sourceHandle": null,
+        "target": "cv_80"
+      },
+      {
+        "id": "cv_e77",
+        "source": "cv_80",
+        "sourceHandle": null,
+        "target": "cv_81"
+      },
+      {
+        "id": "cv_e78",
+        "source": "cv_81",
+        "sourceHandle": null,
+        "target": "cv_82"
+      },
+      {
+        "id": "cv_e79",
+        "source": "cv_82",
+        "sourceHandle": null,
+        "target": "cv_83"
+      },
+      {
+        "id": "cv_e80",
+        "source": "cv_83",
+        "sourceHandle": null,
+        "target": "cv_84"
+      },
+      {
+        "id": "cv_e81",
+        "source": "cv_84",
+        "sourceHandle": null,
+        "target": "cv_85"
+      },
+      {
+        "id": "cv_e82",
+        "source": "cv_85",
+        "sourceHandle": null,
+        "target": "cv_86"
+      },
+      {
+        "id": "cv_e83",
+        "source": "cv_86",
+        "sourceHandle": null,
+        "target": "cv_87"
+      },
+      {
+        "id": "cv_e84",
+        "source": "cv_87",
+        "sourceHandle": null,
+        "target": "cv_88"
+      },
+      {
+        "id": "cv_e85",
+        "source": "cv_88",
+        "sourceHandle": null,
+        "target": "cv_89"
+      },
+      {
+        "id": "cv_e86",
+        "source": "cv_89",
+        "sourceHandle": null,
+        "target": "cv_90"
+      },
+      {
+        "id": "cv_e87",
+        "source": "cv_90",
+        "sourceHandle": null,
+        "target": "cv_91"
+      },
+      {
+        "id": "cv_e88",
+        "source": "cv_91",
+        "sourceHandle": null,
+        "target": "cv_92"
+      },
+      {
+        "id": "cv_e89",
+        "source": "cv_38",
+        "sourceHandle": null,
+        "target": "cv_39"
+      },
+      {
+        "id": "cv_e90",
+        "source": "cv_94",
+        "sourceHandle": null,
+        "target": "cv_95"
+      },
+      {
+        "id": "cv_e91",
+        "source": "cv_95",
+        "sourceHandle": null,
+        "target": "cv_96"
+      },
+      {
+        "id": "cv_e92",
+        "source": "cv_96",
+        "sourceHandle": null,
+        "target": "cv_97"
+      },
+      {
+        "id": "cv_e93",
+        "source": "cv_97",
+        "sourceHandle": null,
+        "target": "cv_98"
+      },
+      {
+        "id": "cv_e94",
+        "source": "cv_98",
+        "sourceHandle": null,
+        "target": "cv_99"
+      },
+      {
+        "id": "cv_e95",
+        "source": "cv_99",
+        "sourceHandle": null,
+        "target": "cv_100"
+      },
+      {
+        "id": "cv_e96",
+        "source": "cv_100",
+        "sourceHandle": null,
+        "target": "cv_101"
+      },
+      {
+        "id": "cv_e97",
+        "source": "cv_101",
+        "sourceHandle": null,
+        "target": "cv_102"
+      },
+      {
+        "id": "cv_e98",
+        "source": "cv_102",
+        "sourceHandle": null,
+        "target": "cv_103"
+      },
+      {
+        "id": "cv_e99",
+        "source": "cv_103",
+        "sourceHandle": null,
+        "target": "cv_104"
+      },
+      {
+        "id": "cv_e100",
+        "source": "cv_104",
+        "sourceHandle": null,
+        "target": "cv_105"
+      },
+      {
+        "id": "cv_e101",
+        "source": "cv_105",
+        "sourceHandle": null,
+        "target": "cv_106"
+      },
+      {
+        "id": "cv_e102",
+        "source": "cv_106",
+        "sourceHandle": null,
+        "target": "cv_107"
+      },
+      {
+        "id": "cv_e103",
+        "source": "cv_107",
+        "sourceHandle": null,
+        "target": "cv_108"
+      },
+      {
+        "id": "cv_e104",
+        "source": "cv_108",
+        "sourceHandle": null,
+        "target": "cv_109"
+      },
+      {
+        "id": "cv_e105",
+        "source": "cv_109",
+        "sourceHandle": null,
+        "target": "cv_110"
+      },
+      {
+        "id": "cv_e106",
+        "source": "cv_110",
+        "sourceHandle": null,
+        "target": "cv_111"
+      },
+      {
+        "id": "cv_e107",
+        "source": "cv_111",
+        "sourceHandle": null,
+        "target": "cv_112"
+      },
+      {
+        "id": "cv_e108",
+        "source": "cv_112",
+        "sourceHandle": null,
+        "target": "cv_113"
+      },
+      {
+        "id": "cv_e109",
+        "source": "cv_113",
+        "sourceHandle": null,
+        "target": "cv_114"
+      },
+      {
+        "id": "cv_e110",
+        "source": "cv_114",
+        "sourceHandle": null,
+        "target": "cv_115"
+      },
+      {
+        "id": "cv_e111",
+        "source": "cv_115",
+        "sourceHandle": null,
+        "target": "cv_116"
+      },
+      {
+        "id": "cv_e112",
+        "source": "cv_116",
+        "sourceHandle": null,
+        "target": "cv_117"
+      },
+      {
+        "id": "cv_e113",
+        "source": "cv_117",
+        "sourceHandle": null,
+        "target": "cv_118"
+      },
+      {
+        "id": "cv_e114",
+        "source": "cv_118",
+        "sourceHandle": null,
+        "target": "cv_119"
+      },
+      {
+        "id": "cv_e115",
+        "source": "cv_119",
+        "sourceHandle": null,
+        "target": "cv_120"
+      },
+      {
+        "id": "cv_e116",
+        "source": "cv_120",
+        "sourceHandle": null,
+        "target": "cv_121"
+      },
+      {
+        "id": "cv_e117",
+        "source": "cv_121",
+        "sourceHandle": null,
+        "target": "cv_122"
+      },
+      {
+        "id": "cv_e118",
+        "source": "cv_122",
+        "sourceHandle": null,
+        "target": "cv_123"
+      },
+      {
+        "id": "cv_e119",
+        "source": "cv_123",
+        "sourceHandle": null,
+        "target": "cv_124"
+      },
+      {
+        "id": "cv_e120",
+        "source": "cv_124",
+        "sourceHandle": null,
+        "target": "cv_125"
+      },
+      {
+        "id": "cv_e121",
+        "source": "cv_125",
+        "sourceHandle": null,
+        "target": "cv_126"
+      },
+      {
+        "id": "cv_e122",
+        "source": "cv_126",
+        "sourceHandle": null,
+        "target": "cv_127"
+      },
+      {
+        "id": "cv_e123",
+        "source": "cv_127",
+        "sourceHandle": null,
+        "target": "cv_128"
+      },
+      {
+        "id": "cv_e124",
+        "source": "cv_128",
+        "sourceHandle": null,
+        "target": "cv_129"
+      },
+      {
+        "id": "cv_e125",
+        "source": "cv_129",
+        "sourceHandle": null,
+        "target": "cv_130"
+      },
+      {
+        "id": "cv_e126",
+        "source": "cv_130",
+        "sourceHandle": null,
+        "target": "cv_131"
+      },
+      {
+        "id": "cv_e127",
+        "source": "cv_131",
+        "sourceHandle": null,
+        "target": "cv_132"
+      },
+      {
+        "id": "cv_e128",
+        "source": "cv_132",
+        "sourceHandle": null,
+        "target": "cv_133"
+      },
+      {
+        "id": "cv_e129",
+        "source": "cv_133",
+        "sourceHandle": null,
+        "target": "cv_134"
+      },
+      {
+        "id": "cv_e130",
+        "source": "cv_134",
+        "sourceHandle": null,
+        "target": "cv_135"
+      },
+      {
+        "id": "cv_e131",
+        "source": "cv_135",
+        "sourceHandle": null,
+        "target": "cv_136"
+      },
+      {
+        "id": "cv_e132",
+        "source": "cv_136",
+        "sourceHandle": null,
+        "target": "cv_137"
+      },
+      {
+        "id": "cv_e133",
+        "source": "cv_137",
+        "sourceHandle": null,
+        "target": "cv_138"
+      },
+      {
+        "id": "cv_e134",
+        "source": "cv_138",
+        "sourceHandle": null,
+        "target": "cv_139"
+      },
+      {
+        "id": "cv_e135",
+        "source": "cv_139",
+        "sourceHandle": null,
+        "target": "cv_140"
+      },
+      {
+        "id": "cv_e136",
+        "source": "cv_140",
+        "sourceHandle": null,
+        "target": "cv_141"
+      },
+      {
+        "id": "cv_e137",
+        "source": "cv_141",
+        "sourceHandle": null,
+        "target": "cv_142"
+      },
+      {
+        "id": "cv_e138",
+        "source": "cv_142",
+        "sourceHandle": null,
+        "target": "cv_143"
+      },
+      {
+        "id": "cv_e139",
+        "source": "cv_143",
+        "sourceHandle": null,
+        "target": "cv_144"
+      },
+      {
+        "id": "cv_e140",
+        "source": "cv_144",
+        "sourceHandle": null,
+        "target": "cv_145"
+      },
+      {
+        "id": "cv_e141",
+        "source": "cv_145",
+        "sourceHandle": null,
+        "target": "cv_146"
+      },
+      {
+        "id": "cv_e142",
+        "source": "cv_146",
+        "sourceHandle": null,
+        "target": "cv_147"
+      },
+      {
+        "id": "cv_e143",
+        "source": "cv_147",
+        "sourceHandle": null,
+        "target": "cv_148"
+      },
+      {
+        "id": "cv_e144",
+        "source": "cv_148",
+        "sourceHandle": null,
+        "target": "cv_149"
+      },
+      {
+        "id": "cv_e145",
+        "source": "cv_149",
+        "sourceHandle": null,
+        "target": "cv_150"
+      },
+      {
+        "id": "cv_e146",
+        "source": "cv_150",
+        "sourceHandle": null,
+        "target": "cv_151"
+      },
+      {
+        "id": "cv_e147",
+        "source": "cv_151",
+        "sourceHandle": null,
+        "target": "cv_152"
+      },
+      {
+        "id": "cv_e148",
+        "source": "cv_152",
+        "sourceHandle": null,
+        "target": "cv_153"
+      },
+      {
+        "id": "cv_e149",
+        "source": "cv_153",
+        "sourceHandle": null,
+        "target": "cv_154"
+      },
+      {
+        "id": "cv_e150",
+        "source": "cv_154",
+        "sourceHandle": null,
+        "target": "cv_155"
+      },
+      {
+        "id": "cv_e151",
+        "source": "cv_155",
+        "sourceHandle": null,
+        "target": "cv_156"
+      },
+      {
+        "id": "cv_e152",
+        "source": "cv_156",
+        "sourceHandle": null,
+        "target": "cv_157"
+      },
+      {
+        "id": "cv_e153",
+        "source": "cv_157",
+        "sourceHandle": null,
+        "target": "cv_158"
+      },
+      {
+        "id": "cv_e154",
+        "source": "cv_158",
+        "sourceHandle": null,
+        "target": "cv_159"
+      },
+      {
+        "id": "cv_e155",
+        "source": "cv_159",
+        "sourceHandle": null,
+        "target": "cv_160"
+      },
+      {
+        "id": "cv_e156",
+        "source": "cv_160",
+        "sourceHandle": null,
+        "target": "cv_161"
+      },
+      {
+        "id": "cv_e157",
+        "source": "cv_161",
+        "sourceHandle": null,
+        "target": "cv_162"
+      },
+      {
+        "id": "cv_e158",
+        "source": "cv_162",
+        "sourceHandle": null,
+        "target": "cv_163"
+      },
+      {
+        "id": "cv_e159",
+        "source": "cv_163",
+        "sourceHandle": null,
+        "target": "cv_164"
+      },
+      {
+        "id": "cv_e160",
+        "source": "cv_164",
+        "sourceHandle": null,
+        "target": "cv_165"
+      },
+      {
+        "id": "cv_e161",
+        "source": "cv_165",
+        "sourceHandle": null,
+        "target": "cv_166"
+      },
+      {
+        "id": "cv_e162",
+        "source": "cv_166",
+        "sourceHandle": null,
+        "target": "cv_167"
+      },
+      {
+        "id": "cv_e163",
+        "source": "cv_167",
+        "sourceHandle": null,
+        "target": "cv_168"
+      },
+      {
+        "id": "cv_e164",
+        "source": "cv_168",
+        "sourceHandle": null,
+        "target": "cv_169"
+      },
+      {
+        "id": "cv_e165",
+        "source": "cv_169",
+        "sourceHandle": null,
+        "target": "cv_170"
+      },
+      {
+        "id": "cv_e166",
+        "source": "cv_170",
+        "sourceHandle": null,
+        "target": "cv_171"
+      },
+      {
+        "id": "cv_e167",
+        "source": "cv_171",
+        "sourceHandle": null,
+        "target": "cv_172"
+      },
+      {
+        "id": "cv_e168",
+        "source": "cv_172",
+        "sourceHandle": null,
+        "target": "cv_173"
+      },
+      {
+        "id": "cv_e169",
+        "source": "cv_173",
+        "sourceHandle": null,
+        "target": "cv_174"
+      },
+      {
+        "id": "cv_e170",
+        "source": "cv_174",
+        "sourceHandle": null,
+        "target": "cv_175"
+      },
+      {
+        "id": "cv_e171",
+        "source": "cv_175",
+        "sourceHandle": null,
+        "target": "cv_176"
+      },
+      {
+        "id": "cv_e172",
+        "source": "cv_176",
+        "sourceHandle": null,
+        "target": "cv_177"
+      },
+      {
+        "id": "cv_e173",
+        "source": "cv_177",
+        "sourceHandle": null,
+        "target": "cv_178"
+      },
+      {
+        "id": "cv_e174",
+        "source": "cv_178",
+        "sourceHandle": null,
+        "target": "cv_179"
+      },
+      {
+        "id": "cv_e175",
+        "source": "cv_179",
+        "sourceHandle": null,
+        "target": "cv_180"
+      },
+      {
+        "id": "cv_e176",
+        "source": "cv_180",
+        "sourceHandle": null,
+        "target": "cv_181"
+      },
+      {
+        "id": "cv_e177",
+        "source": "cv_181",
+        "sourceHandle": null,
+        "target": "cv_182"
+      },
+      {
+        "id": "cv_e178",
+        "source": "cv_182",
+        "sourceHandle": null,
+        "target": "cv_183"
+      },
+      {
+        "id": "cv_e179",
+        "source": "cv_183",
+        "sourceHandle": null,
+        "target": "cv_184"
+      },
+      {
+        "id": "cv_e180",
+        "source": "cv_184",
+        "sourceHandle": null,
+        "target": "cv_185"
+      },
+      {
+        "id": "cv_e181",
+        "source": "cv_185",
+        "sourceHandle": null,
+        "target": "cv_186"
+      },
+      {
+        "id": "cv_e182",
+        "source": "cv_186",
+        "sourceHandle": null,
+        "target": "cv_187"
+      },
+      {
+        "id": "cv_e183",
+        "source": "cv_187",
+        "sourceHandle": null,
+        "target": "cv_188"
+      },
+      {
+        "id": "cv_e184",
+        "source": "cv_188",
+        "sourceHandle": null,
+        "target": "cv_189"
+      },
+      {
+        "id": "cv_e185",
+        "source": "cv_189",
+        "sourceHandle": null,
+        "target": "cv_190"
+      },
+      {
+        "id": "cv_e186",
+        "source": "cv_190",
+        "sourceHandle": null,
+        "target": "cv_191"
+      },
+      {
+        "id": "cv_e187",
+        "source": "cv_191",
+        "sourceHandle": null,
+        "target": "cv_192"
+      },
+      {
+        "id": "cv_e188",
+        "source": "cv_192",
+        "sourceHandle": null,
+        "target": "cv_193"
+      },
+      {
+        "id": "cv_e189",
+        "source": "cv_193",
+        "sourceHandle": null,
+        "target": "cv_194"
+      },
+      {
+        "id": "cv_e190",
+        "source": "cv_194",
+        "sourceHandle": null,
+        "target": "cv_195"
+      },
+      {
+        "id": "cv_e191",
+        "source": "cv_195",
+        "sourceHandle": null,
+        "target": "cv_196"
+      },
+      {
+        "id": "cv_e192",
+        "source": "cv_196",
+        "sourceHandle": null,
+        "target": "cv_197"
+      },
+      {
+        "id": "cv_e193",
+        "source": "cv_197",
+        "sourceHandle": null,
+        "target": "cv_198"
+      },
+      {
+        "id": "cv_e194",
+        "source": "cv_198",
+        "sourceHandle": null,
+        "target": "cv_199"
+      },
+      {
+        "id": "cv_e195",
+        "source": "cv_199",
+        "sourceHandle": null,
+        "target": "cv_200"
+      },
+      {
+        "id": "cv_e196",
+        "source": "cv_200",
+        "sourceHandle": null,
+        "target": "cv_201"
+      },
+      {
+        "id": "cv_e197",
+        "source": "cv_201",
+        "sourceHandle": null,
+        "target": "cv_202"
+      },
+      {
+        "id": "cv_e198",
+        "source": "cv_93",
+        "sourceHandle": null,
+        "target": "cv_94"
+      },
+      {
+        "id": "cv_e199",
+        "source": "cv_204",
+        "sourceHandle": null,
+        "target": "cv_205"
+      },
+      {
+        "id": "cv_e200",
+        "source": "cv_205",
+        "sourceHandle": null,
+        "target": "cv_206"
+      },
+      {
+        "id": "cv_e201",
+        "source": "cv_206",
+        "sourceHandle": null,
+        "target": "cv_207"
+      },
+      {
+        "id": "cv_e202",
+        "source": "cv_207",
+        "sourceHandle": null,
+        "target": "cv_208"
+      },
+      {
+        "id": "cv_e203",
+        "source": "cv_208",
+        "sourceHandle": null,
+        "target": "cv_209"
+      },
+      {
+        "id": "cv_e204",
+        "source": "cv_209",
+        "sourceHandle": null,
+        "target": "cv_210"
+      },
+      {
+        "id": "cv_e205",
+        "source": "cv_210",
+        "sourceHandle": null,
+        "target": "cv_211"
+      },
+      {
+        "id": "cv_e206",
+        "source": "cv_211",
+        "sourceHandle": null,
+        "target": "cv_212"
+      },
+      {
+        "id": "cv_e207",
+        "source": "cv_212",
+        "sourceHandle": null,
+        "target": "cv_213"
+      },
+      {
+        "id": "cv_e208",
+        "source": "cv_213",
+        "sourceHandle": null,
+        "target": "cv_214"
+      },
+      {
+        "id": "cv_e209",
+        "source": "cv_214",
+        "sourceHandle": null,
+        "target": "cv_215"
+      },
+      {
+        "id": "cv_e210",
+        "source": "cv_215",
+        "sourceHandle": null,
+        "target": "cv_216"
+      },
+      {
+        "id": "cv_e211",
+        "source": "cv_218",
+        "sourceHandle": null,
+        "target": "cv_219"
+      },
+      {
+        "id": "cv_e212",
+        "source": "cv_219",
+        "sourceHandle": null,
+        "target": "cv_220"
+      },
+      {
+        "id": "cv_e213",
+        "source": "cv_220",
+        "sourceHandle": null,
+        "target": "cv_221"
+      },
+      {
+        "id": "cv_e214",
+        "source": "cv_221",
+        "sourceHandle": null,
+        "target": "cv_222"
+      },
+      {
+        "id": "cv_e215",
+        "source": "cv_217",
+        "sourceHandle": "true",
+        "target": "cv_218"
+      },
+      {
+        "id": "cv_e216",
+        "source": "cv_217",
+        "sourceHandle": "false",
+        "target": "cv_223"
+      },
+      {
+        "id": "cv_e217",
+        "source": "cv_216",
+        "sourceHandle": null,
+        "target": "cv_217"
+      },
+      {
+        "id": "cv_e218",
+        "source": "cv_203",
+        "sourceHandle": null,
+        "target": "cv_204"
+      },
+      {
+        "id": "cv_e219",
+        "source": "cv_225",
+        "sourceHandle": null,
+        "target": "cv_226"
+      },
+      {
+        "id": "cv_e220",
+        "source": "cv_226",
+        "sourceHandle": null,
+        "target": "cv_227"
+      },
+      {
+        "id": "cv_e221",
+        "source": "cv_227",
+        "sourceHandle": null,
+        "target": "cv_228"
+      },
+      {
+        "id": "cv_e222",
+        "source": "cv_228",
+        "sourceHandle": null,
+        "target": "cv_229"
+      },
+      {
+        "id": "cv_e223",
+        "source": "cv_229",
+        "sourceHandle": null,
+        "target": "cv_230"
+      },
+      {
+        "id": "cv_e224",
+        "source": "cv_230",
+        "sourceHandle": null,
+        "target": "cv_231"
+      },
+      {
+        "id": "cv_e225",
+        "source": "cv_231",
+        "sourceHandle": null,
+        "target": "cv_232"
+      },
+      {
+        "id": "cv_e226",
+        "source": "cv_232",
+        "sourceHandle": null,
+        "target": "cv_233"
+      },
+      {
+        "id": "cv_e227",
+        "source": "cv_233",
+        "sourceHandle": null,
+        "target": "cv_234"
+      },
+      {
+        "id": "cv_e228",
+        "source": "cv_234",
+        "sourceHandle": null,
+        "target": "cv_235"
+      },
+      {
+        "id": "cv_e229",
+        "source": "cv_235",
+        "sourceHandle": null,
+        "target": "cv_236"
+      },
+      {
+        "id": "cv_e230",
+        "source": "cv_236",
+        "sourceHandle": null,
+        "target": "cv_237"
+      },
+      {
+        "id": "cv_e231",
+        "source": "cv_237",
+        "sourceHandle": null,
+        "target": "cv_238"
+      },
+      {
+        "id": "cv_e232",
+        "source": "cv_238",
+        "sourceHandle": null,
+        "target": "cv_239"
+      },
+      {
+        "id": "cv_e233",
+        "source": "cv_239",
+        "sourceHandle": null,
+        "target": "cv_240"
+      },
+      {
+        "id": "cv_e234",
+        "source": "cv_240",
+        "sourceHandle": null,
+        "target": "cv_241"
+      },
+      {
+        "id": "cv_e235",
+        "source": "cv_241",
+        "sourceHandle": null,
+        "target": "cv_242"
+      },
+      {
+        "id": "cv_e236",
+        "source": "cv_242",
+        "sourceHandle": null,
+        "target": "cv_243"
+      },
+      {
+        "id": "cv_e237",
+        "source": "cv_243",
+        "sourceHandle": null,
+        "target": "cv_244"
+      },
+      {
+        "id": "cv_e238",
+        "source": "cv_244",
+        "sourceHandle": null,
+        "target": "cv_245"
+      },
+      {
+        "id": "cv_e239",
+        "source": "cv_245",
+        "sourceHandle": null,
+        "target": "cv_246"
+      },
+      {
+        "id": "cv_e240",
+        "source": "cv_246",
+        "sourceHandle": null,
+        "target": "cv_247"
+      },
+      {
+        "id": "cv_e241",
+        "source": "cv_247",
+        "sourceHandle": null,
+        "target": "cv_248"
+      },
+      {
+        "id": "cv_e242",
+        "source": "cv_248",
+        "sourceHandle": null,
+        "target": "cv_249"
+      },
+      {
+        "id": "cv_e243",
+        "source": "cv_249",
+        "sourceHandle": null,
+        "target": "cv_250"
+      },
+      {
+        "id": "cv_e244",
+        "source": "cv_250",
+        "sourceHandle": null,
+        "target": "cv_251"
+      },
+      {
+        "id": "cv_e245",
+        "source": "cv_251",
+        "sourceHandle": null,
+        "target": "cv_252"
+      },
+      {
+        "id": "cv_e246",
+        "source": "cv_252",
+        "sourceHandle": null,
+        "target": "cv_253"
+      },
+      {
+        "id": "cv_e247",
+        "source": "cv_253",
+        "sourceHandle": null,
+        "target": "cv_254"
+      },
+      {
+        "id": "cv_e248",
+        "source": "cv_254",
+        "sourceHandle": null,
+        "target": "cv_255"
+      },
+      {
+        "id": "cv_e249",
+        "source": "cv_255",
+        "sourceHandle": null,
+        "target": "cv_256"
+      },
+      {
+        "id": "cv_e250",
+        "source": "cv_256",
+        "sourceHandle": null,
+        "target": "cv_257"
+      },
+      {
+        "id": "cv_e251",
+        "source": "cv_257",
+        "sourceHandle": null,
+        "target": "cv_258"
+      },
+      {
+        "id": "cv_e252",
+        "source": "cv_258",
+        "sourceHandle": null,
+        "target": "cv_259"
+      },
+      {
+        "id": "cv_e253",
+        "source": "cv_259",
+        "sourceHandle": null,
+        "target": "cv_260"
+      },
+      {
+        "id": "cv_e254",
+        "source": "cv_260",
+        "sourceHandle": null,
+        "target": "cv_261"
+      },
+      {
+        "id": "cv_e255",
+        "source": "cv_261",
+        "sourceHandle": null,
+        "target": "cv_262"
+      },
+      {
+        "id": "cv_e256",
+        "source": "cv_262",
+        "sourceHandle": null,
+        "target": "cv_263"
+      },
+      {
+        "id": "cv_e257",
+        "source": "cv_263",
+        "sourceHandle": null,
+        "target": "cv_264"
+      },
+      {
+        "id": "cv_e258",
+        "source": "cv_264",
+        "sourceHandle": null,
+        "target": "cv_265"
+      },
+      {
+        "id": "cv_e259",
+        "source": "cv_265",
+        "sourceHandle": null,
+        "target": "cv_266"
+      },
+      {
+        "id": "cv_e260",
+        "source": "cv_266",
+        "sourceHandle": null,
+        "target": "cv_267"
+      },
+      {
+        "id": "cv_e261",
+        "source": "cv_267",
+        "sourceHandle": null,
+        "target": "cv_268"
+      },
+      {
+        "id": "cv_e262",
+        "source": "cv_268",
+        "sourceHandle": null,
+        "target": "cv_269"
+      },
+      {
+        "id": "cv_e263",
+        "source": "cv_269",
+        "sourceHandle": null,
+        "target": "cv_270"
+      },
+      {
+        "id": "cv_e264",
+        "source": "cv_270",
+        "sourceHandle": null,
+        "target": "cv_271"
+      },
+      {
+        "id": "cv_e265",
+        "source": "cv_271",
+        "sourceHandle": null,
+        "target": "cv_272"
+      },
+      {
+        "id": "cv_e266",
+        "source": "cv_272",
+        "sourceHandle": null,
+        "target": "cv_273"
+      },
+      {
+        "id": "cv_e267",
+        "source": "cv_273",
+        "sourceHandle": null,
+        "target": "cv_274"
+      },
+      {
+        "id": "cv_e268",
+        "source": "cv_274",
+        "sourceHandle": null,
+        "target": "cv_275"
+      },
+      {
+        "id": "cv_e269",
+        "source": "cv_275",
+        "sourceHandle": null,
+        "target": "cv_276"
+      },
+      {
+        "id": "cv_e270",
+        "source": "cv_276",
+        "sourceHandle": null,
+        "target": "cv_277"
+      },
+      {
+        "id": "cv_e271",
+        "source": "cv_277",
+        "sourceHandle": null,
+        "target": "cv_278"
+      },
+      {
+        "id": "cv_e272",
+        "source": "cv_278",
+        "sourceHandle": null,
+        "target": "cv_279"
+      },
+      {
+        "id": "cv_e273",
+        "source": "cv_279",
+        "sourceHandle": null,
+        "target": "cv_280"
+      },
+      {
+        "id": "cv_e274",
+        "source": "cv_280",
+        "sourceHandle": null,
+        "target": "cv_281"
+      },
+      {
+        "id": "cv_e275",
+        "source": "cv_281",
+        "sourceHandle": null,
+        "target": "cv_282"
+      },
+      {
+        "id": "cv_e276",
+        "source": "cv_282",
+        "sourceHandle": null,
+        "target": "cv_283"
+      },
+      {
+        "id": "cv_e277",
+        "source": "cv_283",
+        "sourceHandle": null,
+        "target": "cv_284"
+      },
+      {
+        "id": "cv_e278",
+        "source": "cv_284",
+        "sourceHandle": null,
+        "target": "cv_285"
+      },
+      {
+        "id": "cv_e279",
+        "source": "cv_285",
+        "sourceHandle": null,
+        "target": "cv_286"
+      },
+      {
+        "id": "cv_e280",
+        "source": "cv_286",
+        "sourceHandle": null,
+        "target": "cv_287"
+      },
+      {
+        "id": "cv_e281",
+        "source": "cv_287",
+        "sourceHandle": null,
+        "target": "cv_288"
+      },
+      {
+        "id": "cv_e282",
+        "source": "cv_288",
+        "sourceHandle": null,
+        "target": "cv_289"
+      },
+      {
+        "id": "cv_e283",
+        "source": "cv_289",
+        "sourceHandle": null,
+        "target": "cv_290"
+      },
+      {
+        "id": "cv_e284",
+        "source": "cv_224",
+        "sourceHandle": null,
+        "target": "cv_225"
+      },
+      {
+        "id": "cv_e285",
+        "source": "cv_292",
+        "sourceHandle": null,
+        "target": "cv_293"
+      },
+      {
+        "id": "cv_e286",
+        "source": "cv_293",
+        "sourceHandle": null,
+        "target": "cv_294"
+      },
+      {
+        "id": "cv_e287",
+        "source": "cv_294",
+        "sourceHandle": null,
+        "target": "cv_295"
+      },
+      {
+        "id": "cv_e288",
+        "source": "cv_295",
+        "sourceHandle": null,
+        "target": "cv_296"
+      },
+      {
+        "id": "cv_e289",
+        "source": "cv_296",
+        "sourceHandle": null,
+        "target": "cv_297"
+      },
+      {
+        "id": "cv_e290",
+        "source": "cv_297",
+        "sourceHandle": null,
+        "target": "cv_298"
+      },
+      {
+        "id": "cv_e291",
+        "source": "cv_298",
+        "sourceHandle": null,
+        "target": "cv_299"
+      },
+      {
+        "id": "cv_e292",
+        "source": "cv_299",
+        "sourceHandle": null,
+        "target": "cv_300"
+      },
+      {
+        "id": "cv_e293",
+        "source": "cv_300",
+        "sourceHandle": null,
+        "target": "cv_301"
+      },
+      {
+        "id": "cv_e294",
+        "source": "cv_291",
+        "sourceHandle": null,
+        "target": "cv_292"
+      },
+      {
+        "id": "cv_e295",
+        "source": "cv_303",
+        "sourceHandle": null,
+        "target": "cv_304"
+      },
+      {
+        "id": "cv_e296",
+        "source": "cv_304",
+        "sourceHandle": null,
+        "target": "cv_305"
+      },
+      {
+        "id": "cv_e297",
+        "source": "cv_305",
+        "sourceHandle": null,
+        "target": "cv_306"
+      },
+      {
+        "id": "cv_e298",
+        "source": "cv_306",
+        "sourceHandle": null,
+        "target": "cv_307"
+      },
+      {
+        "id": "cv_e299",
+        "source": "cv_307",
+        "sourceHandle": null,
+        "target": "cv_308"
+      },
+      {
+        "id": "cv_e300",
+        "source": "cv_302",
+        "sourceHandle": null,
+        "target": "cv_303"
+      }
+    ],
+    "warnings": [],
+    "labels": [
+      "chapter_tutorial_atl",
+      "tutorial_positions",
+      "_rn_c9_33",
+      "tutorial_atl",
+      "transform_properties",
+      "_rn_c9_216",
+      "_rn_n_cameraEffect_mwwbea42soq",
+      "_rn_n_characterAnim_mwwbepiijw4"
+    ],
+    "codeNodeCount": 153
+  },
+  "newCharacters": []
+}

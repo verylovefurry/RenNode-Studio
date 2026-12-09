@@ -2,9 +2,9 @@
 import type { ReleaseInfo } from '../release';
 
 export const RELEASE_SNAPSHOT: ReleaseInfo = {
-  "version": "1.1.0",
-  "file": "RenNodeStudio-Setup-1.1.0.exe",
-  "url": "https://github.com/verylovefurry/RenNode-Studio/releases/download/v1.1.0/RenNodeStudio-Setup-1.1.0.exe",
+  "version": "1.1.1",
+  "file": "RenNodeStudio-Setup-1.1.1.exe",
+  "url": "https://github.com/verylovefurry/RenNode-Studio/releases/download/v1.1.1/RenNodeStudio-Setup-1.1.1.exe",
   "size": 2602048,
-  "sha256": "F0ABCBA131100586A6B6B0915FC30DEF052BDFC61F34655E1E55DE20538B7255"
+  "sha256": "14AEB815527FB7F140FB7615670A07A2CB528245FB67945C08C078D433DC3E36"
 };

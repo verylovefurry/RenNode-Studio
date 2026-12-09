@@ -37,6 +37,12 @@ interface AuthCopy {
   labelIdentifier: string;
   labelUsername: string;
   labelNickname: string;
+  labelSignupNickname: string;
+  btnCheckNickname: string;
+  nicknameRequired: string;
+  nicknameCheckRequired: string;
+  nicknameAvailable: string;
+  nicknameTaken: string;
   btnSaveNickname: string;
   rowNickname: string;
   rowUsername: string;
@@ -108,6 +114,12 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelIdentifier: '아이디 또는 이메일',
     labelUsername: '아이디 (영문 소문자·숫자·_·-, 4~24자)',
     labelNickname: '닉네임 (선택, 최대 20자, 중복 불가)',
+    labelSignupNickname: '닉네임 (최대 20자, 중복 불가)',
+    btnCheckNickname: '중복 확인',
+    nicknameRequired: '닉네임을 입력해 주세요.',
+    nicknameCheckRequired: '닉네임 중복 확인을 해 주세요.',
+    nicknameAvailable: '사용할 수 있는 닉네임입니다.',
+    nicknameTaken: '이미 사용 중인 닉네임입니다.',
     btnSaveNickname: '닉네임 저장',
     rowNickname: '닉네임',
     rowUsername: '아이디',
@@ -177,6 +189,12 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelIdentifier: 'Username or email',
     labelUsername: 'Username (a-z, 0-9, _, -, 4–24 chars)',
     labelNickname: 'Nickname (optional, up to 20 chars, unique)',
+    labelSignupNickname: 'Nickname (up to 20 chars, unique)',
+    btnCheckNickname: 'Check',
+    nicknameRequired: 'Enter a nickname.',
+    nicknameCheckRequired: 'Check that the nickname is available first.',
+    nicknameAvailable: 'This nickname is available.',
+    nicknameTaken: 'This nickname is already taken.',
     btnSaveNickname: 'Save nickname',
     rowNickname: 'Nickname',
     rowUsername: 'User ID',
@@ -246,6 +264,12 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelIdentifier: 'ID またはメールアドレス',
     labelUsername: 'ID（英小文字・数字・_・-、4〜24文字）',
     labelNickname: 'ニックネーム（任意、最大20文字、重複不可）',
+    labelSignupNickname: 'ニックネーム（最大20文字、重複不可）',
+    btnCheckNickname: '重複確認',
+    nicknameRequired: 'ニックネームを入力してください。',
+    nicknameCheckRequired: 'ニックネームの重複確認をしてください。',
+    nicknameAvailable: 'このニックネームは使用できます。',
+    nicknameTaken: 'このニックネームは既に使われています。',
     btnSaveNickname: 'ニックネームを保存',
     rowNickname: 'ニックネーム',
     rowUsername: 'ID',
@@ -315,6 +339,12 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelIdentifier: '账号或邮箱',
     labelUsername: '账号（小写字母、数字、_、-，4~24位）',
     labelNickname: '昵称（可选，最多 20 字，不可重复）',
+    labelSignupNickname: '昵称（最多 20 字，不可重复）',
+    btnCheckNickname: '检查重复',
+    nicknameRequired: '请输入昵称。',
+    nicknameCheckRequired: '请先检查昵称是否重复。',
+    nicknameAvailable: '该昵称可以使用。',
+    nicknameTaken: '该昵称已被使用。',
     btnSaveNickname: '保存昵称',
     rowNickname: '昵称',
     rowUsername: '账号 ID',
@@ -384,6 +414,12 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelIdentifier: '帳號或電子郵件',
     labelUsername: '帳號（小寫英文、數字、_、-，4~24字）',
     labelNickname: '暱稱（選填，最多 20 字，不可重複）',
+    labelSignupNickname: '暱稱（最多 20 字，不可重複）',
+    btnCheckNickname: '檢查重複',
+    nicknameRequired: '請輸入暱稱。',
+    nicknameCheckRequired: '請先檢查暱稱是否重複。',
+    nicknameAvailable: '此暱稱可以使用。',
+    nicknameTaken: '此暱稱已被使用。',
     btnSaveNickname: '儲存暱稱',
     rowNickname: '暱稱',
     rowUsername: '帳號 ID',
@@ -695,6 +731,42 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
     } else if (view === 'register') {
       const form = el('form', 'auth-form');
       const userF = makeField('auth-reg-user', copy.labelUsername, 'text', { autocomplete: 'username', required: 'true', maxlength: '24' });
+      // Nickname: must pass the duplicate check, and editing it afterwards asks for a new check.
+      const nickRow = el('div', 'auth-inline-row');
+      const nickF = makeField('auth-reg-nick', copy.labelSignupNickname, 'text', { autocomplete: 'nickname', required: 'true', maxlength: '20' });
+      const nickCheckBtn = el('button', 'btn btn--quiet auth-inline-btn', copy.btnCheckNickname);
+      nickCheckBtn.type = 'button';
+      const normalizeNick = (v: string) => v.trim().replace(/\s+/g, ' ');
+      let checkedNickname: string | null = null;
+      nickF.input.addEventListener('input', () => {
+        checkedNickname = null;
+      });
+      nickCheckBtn.addEventListener('click', async () => {
+        const nickname = normalizeNick(nickF.input.value);
+        if (!nickname) {
+          setStatus(copy.nicknameRequired, 'error');
+          refreshNotice();
+          return;
+        }
+        nickCheckBtn.disabled = true;
+        setStatus('');
+        refreshNotice();
+        try {
+          const r = await apiJson<{ nickname: string; available: boolean }>('/api/auth/nickname/check', {
+            method: 'POST',
+            body: { nickname },
+          });
+          checkedNickname = r.available ? r.nickname : null;
+          setStatus(r.available ? copy.nicknameAvailable : copy.nicknameTaken, r.available ? 'success' : 'error');
+          refreshNotice();
+        } catch (err) {
+          setStatus(err instanceof Error ? err.message : copy.nicknameTaken, 'error');
+          refreshNotice();
+        } finally {
+          nickCheckBtn.disabled = false;
+        }
+      });
+      nickRow.append(nickF.wrap, nickCheckBtn);
       const emailRow = el('div', 'auth-inline-row');
       const emailF = makeField('auth-reg-email', copy.labelEmail, 'email', { autocomplete: 'email', required: 'true' });
       const sendCodeBtn = el('button', 'btn btn--quiet auth-inline-btn', copy.btnSendCode);
@@ -766,6 +838,12 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
           refreshNotice();
           return;
         }
+        if (!checkedNickname || checkedNickname !== normalizeNick(nickF.input.value)) {
+          setStatus(copy.nicknameCheckRequired, 'error');
+          refreshNotice();
+          nickF.input.focus();
+          return;
+        }
         submitBtn.disabled = true;
         setStatus('');
         refreshNotice();
@@ -778,6 +856,7 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
               code: codeF.input.value.trim(),
               password: pwF.input.value,
               clientType: 'web',
+              nickname: checkedNickname,
             },
           });
           currentUser = r.user;
@@ -786,13 +865,15 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
           updateNavAndPricing();
           renderDialog();
         } catch (err) {
+          // Someone took the nickname after the check: ask for a new one.
+          if (err instanceof Error && err.message === '이미 사용 중인 닉네임입니다.') checkedNickname = null;
           setStatus(err instanceof Error ? err.message : '회원가입에 실패했습니다.', 'error');
           refreshNotice();
           submitBtn.disabled = false;
         }
       });
 
-      form.append(userF.wrap, emailRow, codeF.wrap, pwF.wrap, pw2F.wrap, consentWrap, submitBtn);
+      form.append(userF.wrap, nickRow, emailRow, codeF.wrap, pwF.wrap, pw2F.wrap, consentWrap, submitBtn);
       body.appendChild(form);
     } else if (view === 'find-id') {
       const form = el('form', 'auth-form');

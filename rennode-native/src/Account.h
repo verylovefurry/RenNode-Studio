@@ -54,6 +54,7 @@ struct AccountApiResult {
   std::wstring message;
   AccountState state;
   bool stateUpdated = false;
+  std::string nickname;  // nickname check: the server's normalized form of the checked nickname
 };
 
 // Base URL of the RenNode account API (default: https://rennode.com; overridable via studio-config.json "apiBaseUrl").
@@ -77,7 +78,9 @@ AccountApiResult AccountSendCode(const std::wstring& baseUrl, const std::string&
                                  const std::string& purpose, const std::string& username = "");
 AccountApiResult AccountRegister(const std::wstring& baseUrl, const std::string& username,
                                  const std::string& email, const std::string& password,
-                                 const std::string& code);
+                                 const std::string& code, const std::string& nickname);
+// Asks whether a nickname is free before signing up. ok is true only when it is available.
+AccountApiResult AccountCheckNickname(const std::wstring& baseUrl, const std::string& nickname);
 AccountApiResult AccountLogin(const std::wstring& baseUrl, const std::string& identifier,
                               const std::string& password);
 AccountApiResult AccountLogout(const std::wstring& baseUrl, const std::string& token);

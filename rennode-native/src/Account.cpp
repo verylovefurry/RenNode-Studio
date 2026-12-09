@@ -328,13 +328,14 @@ AccountApiResult AccountSendCode(const std::wstring& baseUrl, const std::string&
 
 AccountApiResult AccountRegister(const std::wstring& baseUrl, const std::string& username,
                                  const std::string& email, const std::string& password,
-                                 const std::string& code) {
+                                 const std::string& code, const std::string& nickname) {
   AccountApiResult r;
   Json body = Json::Object();
   body.set("username", Json::String(username));
   body.set("email", Json::String(email));
   body.set("password", Json::String(password));
   body.set("code", Json::String(code));
+  body.set("nickname", Json::String(nickname));
   body.set("clientType", Json::String("app"));
   body.set("deviceName", Json::String(DeviceComputerName()));
 
@@ -354,6 +355,29 @@ AccountApiResult AccountRegister(const std::wstring& baseUrl, const std::string&
     } else {
       r.message = tx("서버 응답 형식이 올바르지 않습니다.");
     }
+  } else {
+    r.message = ExtractServerError(resp, r.httpStatus);
+  }
+  return r;
+}
+
+AccountApiResult AccountCheckNickname(const std::wstring& baseUrl, const std::string& nickname) {
+  AccountApiResult r;
+  Json body = Json::Object();
+  body.set("nickname", Json::String(nickname));
+  std::string resp;
+  std::wstring netErr;
+  if (!HttpJsonRequest(L"POST", baseUrl + L"/api/auth/nickname/check", body.Dump(-1), "", r.httpStatus, resp, netErr)) {
+    r.message = netErr;
+    return r;
+  }
+  Json j;
+  if (r.httpStatus == 404) {
+    r.message = tx("서버가 아직 닉네임 중복 확인을 지원하지 않습니다. 잠시 후 다시 시도해 주세요.");
+  } else if (r.httpStatus >= 200 && r.httpStatus < 300 && Json::Parse(resp, j) && j.isObject()) {
+    r.ok = j["available"].asBool(false);
+    r.nickname = j["nickname"].str();
+    r.message = r.ok ? tx("사용할 수 있는 닉네임입니다.") : tx("이미 사용 중인 닉네임입니다.");
   } else {
     r.message = ExtractServerError(resp, r.httpStatus);
   }

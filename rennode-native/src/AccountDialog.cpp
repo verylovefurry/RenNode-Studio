@@ -18,6 +18,30 @@ std::string TrimNarrow(const std::wstring& w) {
   return s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1);
 }
 
+// Same as the server: trim, and collapse runs of whitespace into one space.
+std::wstring NormalizeNickname(const std::wstring& in) {
+  std::wstring out;
+  bool space = false;
+  for (wchar_t c : in) {
+    if (iswspace(c)) {
+      space = !out.empty();
+      continue;
+    }
+    if (space) out += L' ';
+    space = false;
+    out += c;
+  }
+  return out;
+}
+
+// A surrogate pair counts as one character, like the server's code-point length.
+size_t CountCodePoints(const std::wstring& s) {
+  size_t n = 0;
+  for (wchar_t c : s)
+    if (c < 0xDC00 || c > 0xDFFF) ++n;
+  return n;
+}
+
 std::string LowerAscii(std::string s) {
   for (char& c : s) {
     if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
@@ -246,6 +270,37 @@ void AccountDialog::paintBody() {
     RectF rUser = field(tx("아이디 (영문 소문자·숫자·_·-, 4~24자)"), kInputH);
     textInput("acc:reg_user", rUser, username_, [this](const std::wstring& s) { username_ = s; }, true, nullptr, L"my_id");
 
+    // Nickname + duplicate check on one row; editing the nickname afterwards asks for a new check.
+    label(take(18), tx("닉네임 (최대 20자, 중복 불가)"));
+    y_ += 6;
+    RectF nickRow = take(kInputH);
+    gap();
+    float checkW = 104.0f;
+    RectF nickBox{nickRow.x, nickRow.y, std::max(100.0f, nickRow.w - checkW - 8.0f), kInputH};
+    RectF checkBtn{nickBox.right() + 8.0f, nickRow.y, checkW, kInputH};
+    textInput("acc:reg_nick", nickBox, regNickname_, [this](const std::wstring& s) {
+      regNickname_ = s.size() > 40 ? s.substr(0, 40) : s;
+      if (NormalizeNickname(regNickname_) != checkedNickname_) checkedNickname_.clear();
+    }, false, nullptr, tx("닉네임 입력"));
+    bool nickOk = !checkedNickname_.empty() && NormalizeNickname(regNickname_) == checkedNickname_;
+    button(checkBtn, nickOk ? tx("확인 완료") : tx("중복 확인"), nickOk ? Btn::Ghost : Btn::Apricot, !busy_, [this] {
+      std::wstring nick = NormalizeNickname(regNickname_);
+      if (nick.empty()) {
+        setStatus(tx("닉네임을 입력해 주세요."), true);
+        return;
+      }
+      if (CountCodePoints(nick) > 20) {
+        setStatus(tx("닉네임은 최대 20자까지 입력할 수 있습니다."), true);
+        return;
+      }
+      std::string n = Narrow(nick);
+      runAsync([n](const std::wstring& base) { return AccountCheckNickname(base, n); },
+               [this, nick](const AccountApiResult& res) {
+                 // Keep the result only if the field still holds what was checked.
+                 checkedNickname_ = res.ok && NormalizeNickname(regNickname_) == nick ? (res.nickname.empty() ? nick : Widen(res.nickname)) : L"";
+               });
+    }, nickOk ? Glyph::Check : Glyph::User, false, 12.5f);
+
     // Email + send code button on one row
     label(take(18), tx("이메일 주소"));
     y_ += 6;
@@ -286,13 +341,22 @@ void AccountDialog::paintBody() {
         setStatus(tx("비밀번호 확인이 일치하지 않습니다."), true);
         return;
       }
+      if (checkedNickname_.empty() || NormalizeNickname(regNickname_) != checkedNickname_) {
+        setStatus(tx("닉네임 중복 확인을 해 주세요."), true);
+        return;
+      }
+      std::string nick = Narrow(checkedNickname_);
       runAsync(
-          [u, em, pw, cd](const std::wstring& base) { return AccountRegister(base, u, em, pw, cd); },
+          [u, em, pw, cd, nick](const std::wstring& base) { return AccountRegister(base, u, em, pw, cd, nick); },
           [this](const AccountApiResult& res) {
+            if (!res.ok && res.httpStatus == 409 && res.message == L"이미 사용 중인 닉네임입니다.") checkedNickname_.clear();
             if (res.ok) {
               password_.clear();
               password2_.clear();
               code_.clear();
+              regNickname_.clear();
+              checkedNickname_.clear();
+              if (h_.account) nickname_ = Widen(h_.account->nickname);
               view_ = View::Account;
               if (h_.toast) h_.toast(tx("회원가입이 완료되었습니다."));
             }
@@ -466,7 +530,7 @@ void AccountDialog::paintBody() {
     RectF nickBox{ncols[0].x, ncols[0].y, ncols[0].w - 112, ncols[0].h};
     RectF nickBtn{ncols[0].right() - 104, ncols[0].y, 104, ncols[0].h};
     textInput("acc:nickname", nickBox, nickname_, [this](const std::wstring& s) { nickname_ = s.size() > 40 ? s.substr(0, 40) : s; },
-              false, nullptr, L"Minong");
+              false, nullptr, tx("닉네임 입력"));
     button(nickBtn, tx("닉네임 저장"), Btn::Ghost, !busy_, [this] {
       std::wstring trimmed = nickname_;
       while (!trimmed.empty() && iswspace(trimmed.back())) trimmed.pop_back();

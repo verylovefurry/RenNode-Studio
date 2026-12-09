@@ -55,13 +55,17 @@ const ResetPasswordSchema = z.object({
 });
 
 // Display nickname: 1-20 characters (code points), no control/format characters, no surrounding spaces.
-const NicknameSchema = z.object({
-  nickname: z
-    .string()
-    .transform((v) => v.trim().replace(/\s+/g, ' '))
-    .refine((v) => [...v].length <= 20, '닉네임은 최대 20자까지 입력할 수 있습니다.')
-    .refine((v) => !/[\p{C}]/u.test(v), '닉네임에 사용할 수 없는 문자가 포함되어 있습니다.'),
-});
+const NicknameValue = z
+  .string()
+  .transform((v) => v.trim().replace(/\s+/g, ' '))
+  .refine((v) => [...v].length <= 20, '닉네임은 최대 20자까지 입력할 수 있습니다.')
+  .refine((v) => !/[\p{C}]/u.test(v), '닉네임에 사용할 수 없는 문자가 포함되어 있습니다.');
+const RequiredNickname = NicknameValue.refine((v) => v.length > 0, '닉네임을 입력해 주세요.');
+
+const NicknameSchema = z.object({ nickname: NicknameValue });
+const NicknameCheckSchema = z.object({ nickname: RequiredNickname });
+// Signup nickname: required by current clients; v1.1.2 and older apps send none and set it later.
+const RegisterWithNicknameSchema = RegisterSchema.extend({ nickname: RequiredNickname.optional() });
 
 const ChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, '현재 비밀번호를 입력해 주세요.').max(128),
@@ -156,6 +160,33 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
     return { rawToken, expiresAt };
   }
 
+  // A nickname is taken when another account holds it (case-insensitively) or it is the operator's reserved one.
+  async function isNicknameTaken(nickname, exceptUserId = null) {
+    if (cfg.ownerNickname && nickname.toLowerCase() === cfg.ownerNickname.toLowerCase()) {
+      const owner = exceptUserId ? await pool.query('SELECT username FROM users WHERE id = $1', [exceptUserId]) : { rows: [] };
+      if ((owner.rows[0]?.username || '').toLowerCase() !== (cfg.ownerUsername || '').toLowerCase()) return true;
+    }
+    const res = await pool.query('SELECT id FROM users WHERE LOWER(nickname) = LOWER($1) LIMIT 1', [nickname]);
+    return res.rows.length > 0 && Number(res.rows[0].id) !== Number(exceptUserId);
+  }
+
+  // 0. 닉네임 중복 확인 (회원가입 전에도 사용)
+  router.post('/nickname/check', loginLimiter, async (req, res, next) => {
+    try {
+      const data = parseBody(NicknameCheckSchema, req.body, res);
+      if (!data) return;
+      const taken = await isNicknameTaken(data.nickname);
+      return res.json({
+        ok: true,
+        nickname: data.nickname,
+        available: !taken,
+        message: taken ? '이미 사용 중인 닉네임입니다.' : '사용할 수 있는 닉네임입니다.',
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   // 1. 이메일 인증번호 발송 (회원가입 / 비밀번호 찾기)
   router.post('/send-code', emailLimiter, async (req, res, next) => {
     try {
@@ -229,7 +260,7 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
   // 2. 회원가입 (인증번호 검증 후 계정 생성 + 로그인)
   router.post('/register', loginLimiter, async (req, res, next) => {
     try {
-      const data = parseBody(RegisterSchema, req.body, res);
+      const data = parseBody(RegisterWithNicknameSchema, req.body, res);
       if (!data) return;
 
       const ip = getClientIp(req);
@@ -241,6 +272,10 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       if (dupEmail.rows.length > 0) {
         return res.status(409).json({ error: '이미 가입된 이메일 주소입니다.', code: 'EMAIL_EXISTS' });
       }
+      const nickname = data.nickname || null;
+      if (nickname && (await isNicknameTaken(nickname))) {
+        return res.status(409).json({ error: '이미 사용 중인 닉네임입니다.', code: 'NICKNAME_EXISTS' });
+      }
 
       const verified = await verifyAndConsumeCode(data.email, 'signup', data.code);
       if (!verified.ok) {
@@ -251,10 +286,10 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       const role = resolveEffectiveRole({ email: data.email, role: 'user' }, cfg);
 
       const ins = await pool.query(
-        `INSERT INTO users (username, email, password_hash, email_verified, role, plan_code, last_login_at)
-         VALUES ($1, $2, $3, TRUE, $4, 'free', NOW())
+        `INSERT INTO users (username, email, password_hash, email_verified, role, plan_code, last_login_at, nickname)
+         VALUES ($1, $2, $3, TRUE, $4, 'free', NOW(), $5)
          RETURNING id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname`,
-        [data.username, data.email, passwordHash, role],
+        [data.username, data.email, passwordHash, role, nickname],
       );
       const user = ins.rows[0];
       const { rawToken } = await createSessionForUser(user, {
@@ -263,7 +298,7 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
         req,
       });
 
-      await writeAudit(pool, { userId: user.id, event: 'signup', ip, detail: { clientType: data.clientType } });
+      await writeAudit(pool, { userId: user.id, event: 'signup', ip, detail: { clientType: data.clientType, nickname } });
 
       const profile = buildUserProfile(user, null, cfg);
       if (data.clientType === 'web') {
@@ -273,6 +308,9 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       return res.status(201).json({ ok: true, user: profile, token: rawToken });
     } catch (err) {
       if (err && err.code === '23505') {
+        if (String(err.constraint || err.message || '').includes('nickname')) {
+          return res.status(409).json({ error: '이미 사용 중인 닉네임입니다.', code: 'NICKNAME_EXISTS' });
+        }
         return res.status(409).json({ error: '이미 사용 중인 아이디 또는 이메일입니다.', code: 'DUPLICATE_USER' });
       }
       return next(err);
@@ -475,6 +513,9 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
         return res.status(400).json({ error: parsed.error.issues[0]?.message || '닉네임 형식이 올바르지 않습니다.', code: 'VALIDATION_ERROR' });
       }
       const nickname = parsed.data.nickname || null;
+      if (nickname && (await isNicknameTaken(nickname, req.user.id))) {
+        return res.status(409).json({ error: '이미 사용 중인 닉네임입니다.', code: 'NICKNAME_EXISTS' });
+      }
       try {
         await pool.query('UPDATE users SET nickname = $2, updated_at = NOW() WHERE id = $1', [req.user.id, nickname]);
       } catch (err) {

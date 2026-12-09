@@ -118,6 +118,16 @@ function createMockPool() {
       return { rows: u ? [{ id: u.id, username: u.username, email: u.email }] : [] };
     }
 
+    if (q.startsWith('SELECT id FROM users WHERE LOWER(nickname) = LOWER($1)')) {
+      const u = users.find((x) => (x.nickname || '').toLowerCase() === String(params[0]).toLowerCase());
+      return { rows: u ? [{ id: u.id }] : [] };
+    }
+
+    if (q.startsWith('SELECT username FROM users WHERE id = $1')) {
+      const u = users.find((x) => x.id === Number(params[0]));
+      return { rows: u ? [{ username: u.username }] : [] };
+    }
+
     if (q.startsWith('INSERT INTO users')) {
       const row = {
         id: seq++,
@@ -133,7 +143,13 @@ function createMockPool() {
         created_at: new Date(),
         updated_at: new Date(),
         last_login_at: new Date(),
+        nickname: params[4] ?? null,
       };
+      if (row.nickname && users.some((x) => (x.nickname || '').toLowerCase() === row.nickname.toLowerCase())) {
+        const err = new Error('duplicate key value violates unique constraint "idx_users_nickname_lower"');
+        err.code = '23505';
+        throw err;
+      }
       users.push(row);
       return { rows: [row] };
     }
@@ -433,6 +449,70 @@ describe('RenNode Studio Auth, Brevo Mail & License API', () => {
     assert.equal(body.code, 'CSRF_FORBIDDEN');
   });
 
+  it('checks nickname availability before signup and rejects taken or reserved nicknames', async () => {
+    const check = async (nickname) => {
+      const r = await fetch(`${baseUrl}/api/auth/nickname/check`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-rennode-client': 'desktop' },
+        body: JSON.stringify({ nickname }),
+      });
+      return { status: r.status, json: await r.json() };
+    };
+    const free = await check('  Fresh   Name ');
+    assert.equal(free.status, 200);
+    assert.equal(free.json.available, true);
+    assert.equal(free.json.nickname, 'Fresh Name');
+    // The operator's nickname is reserved for every other account, in any letter case.
+    const reserved = await check('minong');
+    assert.equal(reserved.json.available, false);
+    const empty = await check('   ');
+    assert.equal(empty.status, 400);
+    const long = await check('가'.repeat(21));
+    assert.equal(long.status, 400);
+
+    // Signing up with a nickname another account holds is refused before the email code is used.
+    await fetch(`${baseUrl}/api/auth/send-code`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'nick-a@example.com', purpose: 'signup' }),
+    });
+    const mailA = sentEmails.filter((m) => m.type === 'code' && m.purpose === 'signup').at(-1);
+    const regA = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-rennode-client': 'desktop' },
+      body: JSON.stringify({ username: 'nick_a', email: 'nick-a@example.com', password: 'Password123!', code: mailA.code, clientType: 'app', nickname: 'Taken Name' }),
+    });
+    assert.equal(regA.status, 201);
+    assert.equal((await check('taken name')).json.available, false);
+
+    await fetch(`${baseUrl}/api/auth/send-code`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'nick-b@example.com', purpose: 'signup' }),
+    });
+    const mailB = sentEmails.filter((m) => m.type === 'code' && m.purpose === 'signup').at(-1);
+    const regB = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-rennode-client': 'desktop' },
+      body: JSON.stringify({ username: 'nick_b', email: 'nick-b@example.com', password: 'Password123!', code: mailB.code, clientType: 'app', nickname: 'TAKEN name' }),
+    });
+    assert.equal(regB.status, 409);
+    assert.equal((await regB.json()).code, 'NICKNAME_EXISTS');
+    const regReserved = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-rennode-client': 'desktop' },
+      body: JSON.stringify({ username: 'nick_b', email: 'nick-b@example.com', password: 'Password123!', code: mailB.code, clientType: 'app', nickname: 'Minong' }),
+    });
+    assert.equal(regReserved.status, 409);
+    // The code was not consumed by the refused attempts, so the same signup succeeds with a free nickname.
+    const regOk = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-rennode-client': 'desktop' },
+      body: JSON.stringify({ username: 'nick_b', email: 'nick-b@example.com', password: 'Password123!', code: mailB.code, clientType: 'app', nickname: 'Other Name' }),
+    });
+    assert.equal(regOk.status, 201);
+  });
+
   it('completes full signup (email code) -> login -> find-id -> reset-password -> change-password -> license grant & ECDSA verify', async () => {
     // 1. Send signup code
     const codeRes = await fetch(`${baseUrl}/api/auth/send-code`, {
@@ -441,7 +521,7 @@ describe('RenNode Studio Auth, Brevo Mail & License API', () => {
       body: JSON.stringify({ email: 'tester@example.com', purpose: 'signup' }),
     });
     assert.equal(codeRes.status, 200);
-    const signupMail = sentEmails.find((m) => m.type === 'code' && m.purpose === 'signup');
+    const signupMail = sentEmails.filter((m) => m.type === 'code' && m.purpose === 'signup').at(-1);
     assert.ok(signupMail && /^\d{6}$/.test(signupMail.code));
 
     // 2. Register as desktop app (gets Bearer token)
@@ -455,11 +535,13 @@ describe('RenNode Studio Auth, Brevo Mail & License API', () => {
         code: signupMail.code,
         clientType: 'app',
         deviceName: 'Win11-PC',
+        nickname: '  Tester   One ',
       }),
     });
     assert.equal(regRes.status, 201);
     const regBody = await regRes.json();
     assert.equal(regBody.user.username, 'minong_dev');
+    assert.equal(regBody.user.nickname, 'Tester One');
     assert.equal(regBody.user.planCode, 'free');
     assert.equal(regBody.user.maskedEmail, 'te****@example.com');
     assert.ok(regBody.token);

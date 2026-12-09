@@ -2154,7 +2154,8 @@ void MainWindow::paint() {
   } else if (tab_ == Tab::Settings && doc_.isOpen()) {
     vars_.paint({0, theme::headerHeight, width_, height_ - theme::headerHeight}, mouseX_, mouseY_);
   } else {
-    editor_.end();
+    // No tab editor exists without a project, but a dialog's field (login, new project) does: keep it.
+    if (!modal()) editor_.end();
     paintPlaceholder();
   }
   paintHeader();

@@ -76,6 +76,16 @@ function createCollabMockPool() {
       return { rows: u ? [{ id: u.id, username: u.username, nickname: u.nickname || null }] : [] };
     }
 
+    if (q.startsWith('SELECT id FROM users WHERE LOWER(nickname) = LOWER($1)')) {
+      const u = users.find((x) => (x.nickname || '').toLowerCase() === String(params[0]).toLowerCase());
+      return { rows: u ? [{ id: u.id }] : [] };
+    }
+
+    if (q.startsWith('SELECT username FROM users WHERE id = $1')) {
+      const u = users.find((x) => x.id === Number(params[0]));
+      return { rows: u ? [{ username: u.username }] : [] };
+    }
+
     if (q.startsWith('UPDATE users SET nickname = $2')) {
       const nick = params[1];
       if (nick && users.some((x) => x.id !== Number(params[0]) && (x.nickname || '').toLowerCase() === nick.toLowerCase())) {

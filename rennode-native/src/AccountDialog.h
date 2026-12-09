@@ -43,6 +43,8 @@ class AccountDialog : public ModalDialog {
   std::wstring curPassword_;
   std::wstring newPassword_;
   std::wstring nickname_;
+  std::wstring regNickname_;      // signup nickname field
+  std::wstring checkedNickname_;  // the nickname that passed the duplicate check (empty = not checked)
 
   // Cloud subscription usage, loaded in the background each time the account view opens.
   bool cloudLoading_ = false;

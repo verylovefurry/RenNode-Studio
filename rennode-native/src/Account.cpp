@@ -25,7 +25,7 @@ constexpr uint8_t kLicensePubKeyP256[64] = {
     0x9d, 0x92, 0x86, 0xeb, 0x78, 0xf7, 0xec, 0xe8, 0x73, 0x17, 0x0f, 0x75, 0x5d, 0xc4, 0xf8, 0xa5,
 };
 
-constexpr wchar_t kDefaultApiBase[] = L"https://rennode.duckdns.org";
+constexpr wchar_t kDefaultApiBase[] = L"https://rennode.com";
 
 int64_t CurrentUtcSec() {
   using namespace std::chrono;

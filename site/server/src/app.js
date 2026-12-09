@@ -66,6 +66,13 @@ export function createApp({ pool, cfg, mailer, storage = null, collabHub = null,
     res.status(404).json({ error: '요청한 API를 찾을 수 없습니다.', code: 'NOT_FOUND' });
   });
 
+  // Web pages requested on a former hostname move permanently to the primary domain.
+  const legacyHosts = cfg.legacyHosts ?? new Set();
+  app.use((req, res, next) => {
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || !legacyHosts.has(req.hostname)) return next();
+    return res.redirect(301, `${cfg.appOrigin}${req.originalUrl}`);
+  });
+
   // Static site hosting with safeResolveUnder + malformed percent-encoding 400 handling
   const staticRoot = path.resolve(cfg.staticDir);
   app.get('*', (req, res, next) => {

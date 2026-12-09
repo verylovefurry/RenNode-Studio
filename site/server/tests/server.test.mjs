@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -335,7 +336,8 @@ describe('RenNode Studio Auth, Brevo Mail & License API', () => {
     cfg = loadConfig({
       NODE_ENV: 'test',
       PORT: '0',
-      APP_ORIGIN: 'https://rennode.duckdns.org',
+      APP_ORIGIN: 'https://rennode.com',
+      LEGACY_HOSTS: 'rennode.duckdns.org',
       SESSION_SECRET: 's'.repeat(64),
       CODE_HMAC_SECRET: 'c'.repeat(64),
       ADMIN_EMAILS: 'admin@example.com',
@@ -387,6 +389,27 @@ describe('RenNode Studio Auth, Brevo Mail & License API', () => {
 
     const bad = await fetch(`${baseUrl}/%E0%A4%A`);
     assert.equal(bad.status, 400);
+  });
+
+  it('redirects web pages on the legacy host but keeps its API answering', async () => {
+    const get = (p) =>
+      new Promise((resolve, reject) => {
+        const u = new URL(p, baseUrl);
+        const r = http.request(
+          { hostname: u.hostname, port: u.port, path: u.pathname + u.search, headers: { Host: 'rennode.duckdns.org' } },
+          (res) => {
+            res.resume();
+            resolve(res);
+          },
+        );
+        r.on('error', reject);
+        r.end();
+      });
+    const page = await get('/terms.html?lang=en');
+    assert.equal(page.statusCode, 301);
+    assert.equal(page.headers.location, 'https://rennode.com/terms.html?lang=en');
+    assert.equal((await get('/api/auth/me')).statusCode, 401);
+    assert.equal((await get('/healthz')).statusCode, 200);
   });
 
   it('unauthenticated /api/auth/me returns 401 with no-store header', async () => {

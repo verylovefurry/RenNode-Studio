@@ -54,7 +54,7 @@ struct AccountApiResult {
   bool stateUpdated = false;
 };
 
-// Base URL of the RenNode account API (default: https://rennode.duckdns.org; overridable via studio-config.json "apiBaseUrl").
+// Base URL of the RenNode account API (default: https://rennode.com; overridable via studio-config.json "apiBaseUrl").
 std::wstring ResolveApiBaseUrl(const AppPaths& paths);
 
 // Cryptographically verifies an ECDSA P-256 (SHA-256, IEEE-P1363 64-byte signature) licenseCert token

@@ -12,7 +12,14 @@ export function loadConfig(env = process.env) {
   const isProd = env.NODE_ENV === 'production';
   const port = Number.parseInt(env.PORT || '8080', 10);
   const host = env.HOST || '0.0.0.0';
-  const appOrigin = (env.APP_ORIGIN || 'https://rennode.duckdns.org').replace(/\/+$/, '');
+  const appOrigin = (env.APP_ORIGIN || 'https://rennode.com').replace(/\/+$/, '');
+  // Former site hostnames: web pages 301 to appOrigin, while /api and /ws keep answering for older app builds.
+  const legacyHosts = new Set(
+    (env.LEGACY_HOSTS ?? 'rennode.duckdns.org')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
   const databaseUrl = env.DATABASE_URL || '';
   const sessionSecret = env.SESSION_SECRET || '';
   const codeHmacSecret = env.CODE_HMAC_SECRET || sessionSecret;
@@ -51,6 +58,7 @@ export function loadConfig(env = process.env) {
     port: Number.isFinite(port) && port > 0 ? port : 8080,
     host,
     appOrigin,
+    legacyHosts,
     databaseUrl,
     sessionSecret: sessionSecret || 'dev-only-session-secret-not-for-production-use',
     codeHmacSecret: codeHmacSecret || 'dev-only-code-secret-not-for-production-use',

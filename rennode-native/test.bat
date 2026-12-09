@@ -24,6 +24,7 @@ cl %CL_OPTS% /Febuild\tests\doctor_fonts_test.exe tests\doctor_fonts_test.cpp sr
 cl %CL_OPTS% /Febuild\tests\color_picker_test.exe tests\color_picker_test.cpp || exit /b 1
 cl %CL_OPTS% /Febuild\tests\watermark_test.exe tests\watermark_test.cpp src\Watermark.cpp src\Exporter.cpp src\SystemMessages.cpp src\Sdk.cpp src\App.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\Zip.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib bcrypt.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\plugin_manifest_test.exe tests\plugin_manifest_test.cpp src\PluginManifest.cpp src\GuiModel.cpp src\NodeDefaults.cpp src\RenpyCompiler.cpp src\Project.cpp src\ProjectDefaults.cpp src\App.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
+cl %CL_OPTS% /Febuild\tests\stage_sim_test.exe tests\stage_sim_test.cpp src\StageSim.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\App.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\updater_test.exe tests\updater_test.cpp src\Updater.cpp src\Net.cpp src\Sdk.cpp src\App.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\account_test.exe tests\account_test.cpp src\Account.cpp src\Net.cpp src\Exporter.cpp src\SystemMessages.cpp src\Watermark.cpp src\Sdk.cpp src\App.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\Zip.cpp src\Js.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib crypt32.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\collab_test.exe tests\collab_test.cpp src\CollabClient.cpp src\Account.cpp src\Net.cpp src\Sdk.cpp src\App.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib crypt32.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
@@ -58,6 +59,8 @@ echo == Forensic Watermark and Tamper Detection
 build\tests\watermark_test.exe || set FAILED=1
 echo == Plugin Manifest, Nodes and GUI Layers
 build\tests\plugin_manifest_test.exe || set FAILED=1
+echo == Stage Preview Replay ^& Character Placement
+build\tests\stage_sim_test.exe || set FAILED=1
 echo == GitHub Auto-Updater
 build\tests\updater_test.exe || set FAILED=1
 echo == Account, ECDSA License ^& Watermark Gating

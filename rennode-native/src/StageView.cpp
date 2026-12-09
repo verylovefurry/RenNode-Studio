@@ -22,123 +22,16 @@ constexpr float kBarH = 34.0f;
 std::wstring W(const std::string& s) { return Widen(s); }
 std::string N(const std::wstring& s) { return Narrow(s); }
 
-struct PosPreset {
-  const char* id;
-  const char* label;
-  double xalign;
-  double yalign;
-};
-
-const PosPreset kPosPresets[] = {
-    {"left1", "좌측1", 0.10, 1.0},  {"left2", "좌측2", 0.24, 1.0},  {"left3", "좌측3", 0.37, 1.0},
-    {"center", "중앙", 0.50, 1.0},  {"right1", "우측1", 0.63, 1.0}, {"right2", "우측2", 0.76, 1.0},
-    {"right3", "우측3", 0.90, 1.0},
-};
-
-bool LookupPreset(const std::string& id, double& x, double& y) {
-  for (const auto& p : kPosPresets) {
-    if (id == p.id) {
-      x = p.xalign;
-      y = p.yalign;
-      return true;
-    }
-  }
-  return false;
-}
-
-bool LookupRawAt(const std::string& raw, double& x, double& y) {
-  static const std::pair<const char*, std::pair<double, double>> kRaw[] = {
-      {"left", {0.0, 1.0}},          {"right", {1.0, 1.0}},          {"center", {0.5, 1.0}},
-      {"truecenter", {0.5, 0.5}},    {"topleft", {0.0, 0.0}},        {"top", {0.5, 0.0}},
-      {"topright", {1.0, 0.0}},      {"offscreenleft", {-0.3, 1.0}}, {"offscreenright", {1.3, 1.0}},
-  };
-  size_t a = raw.find_first_not_of(" \t\r\n");
-  if (a == std::string::npos) return false;
-  size_t b = raw.find_last_not_of(" \t\r\n");
-  std::string t = raw.substr(a, b - a + 1);
-  for (const auto& kv : kRaw) {
-    if (t == kv.first) {
-      x = kv.second.first;
-      y = kv.second.second;
-      return true;
-    }
-  }
-  return false;
-}
+using stagesim::EvalCondition;
+using stagesim::kPositionPresets;
+using stagesim::NextTargetOf;
 
 double NumOr(const Json& j, double fallback) {
   if (j.isNumber()) return j.asNumber();
   return fallback;
 }
 
-bool BoolVal(const Json& j) {
-  switch (j.type()) {
-    case Json::Type::Bool: return j.asBool();
-    case Json::Type::Number: return j.asNumber() != 0.0;
-    case Json::Type::String: return !j.asString().empty() && j.asString() != "false" && j.asString() != "0";
-    default: return false;
-  }
-}
-
-std::string JsonToString(const Json& j) {
-  switch (j.type()) {
-    case Json::Type::String: return j.asString();
-    case Json::Type::Bool: return j.asBool() ? "true" : "false";
-    case Json::Type::Number: return NumStr(j.asNumber());
-    default: return "";
-  }
-}
-
-double JsonToNumber(const Json& j) {
-  if (j.isNumber()) return j.asNumber();
-  if (j.type() == Json::Type::Bool) return j.asBool() ? 1.0 : 0.0;
-  if (j.isString()) {
-    char* end = nullptr;
-    double v = strtod(j.asString().c_str(), &end);
-    if (end && end != j.asString().c_str()) return v;
-  }
-  return 0.0;
-}
-
-bool EvalCondition(const Json& cond, const std::map<std::string, Json>& vars) {
-  if (!cond.isObject()) return false;
-  if (const Json* expr = cond.find("expression"); expr && expr->isString()) {
-    std::string e = expr->asString();
-    size_t a = e.find_first_not_of(" \t\r\n");
-    if (a == std::string::npos) return true;
-    size_t b = e.find_last_not_of(" \t\r\n");
-    return e.substr(a, b - a + 1) != "False";
-  }
-  std::string varName = cond["variable"].str();
-  std::string vt = cond["valueType"].str();
-  std::string op = cond["operator"].str();
-  Json actual = vt == "boolean" ? Json::Bool(false) : vt == "number" ? Json::Number(0) : Json::String("");
-  auto it = vars.find(varName);
-  if (it != vars.end()) actual = it->second;
-  const Json& expected = cond["value"];
-  if (op == "==") {
-    if (actual.type() == expected.type()) {
-      if (actual.type() == Json::Type::Bool) return actual.asBool() == expected.asBool();
-      if (actual.isNumber()) return actual.asNumber() == expected.asNumber();
-      if (actual.isString()) return actual.asString() == expected.asString();
-    }
-    return JsonToString(actual) == JsonToString(expected);
-  }
-  if (op == "!=") {
-    if (actual.type() == expected.type()) {
-      if (actual.type() == Json::Type::Bool) return actual.asBool() != expected.asBool();
-      if (actual.isNumber()) return actual.asNumber() != expected.asNumber();
-      if (actual.isString()) return actual.asString() != expected.asString();
-    }
-    return JsonToString(actual) != JsonToString(expected);
-  }
-  double a = JsonToNumber(actual), b = JsonToNumber(expected);
-  if (op == ">") return a > b;
-  if (op == ">=") return a >= b;
-  if (op == "<") return a < b;
-  if (op == "<=") return a <= b;
-  return false;
-}
+std::string JsonToString(const Json& j) { return stagesim::ValueToString(j); }
 
 // Ren'Py raw string display unescaping (\n -> newline, [[ -> [, {{ -> {).
 std::string RenpyTextForDisplay(const std::string& body) {
@@ -329,18 +222,6 @@ const Json* FindVideoById(const Json& project, const std::string& id) {
   return nullptr;
 }
 
-std::string NextTargetOf(const Json& project, const std::string& sourceId, const std::string& handle = "") {
-  for (const Json& e : project["edges"].items()) {
-    if (e["source"].str() != sourceId) continue;
-    if (!handle.empty()) {
-      if (e["sourceHandle"].str() == handle) return e["target"].str();
-    } else {
-      return e["target"].str();
-    }
-  }
-  return "";
-}
-
 void DrawButtonPill(Gfx& g, const RectF& r, const std::wstring& label, Glyph glyph, bool primary, bool apricot, bool hover, bool iconOnly) {
   uint32_t bg = primary ? (hover ? theme::accentHi : theme::accent)
                 : apricot ? (hover ? 0xFFF2BC94 : theme::accent2)
@@ -459,17 +340,8 @@ void StageView::playTypingTick(const std::string& speakerId) {
 // Stage snapshot & Playtest simulation
 
 StageView::SimState StageView::makeFreshSimBase() const {
-  SimState st;
-  if (!h_.doc || !h_.doc->isOpen()) return st;
-  const Json& p = h_.doc->json();
-  for (const Json& v : p["variables"].items()) {
-    std::string nm = v["name"].str();
-    if (!nm.empty()) st.vars[nm] = v["defaultValue"];
-  }
-  st.bgColor = "#0f172a";
-  st.uiPresetId = p["settings"]["activeUiPresetId"].str();
-  if (st.uiPresetId.empty() && p["uiPresets"].size()) st.uiPresetId = p["uiPresets"][0]["id"].str();
-  return st;
+  if (!h_.doc || !h_.doc->isOpen()) return SimState{};
+  return stagesim::MakeFreshState(h_.doc->json());
 }
 
 StageView::SimState StageView::buildStageSnapshot(const std::string& selectedNodeId) const {
@@ -485,169 +357,74 @@ StageView::SimState StageView::buildStageSnapshot(const std::string& selectedNod
   const Json* selNode = FindNodeById(p, selectedNodeId);
   if (!selNode || (*selNode)["type"].str() == "memo") return st;
 
-  std::map<std::string, std::string> inEdge;
-  for (const Json& e : p["edges"].items()) {
-    std::string tgt = e["target"].str();
-    if (!tgt.empty() && !inEdge.count(tgt)) inEdge[tgt] = e["source"].str();
-  }
-  std::vector<std::string> chain;
-  std::set<std::string> seen;
-  std::string cur = selectedNodeId;
-  while (!cur.empty() && !seen.count(cur) && chain.size() < 300) {
-    seen.insert(cur);
-    chain.push_back(cur);
-    auto it = inEdge.find(cur);
-    cur = (it != inEdge.end()) ? it->second : "";
-  }
-  std::reverse(chain.begin(), chain.end());
+  // Replay the story from its start up to (not including) the selected node, so the preview never depends on
+  // which nodes were looked at before; then apply the selected node with its timed effects.
+  stagesim::AccumulateStoryState(p, selectedNodeId, false, st);
+  st.currentNodeId = selectedNodeId;
+  stagesim::ApplyOptions selOpt;
+  selOpt.spawnMissing = true;  // keep a characterMove/characterAnim target visible so it can be edited
+  selOpt.assignInputDefault = true;
+  stagesim::ApplyNodeState(p, *selNode, st, selOpt);
 
-  auto putChar = [&](const ActiveChar& ac) {
-    if (!st.chars.count(ac.characterId)) st.charOrder.push_back(ac.characterId);
-    st.chars[ac.characterId] = ac;
-  };
-  auto removeChar = [&](const std::string& cid) {
-    st.chars.erase(cid);
-    st.charOrder.erase(std::remove(st.charOrder.begin(), st.charOrder.end(), cid), st.charOrder.end());
-  };
-
-  for (const std::string& id : chain) {
-    const Json* n = FindNodeById(p, id);
-    if (!n) continue;
-    std::string type = (*n)["type"].str();
-    const Json& d = (*n)["data"];
-    if (type == "bg") {
-      st.bgId = d["bgId"].str();
-      st.bgColor = d["fallbackColor"].str().empty() ? "#111827" : d["fallbackColor"].str();
-      if (id == selectedNodeId) {
-        st.bgTransition = d["transition"].str();
-        st.bgStartSec = animReplaySec_;
+  std::string type = (*selNode)["type"].str();
+  const Json& d = (*selNode)["data"];
+  if (type == "bg") {
+    st.bgTransition = d["transition"].str();
+    st.bgStartSec = animReplaySec_;
+  } else if (type == "characterAnim") {
+    auto it = st.chars.find(d["characterId"].str());
+    if (it != st.chars.end()) {
+      it->second.animType = d["animation"].str();
+      it->second.animRepeat = std::max(1, static_cast<int>(NumOr(d["repeatCount"], 1)));
+      it->second.animDuration = std::max(0.05, NumOr(d["duration"], 0.25));
+      it->second.animStartSec = animReplaySec_;
+    }
+  } else if (type == "notify") {
+    st.notifyMsg = d["message"].str();
+  } else if (type == "cameraEffect") {
+    std::string eff = d["effect"].str();
+    if (eff == "vpunch" || eff == "hpunch") {
+      st.stageShake = eff;
+      st.shakeStartSec = animReplaySec_;
+    } else if (eff == "flash") {
+      st.stageFlash = true;
+      st.flashStartSec = animReplaySec_;
+    }
+  } else if (type == "choice") {
+    st.speakerId = d["speakerId"].str();
+    st.dialogueText = d["promptText"].str();
+    st.rawText = d["rawText"].asBool();
+    st.lineFont.clear();
+    st.hasChoices = true;
+    st.choices.clear();
+    for (const Json& o : d["options"].items()) {
+      st.choices.push_back({o["id"].str(), o["text"].str(), "opt-" + o["id"].str()});
+    }
+  } else if (type == "plugin" || type == "code") {
+    std::vector<std::string> lines;
+    if (type == "plugin") {
+      PluginNodeSpec spec;
+      if (FindPluginNodeSpec(p, d["pluginId"].str(), d["pluginNodeId"].str(), spec, false)) {
+        lines = FormatPluginNodeEmitLines(spec, d);
       }
-    } else if (type == "character") {
-      std::string cid = d["characterId"].str();
-      if (d["action"].str() == "hide") {
-        removeChar(cid);
-      } else if (!cid.empty()) {
-        double x = 0.5, y = 1.0;
-        std::string placement = d["placement"].str();
-        auto prevIt = st.chars.find(cid);
-        if (placement == "keep") {
-          if (prevIt != st.chars.end()) { x = prevIt->second.xalign; y = prevIt->second.yalign; }
-        } else if (placement == "raw") {
-          if (!LookupRawAt(d["rawAt"].str(), x, y) && prevIt != st.chars.end()) {
-            x = prevIt->second.xalign;
-            y = prevIt->second.yalign;
-          }
-        } else {
-          std::string preset = d["positionPreset"].str();
-          if (preset == "custom" || !LookupPreset(preset, x, y)) {
-            x = NumOr(d["xalign"], 0.5);
-            y = NumOr(d["yalign"], 1.0);
-          }
-        }
-        ActiveChar ac;
-        ac.characterId = cid;
-        ac.spriteId = d["spriteId"].str();
-        ac.xalign = x;
-        ac.yalign = y;
-        ac.flipX = d["flipX"].asBool();
-        ac.scale = NumOr(d["scale"], 1.0);
-        putChar(ac);
+    } else {
+      std::string c = d["code"].str();
+      size_t p0 = 0;
+      while (p0 <= c.size()) {
+        size_t nl = c.find('\n', p0);
+        lines.push_back(nl == std::string::npos ? c.substr(p0) : c.substr(p0, nl - p0));
+        if (nl == std::string::npos) break;
+        p0 = nl + 1;
       }
-    } else if (type == "characterMove") {
-      std::string cid = d["characterId"].str();
-      if (const Json* ch = FindCharById(p, cid)) {
-        double x = 0.5, y = 1.0;
-        std::string preset = d["positionPreset"].str();
-        if (preset == "custom" || !LookupPreset(preset, x, y)) {
-          x = NumOr(d["xalign"], 0.5);
-          y = NumOr(d["yalign"], 1.0);
-        }
-        ActiveChar ac;
-        auto prevIt = st.chars.find(cid);
-        ac.characterId = cid;
-        ac.spriteId = prevIt != st.chars.end() ? prevIt->second.spriteId
-                      : ((*ch)["sprites"].size() ? (*ch)["sprites"][0]["id"].str() : "");
-        ac.xalign = x;
-        ac.yalign = y;
-        ac.flipX = d["flipX"].asBool();
-        ac.scale = NumOr(d["scale"], 1.0);
-        putChar(ac);
-      }
-    } else if (type == "characterAnim" && id == selectedNodeId) {
-      std::string cid = d["characterId"].str();
-      if (const Json* ch = FindCharById(p, cid)) {
-        ActiveChar ac;
-        auto prevIt = st.chars.find(cid);
-        if (prevIt != st.chars.end()) {
-          ac = prevIt->second;
-        } else {
-          ac.characterId = cid;
-          ac.spriteId = (*ch)["sprites"].size() ? (*ch)["sprites"][0]["id"].str() : "";
-        }
-        ac.animType = d["animation"].str();
-        ac.animRepeat = std::max(1, static_cast<int>(NumOr(d["repeatCount"], 1)));
-        ac.animDuration = std::max(0.05, NumOr(d["duration"], 0.25));
-        ac.animStartSec = animReplaySec_;
-        putChar(ac);
-      }
-    } else if (type == "uiChange") {
-      st.uiPresetId = d["presetId"].str();
-    } else if (type == "notify" && id == selectedNodeId) {
-      st.notifyMsg = d["message"].str();
-    } else if (type == "cameraEffect" && id == selectedNodeId) {
-      std::string eff = d["effect"].str();
-      if (eff == "zoomIn") st.stageZoom = NumOr(d["zoom"], 1.2);
-      else if (eff == "vpunch" || eff == "hpunch") {
-        st.stageShake = eff;
-        st.shakeStartSec = animReplaySec_;
-      } else if (eff == "flash") {
-        st.stageFlash = true;
-        st.flashStartSec = animReplaySec_;
-      }
-    } else if (type == "dialogue") {
-      st.speakerId = d["speakerId"].str();
-      st.dialogueText = d["text"].str();
-      st.rawText = d["rawText"].asBool();
-      st.lineFont = d["font"].str();
-      st.nvlMode = d["nvl"].asBool();
-      st.hasChoices = false;
-      st.choices.clear();
-    } else if (type == "choice" && id == selectedNodeId) {
-      st.speakerId = d["speakerId"].str();
-      st.dialogueText = d["promptText"].str();
-      st.rawText = d["rawText"].asBool();
-      st.lineFont.clear();
-      st.hasChoices = true;
-      st.choices.clear();
-      for (const Json& o : d["options"].items()) {
-        st.choices.push_back({o["id"].str(), o["text"].str(), "opt-" + o["id"].str()});
-      }
-    } else if ((type == "plugin" || type == "code") && id == selectedNodeId) {
-      std::vector<std::string> lines;
-      if (type == "plugin") {
-        PluginNodeSpec spec;
-        if (FindPluginNodeSpec(p, d["pluginId"].str(), d["pluginNodeId"].str(), spec, false)) {
-          lines = FormatPluginNodeEmitLines(spec, d);
-        }
-      } else {
-        std::string c = d["code"].str();
-        size_t p0 = 0;
-        while (p0 <= c.size()) {
-          size_t nl = c.find('\n', p0);
-          lines.push_back(nl == std::string::npos ? c.substr(p0) : c.substr(p0, nl - p0));
-          if (nl == std::string::npos) break;
-          p0 = nl + 1;
-        }
-      }
-      for (const std::string& ln : lines) {
-        bool isCall = false;
-        std::string scName;
-        std::map<std::string, std::string> args;
-        if (ParseRenpyScreenCallLine(ln, isCall, scName, args)) {
-          st.activePluginScreen = scName;
-          st.activePluginCalled = isCall;
-          st.activePluginArgs = std::move(args);
-        }
+    }
+    for (const std::string& ln : lines) {
+      bool isCall = false;
+      std::string scName;
+      std::map<std::string, std::string> args;
+      if (ParseRenpyScreenCallLine(ln, isCall, scName, args)) {
+        st.activePluginScreen = scName;
+        st.activePluginCalled = isCall;
+        st.activePluginArgs = std::move(args);
       }
     }
   }
@@ -694,24 +471,12 @@ void StageView::startPlaytest(const std::string& fromNodeId, bool startWithTitle
   std::string startId;
   if (!fromNodeId.empty() && FindNodeById(p, fromNodeId)) {
     startId = fromNodeId;
+    // Playing from the middle starts with everything the story set up before this node: background,
+    // characters, music, camera, UI preset, variables and pending call returns.
+    stagesim::AccumulateStoryState(p, startId, false, base);
+    if (!base.bgmId.empty()) playBgmId(base.bgmId, static_cast<float>(base.bgmVolume), base.bgmLoop);
   } else {
-    for (const Json& n : p["nodes"].items())
-      if (n["type"].str() == "start" && n["data"]["isEntry"].asBool()) {
-        startId = n["id"].str();
-        break;
-      }
-    if (startId.empty())
-      for (const Json& n : p["nodes"].items())
-        if (n["type"].str() == "start") {
-          startId = n["id"].str();
-          break;
-        }
-    if (startId.empty())
-      for (const Json& n : p["nodes"].items())
-        if (n["type"].str() != "memo") {
-          startId = n["id"].str();
-          break;
-        }
+    startId = stagesim::FindEntryNodeId(p);
   }
   runUntilPause(startId, std::move(base));
 }
@@ -736,15 +501,6 @@ void StageView::runUntilPause(const std::string& startId, SimState st) {
     video_.stop();
     activeVideoPath_.clear();
   }
-
-  auto putChar = [&](const ActiveChar& ac) {
-    if (!st.chars.count(ac.characterId)) st.charOrder.push_back(ac.characterId);
-    st.chars[ac.characterId] = ac;
-  };
-  auto removeChar = [&](const std::string& cid) {
-    st.chars.erase(cid);
-    st.charOrder.erase(std::remove(st.charOrder.begin(), st.charOrder.end(), cid), st.charOrder.end());
-  };
 
   std::string curId = startId;
   int safety = 0;
@@ -809,22 +565,36 @@ void StageView::runUntilPause(const std::string& startId, SimState st) {
       curId = NextTargetOf(p, curId);
       continue;
     }
-    if (type == "bg") {
-      st.bgId = d["bgId"].str();
-      st.bgColor = d["fallbackColor"].str().empty() ? "#111827" : d["fallbackColor"].str();
-      st.bgTransition = d["transition"].str();
-      st.bgStartSec = now;
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "bgm") {
-      if (d["action"].str() == "stop") {
-        if (h_.audio) h_.audio->stopBgm();
-        st.bgmId.clear();
-      } else if (!d["audioId"].str().empty()) {
-        st.bgmId = d["audioId"].str();
-        bool loop = !(d["loop"].type() == Json::Type::Bool && !d["loop"].asBool());
-        playBgmId(st.bgmId, static_cast<float>(NumOr(d["volume"], 0.8)), loop);
+    if (type == "bg" || type == "bgm" || type == "character" || type == "characterMove" || type == "characterAnim" ||
+        type == "cameraEffect" || type == "nvlMode" || type == "uiChange" || type == "event") {
+      // Lasting scene changes are shared with the stage preview; timed effects and audio stay here.
+      stagesim::ApplyNodeState(p, *node, st);
+      if (type == "bg") {
+        st.bgTransition = d["transition"].str();
+        st.bgStartSec = now;
+      } else if (type == "bgm") {
+        if (d["action"].str() == "stop") {
+          if (h_.audio) h_.audio->stopBgm();
+        } else if (!d["audioId"].str().empty()) {
+          playBgmId(st.bgmId, static_cast<float>(st.bgmVolume), st.bgmLoop);
+        }
+      } else if (type == "characterAnim") {
+        auto prevIt = st.chars.find(d["characterId"].str());
+        if (prevIt != st.chars.end()) {
+          prevIt->second.animType = d["animation"].str();
+          prevIt->second.animRepeat = std::max(1, static_cast<int>(NumOr(d["repeatCount"], 1)));
+          prevIt->second.animDuration = std::max(0.05, NumOr(d["duration"], 0.25));
+          prevIt->second.animStartSec = now;
+        }
+      } else if (type == "cameraEffect") {
+        std::string eff = d["effect"].str();
+        if (eff == "vpunch" || eff == "hpunch") {
+          st.stageShake = eff;
+          st.shakeStartSec = now;
+        } else if (eff == "flash") {
+          st.stageFlash = true;
+          st.flashStartSec = now;
+        }
       }
       curId = NextTargetOf(p, curId);
       continue;
@@ -843,118 +613,8 @@ void StageView::runUntilPause(const std::string& startId, SimState st) {
       curId = NextTargetOf(p, curId);
       continue;
     }
-    if (type == "character") {
-      std::string cid = d["characterId"].str();
-      if (d["action"].str() == "hide") {
-        removeChar(cid);
-      } else if (!cid.empty()) {
-        double x = 0.5, y = 1.0;
-        std::string placement = d["placement"].str();
-        auto prevIt = st.chars.find(cid);
-        if (placement == "keep") {
-          if (prevIt != st.chars.end()) { x = prevIt->second.xalign; y = prevIt->second.yalign; }
-        } else if (placement == "raw") {
-          if (!LookupRawAt(d["rawAt"].str(), x, y) && prevIt != st.chars.end()) {
-            x = prevIt->second.xalign;
-            y = prevIt->second.yalign;
-          }
-        } else {
-          std::string preset = d["positionPreset"].str();
-          if (preset == "custom" || !LookupPreset(preset, x, y)) {
-            x = NumOr(d["xalign"], 0.5);
-            y = NumOr(d["yalign"], 1.0);
-          }
-        }
-        ActiveChar ac;
-        ac.characterId = cid;
-        ac.spriteId = d["spriteId"].str();
-        ac.xalign = x;
-        ac.yalign = y;
-        ac.flipX = d["flipX"].asBool();
-        ac.scale = NumOr(d["scale"], 1.0);
-        putChar(ac);
-      }
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "characterMove") {
-      std::string cid = d["characterId"].str();
-      auto prevIt = st.chars.find(cid);
-      if (prevIt != st.chars.end()) {
-        double x = prevIt->second.xalign, y = prevIt->second.yalign;
-        std::string preset = d["positionPreset"].str();
-        if (preset == "custom" || !LookupPreset(preset, x, y)) {
-          x = NumOr(d["xalign"], x);
-          y = NumOr(d["yalign"], y);
-        }
-        prevIt->second.xalign = x;
-        prevIt->second.yalign = y;
-        prevIt->second.flipX = d["flipX"].asBool();
-        prevIt->second.scale = NumOr(d["scale"], prevIt->second.scale);
-      }
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "characterAnim") {
-      std::string cid = d["characterId"].str();
-      auto prevIt = st.chars.find(cid);
-      if (prevIt != st.chars.end()) {
-        prevIt->second.animType = d["animation"].str();
-        prevIt->second.animRepeat = std::max(1, static_cast<int>(NumOr(d["repeatCount"], 1)));
-        prevIt->second.animDuration = std::max(0.05, NumOr(d["duration"], 0.25));
-        prevIt->second.animStartSec = now;
-      }
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "cameraEffect") {
-      std::string eff = d["effect"].str();
-      if (eff == "vpunch" || eff == "hpunch") {
-        st.stageShake = eff;
-        st.shakeStartSec = now;
-      } else if (eff == "flash") {
-        st.stageFlash = true;
-        st.flashStartSec = now;
-      } else if (eff == "zoomIn") {
-        st.stageZoom = NumOr(d["zoom"], 1.2);
-      } else if (eff == "zoomReset") {
-        st.stageZoom = 1.0;
-      }
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
     if (type == "notify") {
       st.notifyMsg = d["message"].str();
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "nvlMode") {
-      st.nvlMode = d["action"].str() == "show";
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "uiChange") {
-      st.uiPresetId = d["presetId"].str();
-      curId = NextTargetOf(p, curId);
-      continue;
-    }
-    if (type == "event") {
-      for (const Json& op : d["operations"].items()) {
-        std::string var = op["variable"].str();
-        if (var.empty()) continue;
-        std::string opStr = op["operator"].str();
-        std::string vt = op["valueType"].str();
-        if (opStr == "=" || vt != "number") {
-          st.vars[var] = op["value"];
-        } else {
-          double lhs = st.vars.count(var) ? JsonToNumber(st.vars[var]) : 0.0;
-          double rhs = JsonToNumber(op["value"]);
-          if (opStr == "+=") st.vars[var] = Json::Number(lhs + rhs);
-          else if (opStr == "-=") st.vars[var] = Json::Number(lhs - rhs);
-          else if (opStr == "*=") st.vars[var] = Json::Number(lhs * rhs);
-          else if (opStr == "/=") st.vars[var] = Json::Number(rhs != 0.0 ? lhs / rhs : lhs);
-        }
-      }
       curId = NextTargetOf(p, curId);
       continue;
     }
@@ -1359,7 +1019,7 @@ void StageView::paintViewport(const RectF& container, const SimState& st, bool i
     std::string editCharId;
     bool posEditable = isEditableNode(editNode, editCharId);
     if (posEditable && !isTheater) {
-      for (const auto& pr : kPosPresets) {
+      for (const auto& pr : kPositionPresets) {
         float gx = static_cast<float>(pr.xalign) * gameW_;
         g.line(gx, gameH_ - 64, gx, gameH_ - 26, 0x9987C8A7, 2.0f / effScale);
         std::wstring lbl = tx(pr.label);

@@ -1473,5 +1473,8 @@
  "닉네임 중복 확인을 해 주세요.": "Check that the nickname is available first.",
  "사용할 수 있는 닉네임입니다.": "This nickname is available.",
  "이미 사용 중인 닉네임입니다.": "This nickname is already taken.",
- "서버가 아직 닉네임 중복 확인을 지원하지 않습니다. 잠시 후 다시 시도해 주세요.": "The server does not support nickname checks yet. Please try again later."
+ "서버가 아직 닉네임 중복 확인을 지원하지 않습니다. 잠시 후 다시 시도해 주세요.": "The server does not support nickname checks yet. Please try again later.",
+ "에셋 파일 {0}개를 클라우드에 올리지 못했습니다: {1}": "Could not upload {0} asset file(s) to the cloud: {1}",
+ "클라우드에서 에셋 파일 {0}개를 받았습니다.": "Downloaded {0} asset file(s) from the cloud.",
+ "경고: 이 컴퓨터에 없는 에셋 파일 {0}개 (팀원이 아직 올리지 않았거나 받지 못했습니다): {1}": "Warning: {0} asset file(s) are not on this computer (a teammate has not uploaded them yet, or they could not be downloaded): {1}"
 }

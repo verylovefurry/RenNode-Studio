@@ -7,7 +7,7 @@ import rateLimit from 'express-rate-limit';
 import { createCsrfGuard, createSecurityHeaders, safeResolveUnder } from './middleware.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createAuthRouter } from './routes/auth.js';
-import { createCollabRouter } from './routes/collab.js';
+import { COLLAB_IP_LIMIT_PER_MIN, RATE_LIMITED_BODY, createCollabRouter } from './routes/collab.js';
 import { createReleaseRouter } from './routes/release.js';
 import { createLocalDiskStorage } from './storageService.js';
 
@@ -42,7 +42,10 @@ export function createApp({ pool, cfg, mailer, storage = null, collabHub = null,
     res.type('text/plain').send('ok\n');
   });
 
-  // Global API rate limit & CSRF protection
+  // Global API rate limit & CSRF protection.
+  // /api/collab is excluded: the desktop app's signed-in traffic (status/notification lists, asset
+  // transfers) is limited per user inside the collab router, with only a generous per-IP backstop here,
+  // so teammates behind one address (or one proxy) no longer exhaust a shared 120/min budget.
   const apiLimiter = disableRateLimit
     ? (_req, _res, next) => next()
     : rateLimit({
@@ -50,16 +53,27 @@ export function createApp({ pool, cfg, mailer, storage = null, collabHub = null,
         max: 120,
         standardHeaders: true,
         legacyHeaders: false,
-        message: { error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', code: 'RATE_LIMITED' },
+        skip: (req) => req.path === '/collab' || req.path.startsWith('/collab/'),
+        message: RATE_LIMITED_BODY,
+      });
+  const collabIpLimiter = disableRateLimit
+    ? (_req, _res, next) => next()
+    : rateLimit({
+        windowMs: 60 * 1000,
+        max: COLLAB_IP_LIMIT_PER_MIN,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: RATE_LIMITED_BODY,
       });
 
   app.use('/api', apiLimiter);
+  app.use('/api/collab', collabIpLimiter);
   app.use('/api', createCsrfGuard(cfg));
 
   app.use('/api/release', createReleaseRouter());
   app.use('/api/auth', createAuthRouter({ pool, cfg, mailer, disableRateLimit, collabHub }));
   app.use('/api/admin', createAdminRouter({ pool, cfg, mailer }));
-  app.use('/api/collab', createCollabRouter({ pool, cfg, storage: cloudStorage, hub: collabHub }));
+  app.use('/api/collab', createCollabRouter({ pool, cfg, storage: cloudStorage, hub: collabHub, disableRateLimit }));
 
   app.use('/api', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store, private');

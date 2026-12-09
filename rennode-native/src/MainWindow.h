@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "Account.h"
@@ -164,11 +165,29 @@ class MainWindow {
   std::string lastPlayKey_;
   int64_t spectateHostId_ = 0;
   bool collabTimerOn_ = false;
-  bool cloudUploadPending_ = false;
   bool showTeam_ = false;
   RectF teamButton_;
   void distributeRemotePeers();
-  void collectAssetRelPaths(std::vector<std::string>& out) const;
+
+  // ---- Cloud asset files: one RunCloudAssetSync job at a time; requests made meanwhile join the next one.
+  void requestCloudAssetSync(const std::vector<std::string>& downloads, bool scanUploads, bool refreshIndex = false);
+  void startCloudAssetJob();
+  void resetCloudAssetState();                                    // the open project or its cloud link changed
+  void fetchReferencedAssets(const Json& json);                   // queues assets `json` names that are missing here
+  void assetFilesArrived(const std::vector<std::string>& rels);  // drops cached decodes so previews reload
+  AssetShaMap cloudAssetShas_;
+  AssetShaMap announcedAssetShas_;  // asset_updated hashes not yet merged into cloudAssetShas_
+  // Downloads that failed; not retried for every incoming op (live drags send many) until announced.
+  std::unordered_set<std::string> unavailableAssets_;
+  LocalAssetStamps cloudAssetStamps_;
+  bool cloudAssetIndexReady_ = false;
+  bool cloudAssetJobBusy_ = false;
+  uint64_t cloudAssetGen_ = 0;  // a job started under an older generation has its results dropped
+  std::vector<std::string> pendingAssetDownloads_;
+  bool pendingAssetScan_ = false;
+  bool pendingAssetRefresh_ = false;
+  bool cloudAssetResyncOnJoin_ = false;  // uploads may have been missed while disconnected
+  std::wstring lastAssetUploadError_;
   AccountState account_;
   CollabWsClient collabWs_;
   CloudLinkInfo activeCloudLink_;

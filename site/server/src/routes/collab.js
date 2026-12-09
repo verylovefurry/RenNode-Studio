@@ -1,9 +1,19 @@
 import crypto from 'node:crypto';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { getCloudEntitlement } from '../cloudPlan.js';
 import { writeAudit } from '../db.js';
 import { createRequireAuth, getClientIp, noStore } from '../middleware.js';
+
+export const RATE_LIMITED_BODY = { error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', code: 'RATE_LIMITED' };
+
+// Signed-in collab traffic is limited per user, not per address: list/status/notification reads and
+// asset downloads come in bursts when a project opens, and teammates often share one public IP.
+export const COLLAB_READ_LIMIT_PER_MIN = 600;
+export const COLLAB_WRITE_LIMIT_PER_MIN = 300;
+// Per-address backstop applied before authentication (see app.js): bounds token-guessing floods.
+export const COLLAB_IP_LIMIT_PER_MIN = 1800;
 
 const CreateProjectSchema = z.object({
   id: z
@@ -62,11 +72,26 @@ function displayName(user) {
   return user?.nickname ? `${user.nickname}(${user.username})` : user?.username || '';
 }
 
-export function createCollabRouter({ pool, cfg, storage, hub }) {
+export function createCollabRouter({ pool, cfg, storage, hub, disableRateLimit = false }) {
   const router = express.Router();
   router.use(noStore);
   const requireAuth = createRequireAuth(pool, cfg);
   router.use(requireAuth);
+  if (!disableRateLimit) {
+    const perUser = (max, skip) =>
+      rateLimit({
+        windowMs: 60 * 1000,
+        max,
+        standardHeaders: true,
+        legacyHeaders: false,
+        keyGenerator: (req) => `user:${req.user.id}`,
+        skip,
+        message: RATE_LIMITED_BODY,
+      });
+    const isRead = (req) => req.method === 'GET' || req.method === 'HEAD';
+    router.use(perUser(COLLAB_READ_LIMIT_PER_MIN, (req) => !isRead(req)));
+    router.use(perUser(COLLAB_WRITE_LIMIT_PER_MIN, isRead));
+  }
 
   const jsonLarge = express.json({ limit: '25mb' });
   const rawBinary = express.raw({ type: 'application/octet-stream', limit: '50mb' });

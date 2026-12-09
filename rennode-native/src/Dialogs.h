@@ -64,11 +64,20 @@ class ModalDialog : public Form {
   float scroll_ = 0, contentH_ = 0;
 };
 
+// Asset files the project names, checked right before an export.
+struct ExportAssetCheck {
+  std::vector<std::string> downloaded;  // fetched from the cloud project just now
+  std::vector<std::string> missing;     // named by the project but still not on this computer
+};
+
 class ExportDialog : public ModalDialog {
  public:
   ExportDialog() { prefix_ = "exp:"; }
   void show() override;
   std::function<void()> openSettings;
+  // Called on the UI thread when an export starts; the returned job runs on the worker thread first.
+  std::function<std::function<ExportAssetCheck()>()> prepareAssets;
+  std::function<void(const std::vector<std::string>&)> assetsDownloaded;  // UI thread, after the job
 
  private:
   float panelWidth() const override { return 768; }  // max-w-3xl

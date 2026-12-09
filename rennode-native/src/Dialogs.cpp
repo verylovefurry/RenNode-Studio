@@ -343,9 +343,13 @@ void ExportDialog::start(const std::string& action) {
     logs_ = {tx("선택 플랫폼({0}) 배포 빌드를 시작합니다...", {list})};
   }
   if (invalidate_) invalidate_();
-  RunInBackground(h_.window, [this, action, project, dir, paths, plats, paidLicense]() -> std::function<void()> {
+  std::function<ExportAssetCheck()> assetJob = prepareAssets ? prepareAssets() : nullptr;
+  RunInBackground(h_.window, [this, action, project, dir, paths, plats, paidLicense, assetJob]() -> std::function<void()> {
     std::vector<std::wstring> logs;
     std::wstring outDir, toastText;
+    // Files a teammate added may not have arrived yet; fetch them so the game does not miss them.
+    ExportAssetCheck assetCheck;
+    if (assetJob) assetCheck = assetJob();
     RenpySdkInfo sdk = CurrentSdk(paths);
     ExportResult ex;
     std::wstring err;
@@ -378,9 +382,22 @@ void ExportDialog::start(const std::string& action) {
       for (const auto& l : r.logs) logs.push_back(Widen(l));
       toastText = r.success ? tx("게임 빌드 완료") : tx("빌드 로그를 확인해주세요.");
     }
+    std::vector<std::wstring> assetLogs;
+    if (!assetCheck.downloaded.empty())
+      assetLogs.push_back(tx("클라우드에서 에셋 파일 {0}개를 받았습니다.", {std::to_wstring(assetCheck.downloaded.size())}));
+    if (!assetCheck.missing.empty()) {
+      constexpr size_t kListed = 8;
+      std::wstring list;
+      for (size_t i = 0; i < assetCheck.missing.size() && i < kListed; ++i) list += (i ? L", " : L"") + W(assetCheck.missing[i]);
+      if (assetCheck.missing.size() > kListed) list += L", …";
+      assetLogs.push_back(tx("경고: 이 컴퓨터에 없는 에셋 파일 {0}개 (팀원이 아직 올리지 않았거나 받지 못했습니다): {1}",
+                             {std::to_wstring(assetCheck.missing.size()), list}));
+    }
+    logs.insert(logs.begin(), assetLogs.begin(), assetLogs.end());
     // CRLF from the SDK's console output shows as one break.
     for (auto& l : logs) l.erase(std::remove(l.begin(), l.end(), L'\r'), l.end());
-    return [this, logs, outDir, toastText] {
+    return [this, logs, outDir, toastText, downloaded = std::move(assetCheck.downloaded)] {
+      if (!downloaded.empty() && assetsDownloaded) assetsDownloaded(downloaded);
       logs_ = logs;
       if (!outDir.empty()) lastOutputDir_ = outDir;
       busy_ = false;

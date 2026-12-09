@@ -304,6 +304,7 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   };
   collabDlg_.onSyncNow = [this] {
     saveNow();
+    requestCloudAssetSync({}, true, true);  // re-read the server's asset list as well
     toast(tx("클라우드와 동기화했습니다."));
   };
   collabDlg_.onUnlinkCurrentProject = [this] {
@@ -312,6 +313,7 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     RemoveCloudLink(paths_, doc_.json()["id"].str());
     hasActiveCloudLink_ = false;
     activeCloudLink_ = CloudLinkInfo{};
+    resetCloudAssetState();
     remotePeers_.clear();
     distributeRemotePeers();
     invalidate();
@@ -386,6 +388,24 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   ch.importRpy = [this] { importRpyFiles(); };
   chapters_.attach(ch);
   exportDlg_.openSettings = [this] { settingsDlg_.show(); };
+  exportDlg_.prepareAssets = [this]() -> std::function<ExportAssetCheck()> {
+    if (!doc_.isOpen() || !hasActiveCloudLink_ || !account_.loggedIn) return nullptr;
+    CloudAssetSyncJob job;
+    job.baseUrl = ResolveApiBaseUrl(paths_);
+    job.token = account_.token;
+    job.projectId = activeCloudLink_.cloudProjectId;
+    job.projectDir = doc_.dir();
+    job.serverShas = cloudAssetShas_;
+    std::vector<std::string> rels = CollectReferencedAssetPaths(doc_.json());
+    return [job = std::move(job), rels = std::move(rels)]() mutable {
+      ExportAssetCheck check;
+      job.downloads = MissingLocalAssets(job.projectDir, rels);
+      if (!job.downloads.empty()) check.downloaded = RunCloudAssetSync(job).downloaded;
+      check.missing = MissingLocalAssets(job.projectDir, rels);
+      return check;
+    };
+  };
+  exportDlg_.assetsDownloaded = [this](const std::vector<std::string>& rels) { assetFilesArrived(rels); };
   settingsDlg_.restartForLanguage = [this] { restartApp(); };
   settingsDlg_.checkForUpdates = [this] { checkForUpdatesAsync(true); };
   loadUiPrefs();
@@ -474,18 +494,102 @@ void MainWindow::distributeRemotePeers() {
   collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
 }
 
-void MainWindow::collectAssetRelPaths(std::vector<std::string>& out) const {
-  out.clear();
+// ---------------------------------------------------------------------------------------------------
+// Cloud asset files. The project JSON syncs through the room, but the files it names travel separately:
+// every save scans assets/ and uploads what the server lacks (unchanged files are neither re-hashed nor
+// re-sent), asset_updated announcements and incoming ops that name a missing file queue downloads, and
+// opening/rejoining re-reads the server's list so files uploaded while away are fetched too.
+
+void MainWindow::resetCloudAssetState() {
+  ++cloudAssetGen_;
+  cloudAssetShas_.clear();
+  cloudAssetStamps_.clear();
+  cloudAssetIndexReady_ = false;
+  announcedAssetShas_.clear();
+  unavailableAssets_.clear();
+  pendingAssetDownloads_.clear();
+  pendingAssetScan_ = false;
+  pendingAssetRefresh_ = false;
+  cloudAssetResyncOnJoin_ = false;
+  lastAssetUploadError_.clear();
+}
+
+void MainWindow::requestCloudAssetSync(const std::vector<std::string>& downloads, bool scanUploads, bool refreshIndex) {
+  if (!hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn) return;
+  pendingAssetDownloads_.insert(pendingAssetDownloads_.end(), downloads.begin(), downloads.end());
+  pendingAssetScan_ = pendingAssetScan_ || scanUploads;
+  pendingAssetRefresh_ = pendingAssetRefresh_ || refreshIndex;
+  startCloudAssetJob();
+}
+
+void MainWindow::startCloudAssetJob() {
+  if (cloudAssetJobBusy_ || !hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn) return;
+  for (auto& kv : announcedAssetShas_) cloudAssetShas_[kv.first] = std::move(kv.second);
+  announcedAssetShas_.clear();
+  // Uploading needs the server's list to compare with; it waits until opening or a refresh provides it.
+  bool scan = pendingAssetScan_ && (cloudAssetIndexReady_ || pendingAssetRefresh_);
+  if (pendingAssetDownloads_.empty() && !scan && !pendingAssetRefresh_) return;
+  CloudAssetSyncJob job;
+  job.baseUrl = ResolveApiBaseUrl(paths_);
+  job.token = account_.token;
+  job.projectId = activeCloudLink_.cloudProjectId;
+  job.projectDir = doc_.dir();
+  job.refreshIndex = pendingAssetRefresh_;
+  job.scanUploads = scan;
+  job.downloads = std::move(pendingAssetDownloads_);
+  job.indexReady = cloudAssetIndexReady_;
+  job.serverShas = cloudAssetShas_;
+  job.stamps = cloudAssetStamps_;
+  pendingAssetDownloads_.clear();
+  pendingAssetRefresh_ = false;
+  if (scan) pendingAssetScan_ = false;
+  cloudAssetJobBusy_ = true;
+  uint64_t gen = cloudAssetGen_;
+  RunInBackground(hwnd_, [this, gen, job = std::move(job)]() mutable -> std::function<void()> {
+    CloudAssetSyncResult res = RunCloudAssetSync(std::move(job));
+    return [this, gen, res = std::move(res)]() mutable {
+      cloudAssetJobBusy_ = false;
+      if (gen == cloudAssetGen_) {
+        if (res.refreshed) {
+          cloudAssetShas_ = std::move(res.serverShas);
+          cloudAssetIndexReady_ = true;
+        } else {
+          for (auto& kv : res.serverShas) cloudAssetShas_[kv.first] = std::move(kv.second);
+        }
+        for (auto& kv : res.stamps) cloudAssetStamps_[kv.first] = std::move(kv.second);
+        if (res.refreshed) unavailableAssets_.clear();
+        unavailableAssets_.insert(res.unavailable.begin(), res.unavailable.end());
+        for (const std::string& rel : res.downloaded) unavailableAssets_.erase(rel);
+        if (!res.downloaded.empty()) assetFilesArrived(res.downloaded);
+        if (!res.failedUploads.empty() && res.uploadError != lastAssetUploadError_) {
+          toast(tx("에셋 파일 {0}개를 클라우드에 올리지 못했습니다: {1}", {std::to_wstring(res.failedUploads.size()), res.uploadError}));
+        }
+        lastAssetUploadError_ = res.failedUploads.empty() ? L"" : res.uploadError;
+      }
+      startCloudAssetJob();  // whatever was requested while this job ran
+    };
+  });
+}
+
+void MainWindow::fetchReferencedAssets(const Json& json) {
+  if (!hasActiveCloudLink_ || !doc_.isOpen()) return;
+  std::vector<std::string> refs = CollectReferencedAssetPaths(json);
+  refs.erase(std::remove_if(refs.begin(), refs.end(), [this](const std::string& rel) { return unavailableAssets_.count(rel) > 0; }),
+             refs.end());
+  std::vector<std::string> missing = MissingLocalAssets(doc_.dir(), refs);
+  if (!missing.empty()) requestCloudAssetSync(missing, false);
+}
+
+void MainWindow::assetFilesArrived(const std::vector<std::string>& rels) {
   if (!doc_.isOpen()) return;
-  std::error_code ec;
-  std::filesystem::path assetsDir = std::filesystem::path(doc_.dir()) / L"assets";
-  if (!std::filesystem::exists(assetsDir, ec)) return;
-  for (const auto& entry : std::filesystem::recursive_directory_iterator(assetsDir, ec)) {
-    if (!entry.is_regular_file(ec)) continue;
-    std::string rel = Narrow(std::filesystem::relative(entry.path(), doc_.dir(), ec).wstring());
-    std::replace(rel.begin(), rel.end(), '\\', '/');
-    if (rel.rfind("assets/", 0) == 0) out.push_back(std::move(rel));
+  // Gfx keeps a failed decode as nullptr, so a preview drawn before the file arrived stays blank otherwise.
+  for (const std::string& rel : rels) {
+    std::wstring path = CloudAssetLocalPath(doc_.dir(), rel);
+    gfx_.forgetImage(path);
+    audio_.forgetFile(path);
   }
+  graph_.invalidateLayouts();
+  invalidate();
 }
 
 void MainWindow::uploadCurrentProjectToCloud() {
@@ -497,31 +601,28 @@ void MainWindow::uploadCurrentProjectToCloud() {
   std::string localId = doc_.json()["id"].str();
   std::string name = doc_.json()["name"].str();
   Json snapshot = doc_.json();
-  std::wstring projDir = doc_.dir();
-  std::vector<std::string> rels;
-  collectAssetRelPaths(rels);
 
   std::wstring baseUrl = ResolveApiBaseUrl(paths_);
   std::string token = account_.token;
   toast(tx("클라우드에 프로젝트를 업로드하는 중..."));
 
-  RunInBackground(hwnd_, [this, baseUrl, token, localId, name, snapshot = std::move(snapshot), projDir, rels = std::move(rels)]() -> std::function<void()> {
+  RunInBackground(hwnd_, [this, baseUrl, token, localId, name, snapshot = std::move(snapshot)]() -> std::function<void()> {
     CollabSimpleResult cr = CollabCreateCloudProject(baseUrl, token, localId, name, snapshot);
     if (!cr.ok) {
       return [this, msg = cr.message] { toast(msg); };
     }
     std::string cloudPid = cr.stringValue;
-    for (const std::string& rel : rels) {
-      std::wstring wrel = Widen(rel);
-      std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
-      CollabUploadAsset(baseUrl, token, cloudPid, rel, projDir + L"\\" + wrel);
-    }
     return [this, localId, cloudPid, rev = cr.numValue, snapshot]() {
-      activeCloudLink_ = {cloudPid, "owner", true, rev > 0 ? rev : 1};
+      CloudLinkInfo link{cloudPid, "owner", true, rev > 0 ? rev : 1};
+      SaveCloudLink(paths_, localId, link);
+      if (!doc_.isOpen() || doc_.json()["id"].str() != localId) return;  // another project was opened meanwhile
+      activeCloudLink_ = link;
       hasActiveCloudLink_ = true;
       lastSyncedJson_ = snapshot;
-      SaveCloudLink(paths_, localId, activeCloudLink_);
       collabWs_.joinRoom(cloudPid);
+      // Asset files go up in the background (reading the server's list first, in case it already has some).
+      resetCloudAssetState();
+      requestCloudAssetSync({}, true, true);
       distributeRemotePeers();
       toast(tx("클라우드에 프로젝트를 올렸습니다. 이제 팀원을 초대할 수 있습니다."));
       collabDlg_.show();
@@ -549,16 +650,8 @@ void MainWindow::syncCloudProjectAsync(const std::string& cloudProjectId, const 
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
     WriteProjectFile(dir, det.projectJson);
-
-    for (const CloudAssetInfo& a : det.assets) {
-      std::wstring wrel = Widen(a.relPath);
-      std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
-      std::wstring dest = dir + L"\\" + wrel;
-      std::string localHash = Sha256File(dest);
-      if (localHash != a.sha256) {
-        CollabDownloadAsset(baseUrl, token, cloudProjectId, a.relPath, dest);
-      }
-    }
+    // Asset files follow once the project is open (requestCloudAssetSync below), so opening is not
+    // held up by downloads and previews refresh as each file lands.
 
     return [this, localId, cloudProjectId, det = std::move(det), role, openAfter]() mutable {
       CloudLinkInfo link;
@@ -606,6 +699,21 @@ void MainWindow::syncCloudProjectAsync(const std::string& cloudProjectId, const 
         doctor_.refresh();
         invalidate();
       }
+
+      // The server's asset list: fetch every file that differs here (including ones uploaded while this
+      // computer was away), then upload local files the server does not have yet.
+      if (doc_.isOpen() && doc_.json()["id"].str() == localId && hasActiveCloudLink_ && activeCloudLink_.cloudProjectId == cloudProjectId) {
+        std::vector<std::string> rels;
+        cloudAssetShas_.clear();
+        for (const CloudAssetInfo& a : det.assets) {
+          std::string rel = NormalizeCloudAssetPath(a.relPath);
+          if (rel.empty() || a.sha256.empty()) continue;
+          cloudAssetShas_[rel] = a.sha256;
+          rels.push_back(std::move(rel));
+        }
+        cloudAssetIndexReady_ = true;
+        requestCloudAssetSync(rels, true);
+      }
     };
   });
 }
@@ -614,13 +722,11 @@ void MainWindow::pushCloudChanges() {
   if (!hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn || applyingRemoteOp_) return;
   std::string cloudPid = activeCloudLink_.cloudProjectId;
 
+  Json delta;
   if (collabWs_.isConnected()) {
     pushCloudOps();
-  } else {
-    Json delta;
-    if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta, false)) return;  // REST snapshot path
+  } else if (ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta, false)) {  // REST snapshot path
     lastSyncedJson_ = doc_.json();
-    cloudUploadPending_ = true;
     std::wstring baseUrl = ResolveApiBaseUrl(paths_);
     std::string token = account_.token;
     Json snapshot = doc_.json();
@@ -636,24 +742,9 @@ void MainWindow::pushCloudChanges() {
     });
   }
 
-  // Live drag sync may already have sent the document; assets still go up with the next save.
-  if (!cloudUploadPending_) return;
-  cloudUploadPending_ = false;
-  std::vector<std::string> rels;
-  collectAssetRelPaths(rels);
-  if (!rels.empty()) {
-    std::wstring baseUrl = ResolveApiBaseUrl(paths_);
-    std::string token = account_.token;
-    std::wstring projDir = doc_.dir();
-    RunInBackground(hwnd_, [baseUrl, token, cloudPid, projDir, rels = std::move(rels)]() -> std::function<void()> {
-      for (const std::string& rel : rels) {
-        std::wstring wrel = Widen(rel);
-        std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
-        CollabUploadAsset(baseUrl, token, cloudPid, rel, projDir + L"\\" + wrel);
-      }
-      return nullptr;
-    });
-  }
+  // Every save checks the asset files, whichever path sent the document (live drag sync may already have
+  // sent it, so no delta here does not mean no new file). Unchanged files cost no request.
+  requestCloudAssetSync({}, true);
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -673,7 +764,6 @@ bool MainWindow::pushCloudOps() {
   if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta, collabWs_.serverSupportsPaths())) return false;
   lastSyncedJson_ = doc_.json();
   collabWs_.sendOp(activeCloudLink_.cloudProjectId, "op_" + Base36Now() + RandomBase36(3), delta);
-  cloudUploadPending_ = true;
   return true;
 }
 
@@ -1000,6 +1090,7 @@ void MainWindow::handleCollabWsEvents() {
         needPeerPush = true;
         break;
       case CollabWsEvent::Type::Disconnected:
+        if (hasActiveCloudLink_) cloudAssetResyncOnJoin_ = true;
         remotePeers_.clear();
         endPlayShare(false);
         leaveSpectate(false);
@@ -1014,6 +1105,13 @@ void MainWindow::handleCollabWsEvents() {
         remotePeers_ = std::move(ev.peers);
         sendTabPresence();  // joined: tell the room which screen I am on
         if (hasActiveCloudLink_ && ev.revision > 0) activeCloudLink_.lastRevision = ev.revision;
+        if (hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId &&
+            (cloudAssetResyncOnJoin_ || (!cloudAssetIndexReady_ && pendingAssetScan_))) {
+          // Back after a disconnect (asset_updated announcements made meanwhile were missed), or saves are
+          // waiting for the server's asset list because reading it at open failed.
+          cloudAssetResyncOnJoin_ = false;
+          requestCloudAssetSync({}, true, true);
+        }
         needPeerPush = true;
         break;
       case CollabWsEvent::Type::PeerJoined: {
@@ -1066,6 +1164,7 @@ void MainWindow::handleCollabWsEvents() {
             needGraphRefresh = true;
           }
           applyingRemoteOp_ = false;
+          fetchReferencedAssets(ev.changes);  // a teammate's new asset entry: get its file too
         }
         break;
       case CollabWsEvent::Type::DocSync:
@@ -1077,27 +1176,20 @@ void MainWindow::handleCollabWsEvents() {
           if (activeCloudLink_.localSaveEnabled) WriteProjectFile(doc_.dir(), doc_.json());
           applyingRemoteOp_ = false;
           needGraphRefresh = true;
+          fetchReferencedAssets(doc_.json());
         }
         break;
       case CollabWsEvent::Type::AssetUpdated:
-        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId &&
-            ev.senderUserId != account_.userId && !ev.relPath.empty()) {
-          std::wstring baseUrl = ResolveApiBaseUrl(paths_);
-          std::string token = account_.token;
-          std::string pid = ev.projectId;
-          std::string rel = ev.relPath;
-          std::wstring wrel = Widen(rel);
-          std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
-          std::wstring dest = doc_.dir() + L"\\" + wrel;
-          RunInBackground(hwnd_, [this, baseUrl, token, pid, rel, dest]() -> std::function<void()> {
-            CollabSimpleResult dl = CollabDownloadAsset(baseUrl, token, pid, rel, dest);
-            return [this, dl] {
-              if (dl.ok) {
-                graph_.invalidateLayouts();
-                invalidate();
-              }
-            };
-          });
+        // Also for my own uploads: the same account on another computer, or this one (then the hashes
+        // match and nothing is downloaded).
+        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId) {
+          std::string rel = NormalizeCloudAssetPath(ev.relPath);
+          if (!rel.empty()) {
+            // Applied when the next job starts, after a running job's (older) findings are merged.
+            if (!ev.sha256.empty()) announcedAssetShas_[rel] = ev.sha256;
+            unavailableAssets_.erase(rel);
+            requestCloudAssetSync({rel}, false);
+          }
         }
         break;
       case CollabWsEvent::Type::Kicked:
@@ -1107,6 +1199,7 @@ void MainWindow::handleCollabWsEvents() {
           prompts_.clear();  // summons and playtest invites from that room no longer apply
           RemoveCloudLink(paths_, doc_.json()["id"].str());
           hasActiveCloudLink_ = false;
+          resetCloudAssetState();
           remotePeers_.clear();
           needPeerPush = true;
           toast(tx("클라우드 프로젝트에서 나갔거나 제외되었습니다."));
@@ -1225,6 +1318,7 @@ void MainWindow::openProject(int index, const std::string& scriptId) {
   remotePeers_.clear();
   lastSyncedJson_ = doc_.json();
   std::string localId = doc_.json()["id"].str();
+  resetCloudAssetState();
   hasActiveCloudLink_ = LoadCloudLink(paths_, localId, activeCloudLink_);
   if (hasActiveCloudLink_ && account_.loggedIn) {
     collabWs_.joinRoom(activeCloudLink_.cloudProjectId);

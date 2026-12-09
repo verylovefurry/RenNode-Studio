@@ -57,7 +57,7 @@ export function createApp({ pool, cfg, mailer, storage = null, collabHub = null,
   app.use('/api', createCsrfGuard(cfg));
 
   app.use('/api/release', createReleaseRouter());
-  app.use('/api/auth', createAuthRouter({ pool, cfg, mailer, disableRateLimit }));
+  app.use('/api/auth', createAuthRouter({ pool, cfg, mailer, disableRateLimit, collabHub }));
   app.use('/api/admin', createAdminRouter({ pool, cfg, mailer }));
   app.use('/api/collab', createCollabRouter({ pool, cfg, storage: cloudStorage, hub: collabHub }));
 

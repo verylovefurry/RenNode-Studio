@@ -352,6 +352,7 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     invalidate();
   };
   notifDlg_.onAcceptedProject = [this](const std::string& cloudPid, const std::string&) {
+    hasCloudProjects_ = true;  // a free teammate can now reach the collab settings
     syncCloudProjectAsync(cloudPid, "editor", true);
   };
   newDlg_.attach(dh);
@@ -400,9 +401,15 @@ void MainWindow::syncAccountAsync() {
   std::string token = account_.token;
   RunInBackground(hwnd_, [this, baseUrl, token]() -> std::function<void()> {
     AccountApiResult res = AccountFetchMe(baseUrl, token);
-    return [this, res = std::move(res)] {
+    bool member = false;
+    if (res.ok && res.stateUpdated && !res.state.hasPaidLicense()) {
+      CloudStatusInfo st = CollabFetchStatus(baseUrl, token);
+      member = st.ok && !st.projects.empty();
+    }
+    return [this, res = std::move(res), member] {
       if (res.ok && res.stateUpdated) {
         account_ = res.state;
+        hasCloudProjects_ = member;
         SaveAccountState(paths_, account_);
         refreshCollabConnection();
         invalidate();
@@ -1088,6 +1095,9 @@ void MainWindow::handleCollabWsEvents() {
         break;
       case CollabWsEvent::Type::Kicked:
         if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId) {
+          endPlayShare(false);
+          leaveSpectate(false);
+          prompts_.clear();  // summons and playtest invites from that room no longer apply
           RemoveCloudLink(paths_, doc_.json()["id"].str());
           hasActiveCloudLink_ = false;
           remotePeers_.clear();
@@ -1497,7 +1507,8 @@ void MainWindow::layout() {
   hdrCompactBrand_ = false;
   hdrIconSave_ = false;
   hdrIconCollab_ = false;
-  showCollab_ = account_.hasPaidLicense();
+  showCollab_ = account_.hasPaidLicense() ||
+                (account_.loggedIn && (account_.canHostCloud() || hasActiveCloudLink_ || hasCloudProjects_));
   const float fullCollabW = gfx_.measure(tx("실시간 협업"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 44.0f;
   const float iconCollabW = 34.0f;
   // Team button: avatars of teammates online in this cloud project (any plan; invitees included)

@@ -455,6 +455,22 @@ export function createCollabHub({ pool, storage }) {
     });
   }
 
+  // A nickname change reaches open sessions at once: later signals carry it, and teammates' peer lists update.
+  function updateUserNickname(userId, nickname) {
+    const set = userSockets.get(Number(userId));
+    if (!set) return;
+    for (const ws of set) {
+      ws.authUser.nickname = nickname || null;
+      const room = ws.currentProjectId ? rooms.get(ws.currentProjectId) : null;
+      const peer = room?.peers.get(ws);
+      if (!peer) continue;
+      peer.nickname = nickname || null;
+      for (const other of room.peers.keys()) {
+        if (!set.has(other)) sendJson(other, { type: 'presence', projectId: ws.currentProjectId, peer: { ...peer } });
+      }
+    }
+  }
+
   async function close() {
     for (const room of rooms.values()) {
       await flushRoom(room);
@@ -472,6 +488,7 @@ export function createCollabHub({ pool, storage }) {
     syncSnapshotFromRest,
     kickUserFromProject,
     closeProjectRoom,
+    updateUserNickname,
     close,
   };
 }

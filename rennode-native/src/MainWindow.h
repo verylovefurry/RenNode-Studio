@@ -194,7 +194,8 @@ class MainWindow {
   bool hdrCompactBrand_ = false;
   bool hdrIconSave_ = false;
   bool hdrIconCollab_ = false;  // realtime-collab button shows only its icon when the title bar is narrow
-  bool showCollab_ = false;     // realtime-collab button exists only with a verified Pro/Creator license
+  bool showCollab_ = false;     // realtime-collab button: Pro/Creator license, or hosting / taking part in a cloud project
+  bool hasCloudProjects_ = false;  // the account owns or joined a cloud project (lets free teammates reopen collab settings)
   bool hdrIconExport_ = false;
   bool hdrIconTabs_ = false;
 

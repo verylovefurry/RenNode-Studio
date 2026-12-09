@@ -687,6 +687,13 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       assert.equal(pMsg.peer.selectedNodeId, 'n_start');
       assert.equal(pMsg.peer.cursorX, 320);
 
+      // A nickname change while connected reaches teammates without reconnecting.
+      const renamed = await api('POST', '/api/auth/nickname', teammate.token, { nickname: 'Live Name' });
+      assert.equal(renamed.status, 200);
+      const nickMsg = await wsHost.nextMsg((m) => m.type === 'presence' && m.peer.nickname === 'Live Name');
+      assert.equal(nickMsg.peer.username, 'free_helper');
+      assert.equal(nickMsg.peer.selectedNodeId, 'n_start', 'the rest of the presence is kept');
+
       // Both host and free teammate simultaneously add different nodes via `op`
       wsHost.send(
         JSON.stringify({

@@ -82,7 +82,7 @@ function parseBody(schema, body, res) {
   return parsed.data;
 }
 
-export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }) {
+export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false, collabHub = null }) {
   const router = express.Router();
   router.use(noStore);
 
@@ -525,6 +525,7 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
         throw err;
       }
       await writeAudit(pool, { userId: req.user.id, event: 'nickname_change', ip: getClientIp(req), detail: { nickname } });
+      collabHub?.updateUserNickname?.(req.user.id, nickname);
       const activeLicense = await getUserActiveLicense(pool, req.user.id);
       const profile = buildUserProfile({ ...req.user, nickname }, activeLicense, cfg);
       return res.json({ ok: true, user: profile, message: nickname ? '닉네임이 변경되었습니다.' : '닉네임을 해제했습니다.' });

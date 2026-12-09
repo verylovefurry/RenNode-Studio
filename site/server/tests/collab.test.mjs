@@ -789,3 +789,177 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
     }
   });
 });
+
+// Rate limiting stays ON here: the desktop app's bursts of collab requests must not be refused.
+describe('Cloud asset sync & collab request limits', () => {
+  let pool;
+  let storageDir;
+  let server;
+  let baseUrl;
+  let wsUrl;
+  let hub;
+  let host;
+  let mate;
+  let outsider;
+
+  before(async () => {
+    pool = createCollabMockPool();
+    storageDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rennode-collab-assets-'));
+    const storage = createLocalDiskStorage(storageDir);
+    const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+    const cfg = loadConfig({
+      NODE_ENV: 'test',
+      SESSION_SECRET: '0123456789abcdef0123456789abcdef',
+      LICENSE_SIGNING_PRIVATE_KEY_PEM: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      LICENSE_SIGNING_PUBLIC_KEY_PEM: publicKey.export({ type: 'spki', format: 'pem' }),
+    });
+    hub = createCollabHub({ pool, storage, cfg });
+    const app = createApp({ pool, cfg, mailer: { isConfigured: false }, storage, collabHub: hub });
+    server = app.listen(0, '127.0.0.1');
+    await new Promise((r) => server.once('listening', r));
+    hub.attachToServer(server);
+    const addr = server.address();
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+    wsUrl = `ws://127.0.0.1:${addr.port}/ws/collab`;
+
+    host = pool.seedUser({ username: 'asset_host', email: 'ah@example.com', cloudAddon: 'cloud_team' });
+    mate = pool.seedUser({ username: 'asset_mate', email: 'am@example.com' });
+    outsider = pool.seedUser({ username: 'asset_outsider', email: 'ao@example.com' });
+  });
+
+  after(async () => {
+    await hub.close();
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+    await fs.rm(storageDir, { recursive: true, force: true });
+  });
+
+  async function api(method, p, token, body) {
+    const res = await fetch(`${baseUrl}${p}`, {
+      method,
+      headers: {
+        'X-RenNode-Client': 'desktop',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, json: await res.json() };
+  }
+
+  // Same encoding as the desktop client's UrlEncode: every byte but unreserved characters and '/'.
+  const assetUrl = (rel) => `${baseUrl}/api/collab/projects/proj_assets/assets?path=${rel.split('/').map(encodeURIComponent).join('/')}`;
+
+  async function upload(token, rel, bytes) {
+    const res = await fetch(assetUrl(rel), {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'X-RenNode-Client': 'desktop', 'Content-Type': 'application/octet-stream' },
+      body: bytes,
+    });
+    return { status: res.status, json: await res.json() };
+  }
+
+  async function download(token, rel) {
+    const res = await fetch(assetUrl(rel), { headers: { Authorization: `Bearer ${token}`, 'X-RenNode-Client': 'desktop' } });
+    return { status: res.status, bytes: Buffer.from(await res.arrayBuffer()) };
+  }
+
+  it('announces uploads to every room member, lists them for catch-up, and serves the same bytes', async () => {
+    const created = await api('POST', '/api/collab/projects', host.token, {
+      id: 'proj_assets',
+      name: 'Asset VN',
+      projectJson: { id: 'proj_assets', name: 'Asset VN', nodes: [], edges: [], scripts: [], backgrounds: [] },
+    });
+    assert.equal(created.status, 201);
+    const inv = await api('POST', '/api/collab/projects/proj_assets/invitations', host.token, { username: 'asset_mate' });
+    assert.equal(inv.status, 201);
+    const acc = await api('POST', `/api/collab/invitations/${inv.json.invitation.id}/accept`, mate.token, {});
+    assert.equal(acc.status, 200);
+
+    let wsHost;
+    let wsMate;
+    try {
+      wsHost = await connectWs(wsUrl, host.token);
+      wsMate = await connectWs(wsUrl, mate.token);
+      wsHost.send(JSON.stringify({ type: 'join', projectId: 'proj_assets' }));
+      await wsHost.nextMsg((m) => m.type === 'room_state');
+      wsMate.send(JSON.stringify({ type: 'join', projectId: 'proj_assets' }));
+      await wsMate.nextMsg((m) => m.type === 'room_state');
+
+      // The teammate registers an image with a Korean file name.
+      const rel = 'assets/characters/아리_기쁨.png';
+      const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 9, 8, 7, 6, 5]);
+      const sha = crypto.createHash('sha256').update(png).digest('hex');
+      const up = await upload(mate.token, rel, png);
+      assert.equal(up.status, 200);
+      assert.equal(up.json.relPath, rel);
+      assert.equal(up.json.sha256, sha, 'upload reports the stored hash (the client records it)');
+
+      // Live: the host is told which file arrived and its hash; the uploader gets the same event.
+      const hostEvent = await wsHost.nextMsg((m) => m.type === 'asset_updated');
+      assert.equal(hostEvent.projectId, 'proj_assets');
+      assert.equal(hostEvent.relPath, rel);
+      assert.equal(hostEvent.sha256, sha);
+      assert.equal(hostEvent.senderUserId, mate.user.id);
+      const mateEvent = await wsMate.nextMsg((m) => m.type === 'asset_updated');
+      assert.equal(mateEvent.relPath, rel);
+
+      // Catch-up (open / rejoin / export): the project detail lists every stored file with its hash.
+      const detail = await api('GET', '/api/collab/projects/proj_assets', host.token);
+      assert.equal(detail.status, 200);
+      assert.deepEqual(
+        detail.json.assets.map((a) => [a.relPath, a.sha256]),
+        [[rel, sha]],
+      );
+      const dl = await download(host.token, rel);
+      assert.equal(dl.status, 200);
+      assert.deepEqual(dl.bytes, png);
+
+      // Same content again is deduplicated and not re-announced: the next event is for the next file.
+      const again = await upload(mate.token, rel, png);
+      assert.equal(again.status, 200);
+      assert.equal(again.json.deduplicated, true);
+      const bg = Buffer.from('second file');
+      assert.equal((await upload(host.token, 'assets/bg/room.png', bg)).status, 200);
+      const next = await wsMate.nextMsg((m) => m.type === 'asset_updated');
+      assert.equal(next.relPath, 'assets/bg/room.png');
+      assert.equal(next.senderUserId, host.user.id);
+
+      // A file nobody uploaded is a clean 404 (the client retries on its announcement); paths are confined.
+      assert.equal((await download(host.token, 'assets/bg/missing.png')).status, 404);
+      assert.equal((await download(host.token, 'assets/../secret.txt')).status, 400);
+      assert.equal((await download(outsider.token, rel)).status, 404, 'non-members cannot read assets');
+    } finally {
+      wsHost?.close();
+      wsMate?.close();
+    }
+  });
+
+  it('lets a signed-in user burst list requests, limits per user, and keeps the global limit elsewhere', async () => {
+    // Notification list and joined-projects list, opened repeatedly: far beyond the old shared 120/min.
+    for (let i = 0; i < 200; i += 1) {
+      const p = i % 2 === 0 ? '/api/collab/notifications' : '/api/collab/status';
+      const r = await api('GET', p, mate.token);
+      assert.equal(r.status, 200, `request ${i + 1} to ${p} was refused`);
+    }
+
+    // The per-user read budget still ends somewhere, and it is per user: another account on the same
+    // address is unaffected.
+    let limited = null;
+    for (let i = 0; i < 700 && !limited; i += 1) {
+      const r = await api('GET', '/api/collab/notifications', mate.token);
+      if (r.status === 429) limited = r;
+    }
+    assert.ok(limited, 'per-user read limit applies');
+    assert.equal(limited.json.code, 'RATE_LIMITED');
+    assert.equal((await api('GET', '/api/collab/notifications', host.token)).status, 200);
+
+    // Non-collab API routes keep the strict shared per-address limit.
+    let authLimited = false;
+    for (let i = 0; i < 130 && !authLimited; i += 1) {
+      const r = await api('GET', '/api/auth/me', host.token);
+      if (r.status === 429) authLimited = true;
+    }
+    assert.ok(authLimited, 'global /api limiter still applies outside /api/collab');
+  });
+});

@@ -1,11 +1,13 @@
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "../src/Account.h"
 #include "../src/App.h"
 #include "../src/CollabClient.h"
 #include "../src/Json.h"
+#include "../src/Net.h"
 
 namespace fs = std::filesystem;
 
@@ -182,8 +184,88 @@ int main() {
     fs::remove_all(tmpDir, ec);
   }
 
+  // 4. Cloud asset paths: same normalization as the server, references found anywhere in the project
+  {
+    Check(NormalizeCloudAssetPath("assets\\bg\\room.png") == "assets/bg/room.png", "Backslashes become slashes");
+    Check(NormalizeCloudAssetPath("  /assets/bg/room.png ") == "assets/bg/room.png", "Leading slash and spaces trimmed");
+    Check(NormalizeCloudAssetPath("assets/characters/\xEC\x95\x84\xEB\xA6\xAC_\xEA\xB8\xB0\xEC\x81\xA8.png") ==
+              "assets/characters/\xEC\x95\x84\xEB\xA6\xAC_\xEA\xB8\xB0\xEC\x81\xA8.png",
+          "Korean file names kept");
+    Check(NormalizeCloudAssetPath("game/images/room.png").empty(), "Outside assets/ is not a cloud asset");
+    Check(NormalizeCloudAssetPath("assets/../secret.txt").empty(), "Parent segment rejected");
+    Check(NormalizeCloudAssetPath("assets/bg/").empty(), "Directory path rejected");
+    Check(NormalizeCloudAssetPath("assets//bg.png").empty(), "Empty segment rejected");
+    Check(NormalizeCloudAssetPath("C:/assets/bg.png").empty() && NormalizeCloudAssetPath("assets/bg.png:stream").empty(),
+          "Drive letters and NTFS streams rejected");
+    Check(NormalizeCloudAssetPath("assets/a%20b.png").empty(), "Percent sign rejected (storage keys are URL-decoded)");
+    Check(NormalizeCloudAssetPath("assets/" + std::string(260, 'a')).empty(), "Over 260 UTF-16 units rejected");
+    Check(CloudAssetLocalPath(L"C:\\p", "assets/bg/room.png") == L"C:\\p\\assets\\bg\\room.png", "Local path uses backslashes");
+
+    Json project;
+    Json::Parse(R"({"backgrounds":[{"id":"bg1","filePath":"assets/bg/room.png"},{"id":"bg2","filePath":"assets\\bg\\room.png"}],
+                    "characters":[{"sprites":[{"filePath":"assets/characters/a.png"}]}],
+                    "settings":{"gui":{"background":"assets/gui/main_menu.jpg","font":"builtin:korean"}},
+                    "nodes":[{"data":{"text":"assets are great"}}]})",
+                project);
+    std::vector<std::string> refs = CollectReferencedAssetPaths(project);
+    Check(refs == std::vector<std::string>({"assets/bg/room.png", "assets/characters/a.png", "assets/gui/main_menu.jpg"}),
+          "Referenced asset paths collected once each, sorted, from any depth");
+  }
+
+  // 5. Local asset scan, missing-file detection and the upload decision
+  {
+    fs::path dir = fs::temp_directory_path() / L"rennode_collab_assets_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / L"assets" / L"bg", ec);
+    fs::create_directories(dir / L"assets" / L"characters", ec);
+    auto write = [](const fs::path& p, const char* bytes) { std::ofstream(p, std::ios::binary) << bytes; };
+    write(dir / L"assets" / L"bg" / L"room.png", "room");
+    write(dir / L"assets" / L"characters" / L"\uC544\uB9AC.png", "ari");
+    write(dir / L"assets" / L"bg" / L"hall.png.tmp", "partial");  // download in progress
+    write(dir / L"project.json", "{}");
+
+    std::vector<std::string> files = ListLocalAssetFiles(dir.wstring());
+    Check(files == std::vector<std::string>({"assets/bg/room.png", "assets/characters/\xEC\x95\x84\xEB\xA6\xAC.png"}),
+          "Asset scan lists files under assets/ only and skips partial downloads");
+
+    std::vector<std::string> missing =
+        MissingLocalAssets(dir.wstring(), {"assets/bg/room.png", "assets/bg/hall.png", "assets/characters/\xEC\x95\x84\xEB\xA6\xAC.png"});
+    Check(missing == std::vector<std::string>({"assets/bg/hall.png"}), "Only the absent file is missing");
+
+    LocalAssetStamp synced;
+    synced.sha256 = "aaa";
+    LocalAssetStamp refused = synced;
+    refused.rejected = true;
+    std::string serverA = "aaa", serverB = "bbb";
+    Check(ShouldUploadAsset(nullptr, nullptr, "aaa"), "A file the server lacks is uploaded");
+    Check(!ShouldUploadAsset(&serverA, nullptr, "aaa"), "Same content is not uploaded again");
+    Check(!ShouldUploadAsset(&serverB, nullptr, "aaa"), "Never-synced copy that differs from the server is not pushed over it");
+    Check(!ShouldUploadAsset(&serverB, &synced, "aaa"), "Unchanged stale copy does not overwrite a teammate's newer upload");
+    Check(ShouldUploadAsset(&serverA, &synced, "ccc"), "A file changed here since the last sync is uploaded");
+    Check(!ShouldUploadAsset(nullptr, &refused, "aaa"), "Content the server refused is not resent");
+    Check(ShouldUploadAsset(nullptr, &refused, "ccc"), "Refused file is retried once its content changes");
+
+    // With the server already holding every file, a sync job makes no request (an unreachable server
+    // would turn any request into a failure) and records the files' state for the next scan.
+    CloudAssetSyncJob job;
+    job.baseUrl = L"http://127.0.0.1:1";
+    job.projectId = "p";
+    job.projectDir = dir.wstring();
+    job.scanUploads = true;
+    job.indexReady = true;
+    job.downloads = {"assets/bg/room.png"};
+    job.serverShas["assets/bg/room.png"] = Sha256File((dir / L"assets" / L"bg" / L"room.png").wstring());
+    job.serverShas["assets/characters/\xEC\x95\x84\xEB\xA6\xAC.png"] = Sha256File((dir / L"assets" / L"characters" / L"\uC544\uB9AC.png").wstring());
+    CloudAssetSyncResult res = RunCloudAssetSync(job);
+    Check(res.downloaded.empty() && res.uploaded.empty() && res.failedUploads.empty(), "Synced files cause no transfer");
+    Check(res.stamps.size() == 2 && !res.refreshed && res.serverShas.empty(), "Job reports only what it learned");
+
+    fs::remove_all(dir, ec);
+  }
+
   if (g_fail == 0) {
-    std::printf("PASS Collab: entitlements, entity-level conflict-free merge, and CloudLink persistence ok\n");
+    std::printf("PASS Collab: entitlements, entity-level conflict-free merge, CloudLink persistence and asset sync ok\n");
     return 0;
   }
   return 1;

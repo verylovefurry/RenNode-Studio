@@ -27,7 +27,9 @@ class NotificationDialog : public ModalDialog {
   void paintBody() override;
   void respond(int64_t invitationId, bool accept);
   void markAllRead();
+  void runQueuedRefresh();
 
+  bool refreshQueued_ = false;  // asked while a request was running: one more fetch afterwards, not one per ask
   std::vector<NotificationItem> items_;
   std::wstring status_;
   bool statusError_ = false;

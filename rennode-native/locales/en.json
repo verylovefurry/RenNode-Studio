@@ -1465,5 +1465,8 @@
  "함께 보기에서 나왔습니다.": "You left the shared playtest.",
  "팀원 목록 (지금은 나만 접속 중)": "Team (only you are online)",
  "팀원 {0}명 접속 중 · 위치 보기와 호출": "{0} teammates online · see where they are or summon",
- "서버가 아직 호출 기능을 지원하지 않습니다. 서버 업데이트 후 다시 시도해 주세요.": "The server doesn't support summoning yet. Try again after the server is updated."
+ "서버가 아직 호출 기능을 지원하지 않습니다. 서버 업데이트 후 다시 시도해 주세요.": "The server doesn't support summoning yet. Try again after the server is updated.",
+ "에셋 파일 {0}개를 클라우드에 올리지 못했습니다: {1}": "Could not upload {0} asset file(s) to the cloud: {1}",
+ "클라우드에서 에셋 파일 {0}개를 받았습니다.": "Downloaded {0} asset file(s) from the cloud.",
+ "경고: 이 컴퓨터에 없는 에셋 파일 {0}개 (팀원이 아직 올리지 않았거나 받지 못했습니다): {1}": "Warning: {0} asset file(s) are not on this computer (a teammate has not uploaded them yet, or they could not be downloaded): {1}"
 }

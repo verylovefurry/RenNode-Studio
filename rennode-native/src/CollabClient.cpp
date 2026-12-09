@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <filesystem>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -596,7 +597,12 @@ CollabSimpleResult CollabUploadAsset(const std::wstring& baseUrl, const std::str
   std::wstring url = baseUrl + L"/api/collab/projects/" + Widen(UrlEncode(projectId)) + L"/assets?path=" + Widen(UrlEncode(relPath));
   if (!HttpBinaryUpload(L"PUT", url, localFilePath, token, r.httpStatus, resp, r.message)) return r;
   r.ok = (r.httpStatus >= 200 && r.httpStatus < 300);
-  if (!r.ok) r.message = ExtractErr(resp, r.httpStatus);
+  if (!r.ok) {
+    r.message = ExtractErr(resp, r.httpStatus);
+  } else {
+    Json j;
+    if (Json::Parse(resp, j) && j.isObject()) r.stringValue = j["sha256"].str();  // the hash the server stored
+  }
   return r;
 }
 
@@ -699,6 +705,238 @@ CollabSimpleResult CollabRespondInvitation(const std::wstring& baseUrl, const st
     r.message = ExtractErr(resp, r.httpStatus);
   }
   return r;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Cloud asset files
+
+std::string NormalizeCloudAssetPath(std::string_view raw) {
+  size_t b = 0, e = raw.size();
+  while (b < e && static_cast<unsigned char>(raw[b]) <= ' ') ++b;
+  while (e > b && static_cast<unsigned char>(raw[e - 1]) <= ' ') --e;
+  std::string rel(raw.substr(b, e - b));
+  std::replace(rel.begin(), rel.end(), '\\', '/');
+  size_t lead = rel.find_first_not_of('/');
+  rel.erase(0, lead == std::string::npos ? rel.size() : lead);
+  if (rel.rfind("assets/", 0) != 0) return {};
+  // ':' would name a drive or an NTFS stream here; '%' is kept out because storage keys are URL-decoded.
+  if (rel.find_first_of(std::string_view(":%\0", 3)) != std::string::npos) return {};
+  if (Widen(rel).size() > 260) return {};  // the server counts UTF-16 units
+  size_t pos = 0;
+  while (true) {
+    size_t slash = rel.find('/', pos);
+    std::string_view seg = std::string_view(rel).substr(pos, slash == std::string::npos ? std::string::npos : slash - pos);
+    if (seg.empty() || seg == "." || seg == "..") return {};
+    if (slash == std::string::npos) break;
+    pos = slash + 1;
+  }
+  return rel;
+}
+
+std::wstring CloudAssetLocalPath(const std::wstring& projectDir, const std::string& rel) {
+  std::wstring w = Widen(rel);
+  std::replace(w.begin(), w.end(), L'/', L'\\');
+  return projectDir + L"\\" + w;
+}
+
+namespace {
+void CollectAssetStrings(const Json& j, std::unordered_set<std::string>& out) {
+  switch (j.type()) {
+    case Json::Type::String: {
+      const std::string& s = j.asString();
+      if (s.size() > 7 && s.find("assets") != std::string::npos) {
+        std::string rel = NormalizeCloudAssetPath(s);
+        if (!rel.empty()) out.insert(std::move(rel));
+      }
+      break;
+    }
+    case Json::Type::Array:
+      for (const Json& v : j.items()) CollectAssetStrings(v, out);
+      break;
+    case Json::Type::Object:
+      for (const auto& kv : j.members()) CollectAssetStrings(kv.second, out);
+      break;
+    default:
+      break;
+  }
+}
+
+bool ReadLocalAssetStamp(const std::wstring& path, LocalAssetStamp& out) {
+  WIN32_FILE_ATTRIBUTE_DATA fa{};
+  if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &fa) || (fa.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) return false;
+  out.size = (static_cast<uint64_t>(fa.nFileSizeHigh) << 32) | fa.nFileSizeLow;
+  out.writeTime = static_cast<int64_t>((static_cast<uint64_t>(fa.ftLastWriteTime.dwHighDateTime) << 32) | fa.ftLastWriteTime.dwLowDateTime);
+  out.sha256.clear();
+  return true;
+}
+
+// Hash of the file at `path`, reusing the remembered one while size and write time are unchanged.
+bool CurrentAssetState(const std::wstring& path, const LocalAssetStamp* known, LocalAssetStamp& out) {
+  if (!ReadLocalAssetStamp(path, out)) return false;
+  if (known && known->size == out.size && known->writeTime == out.writeTime && !known->sha256.empty()) out.sha256 = known->sha256;
+  else out.sha256 = Sha256File(path);
+  return !out.sha256.empty();
+}
+
+// Asset transfers come in bursts (a whole project on first upload or open); a 429 pauses and retries a
+// bounded number of times instead of dropping the file.
+template <class Fn>
+CollabSimpleResult RetryWhenRateLimited(Fn&& fn) {
+  static constexpr DWORD kPauseMs[] = {2000, 5000, 10000};
+  CollabSimpleResult r = fn();
+  for (DWORD pause : kPauseMs) {
+    if (r.httpStatus != 429) break;
+    Sleep(pause);
+    r = fn();
+  }
+  return r;
+}
+}  // namespace
+
+std::vector<std::string> CollectReferencedAssetPaths(const Json& json) {
+  std::unordered_set<std::string> found;
+  CollectAssetStrings(json, found);
+  std::vector<std::string> out(found.begin(), found.end());
+  std::sort(out.begin(), out.end());
+  return out;
+}
+
+std::vector<std::string> MissingLocalAssets(const std::wstring& projectDir, const std::vector<std::string>& rels) {
+  std::vector<std::string> out;
+  for (const std::string& rel : rels) {
+    DWORD attr = GetFileAttributesW(CloudAssetLocalPath(projectDir, rel).c_str());
+    if (attr == INVALID_FILE_ATTRIBUTES || (attr & FILE_ATTRIBUTE_DIRECTORY)) out.push_back(rel);
+  }
+  return out;
+}
+
+std::vector<std::string> ListLocalAssetFiles(const std::wstring& projectDir) {
+  std::vector<std::string> out;
+  std::error_code ec;
+  std::filesystem::path root(projectDir);
+  std::filesystem::path assetsDir = root / L"assets";
+  if (!std::filesystem::is_directory(assetsDir, ec)) return out;
+  for (auto it = std::filesystem::recursive_directory_iterator(assetsDir, std::filesystem::directory_options::skip_permission_denied, ec);
+       !ec && it != std::filesystem::recursive_directory_iterator(); it.increment(ec)) {
+    std::error_code fileEc;
+    if (!it->is_regular_file(fileEc)) continue;
+    std::wstring ext = it->path().extension().wstring();
+    if (_wcsicmp(ext.c_str(), L".tmp") == 0) continue;  // HttpBinaryDownload's partial file
+    std::filesystem::path relPath = std::filesystem::relative(it->path(), root, fileEc);
+    if (fileEc) continue;
+    std::string rel = NormalizeCloudAssetPath(Narrow(relPath.wstring()));
+    if (!rel.empty()) out.push_back(std::move(rel));
+  }
+  std::sort(out.begin(), out.end());
+  return out;
+}
+
+bool ShouldUploadAsset(const std::string* serverSha, const LocalAssetStamp* lastSynced, const std::string& localSha) {
+  if (localSha.empty()) return false;
+  if (lastSynced && lastSynced->rejected && lastSynced->sha256 == localSha) return false;
+  if (!serverSha) return true;
+  if (*serverSha == localSha) return false;
+  return lastSynced && !lastSynced->sha256.empty() && lastSynced->sha256 != localSha;
+}
+
+CloudAssetSyncResult RunCloudAssetSync(CloudAssetSyncJob job) {
+  CloudAssetSyncResult res;
+  // Working copies of the caller's state; res carries back only what this job learned.
+  AssetShaMap& shas = job.serverShas;
+  LocalAssetStamps& stamps = job.stamps;
+  auto learnSha = [&](const std::string& rel, const std::string& sha) {
+    shas[rel] = sha;
+    res.serverShas[rel] = sha;
+  };
+  auto learnStamp = [&](const std::string& rel, const LocalAssetStamp& st) {
+    stamps[rel] = st;
+    res.stamps[rel] = st;
+  };
+
+  std::vector<std::string> fetch;
+  for (const std::string& raw : job.downloads) {
+    std::string rel = NormalizeCloudAssetPath(raw);
+    if (!rel.empty()) fetch.push_back(std::move(rel));
+  }
+  if (job.refreshIndex) {
+    CloudProjectDetail det = CollabFetchProject(job.baseUrl, job.token, job.projectId);
+    if (det.ok) {
+      shas.clear();
+      for (const CloudAssetInfo& a : det.assets) {
+        std::string rel = NormalizeCloudAssetPath(a.relPath);
+        if (rel.empty() || a.sha256.empty()) continue;
+        shas[rel] = a.sha256;
+        fetch.push_back(rel);  // only downloaded below when the local copy differs
+      }
+      res.refreshed = true;
+    }
+  }
+  std::sort(fetch.begin(), fetch.end());
+  fetch.erase(std::unique(fetch.begin(), fetch.end()), fetch.end());
+
+  // 1. Bring local files in line with the server (its copy wins for files that differ).
+  for (const std::string& rel : fetch) {
+    std::wstring dest = CloudAssetLocalPath(job.projectDir, rel);
+    auto known = shas.find(rel);
+    auto stampIt = stamps.find(rel);
+    const LocalAssetStamp* last = stampIt == stamps.end() ? nullptr : &stampIt->second;
+    LocalAssetStamp now;
+    if (CurrentAssetState(dest, last, now)) {
+      if (known != shas.end() && known->second == now.sha256) {
+        learnStamp(rel, now);
+        continue;
+      }
+      // No server hash to compare with: keep the local file rather than guess which copy is newer.
+      if (known == shas.end()) continue;
+      // Edited here while the server still has what was last synced: the upload scan below sends it.
+      if (last && !last->rejected && last->sha256 == known->second) continue;
+    }
+    CollabSimpleResult dl = RetryWhenRateLimited([&] { return CollabDownloadAsset(job.baseUrl, job.token, job.projectId, rel, dest); });
+    if (!dl.ok) {
+      res.unavailable.push_back(rel);  // not uploaded yet: its asset_updated announcement triggers the next try
+      continue;
+    }
+    LocalAssetStamp got;
+    if (CurrentAssetState(dest, nullptr, got)) {
+      learnStamp(rel, got);
+      learnSha(rel, got.sha256);  // what the server holds now, even if it changed since the list was read
+    }
+    res.downloaded.push_back(rel);
+  }
+
+  // 2. Upload what the server lacks or what changed here. Needs the server's list to compare against.
+  if (job.scanUploads && (job.indexReady || res.refreshed)) {
+    for (const std::string& rel : ListLocalAssetFiles(job.projectDir)) {
+      std::wstring path = CloudAssetLocalPath(job.projectDir, rel);
+      auto stampIt = stamps.find(rel);
+      const LocalAssetStamp* last = stampIt == stamps.end() ? nullptr : &stampIt->second;
+      LocalAssetStamp now;
+      if (!CurrentAssetState(path, last, now)) continue;
+      auto server = shas.find(rel);
+      const std::string* serverSha = server == shas.end() ? nullptr : &server->second;
+      if (serverSha && *serverSha == now.sha256) {
+        if (!last || last->sha256 != now.sha256 || last->writeTime != now.writeTime || last->size != now.size) learnStamp(rel, now);
+        continue;
+      }
+      if (!ShouldUploadAsset(serverSha, last, now.sha256)) continue;
+      CollabSimpleResult up = RetryWhenRateLimited([&] { return CollabUploadAsset(job.baseUrl, job.token, job.projectId, rel, path); });
+      if (up.ok) {
+        learnSha(rel, up.stringValue.empty() ? now.sha256 : up.stringValue);
+        learnStamp(rel, now);
+        res.uploaded.push_back(rel);
+      } else {
+        res.failedUploads.push_back(rel);
+        if (res.uploadError.empty()) res.uploadError = up.message;
+        // Refused outright (quota, invalid path): remember the content so later saves do not resend it.
+        if (up.httpStatus >= 400 && up.httpStatus < 500) {
+          now.rejected = true;
+          learnStamp(rel, now);
+        }
+      }
+    }
+  }
+  if (res.refreshed) res.serverShas = std::move(shas);
+  return res;
 }
 
 // ---------------------------------------------------------------------------------------------------

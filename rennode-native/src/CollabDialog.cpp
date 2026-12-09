@@ -71,6 +71,7 @@ void CollabProjectPickerDialog::fetchCloudProjects() {
     cloudLoaded_ = true;
     return;
   }
+  if (busy_) return;  // reopened while the previous fetch runs: that result fills the list
   busy_ = true;
   std::wstring baseUrl = ResolveApiBaseUrl(*h_.paths);
   std::string token = h_.account->token;
@@ -179,6 +180,10 @@ void NotificationDialog::refresh() {
     if (invalidate_) invalidate_();
     return;
   }
+  if (busy_) {
+    refreshQueued_ = true;
+    return;
+  }
   busy_ = true;
   std::wstring baseUrl = ResolveApiBaseUrl(*h_.paths);
   std::string token = h_.account->token;
@@ -196,8 +201,15 @@ void NotificationDialog::refresh() {
         statusError_ = true;
       }
       if (invalidate_) invalidate_();
+      runQueuedRefresh();
     };
   });
+}
+
+void NotificationDialog::runQueuedRefresh() {
+  if (!refreshQueued_) return;
+  refreshQueued_ = false;
+  if (open_) refresh();
 }
 
 void NotificationDialog::respond(int64_t invitationId, bool accept) {
@@ -223,6 +235,7 @@ void NotificationDialog::respond(int64_t invitationId, bool accept) {
         status_ = res.message;
         statusError_ = true;
         if (invalidate_) invalidate_();
+        runQueuedRefresh();
         return;
       }
       status_ = res.message;
@@ -234,6 +247,7 @@ void NotificationDialog::respond(int64_t invitationId, bool accept) {
         return;
       }
       if (invalidate_) invalidate_();
+      runQueuedRefresh();
     };
   });
 }
@@ -255,6 +269,7 @@ void NotificationDialog::markAllRead() {
         if (onUnreadChanged) onUnreadChanged(listRes.unreadCount);
       }
       if (invalidate_) invalidate_();
+      runQueuedRefresh();
     };
   });
 }
@@ -379,6 +394,7 @@ void CollabDialog::refresh() {
     if (invalidate_) invalidate_();
     return;
   }
+  if (busy_) return;  // a request is already running; its result refreshes the dialog
   busy_ = true;
   std::wstring baseUrl = ResolveApiBaseUrl(*h_.paths);
   std::string token = h_.account->token;

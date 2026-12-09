@@ -7,7 +7,9 @@
 #include <deque>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 #include "App.h"
@@ -205,6 +207,66 @@ CollabSimpleResult CollabMarkNotificationsRead(const std::wstring& baseUrl, cons
                                                const std::vector<int64_t>& ids = {});
 CollabSimpleResult CollabRespondInvitation(const std::wstring& baseUrl, const std::string& token,
                                            int64_t invitationId, bool accept, std::string& outProjectName);
+
+// ---- Cloud asset files ------------------------------------------------------------------------------
+// Asset files travel apart from the project JSON: whoever has a file under assets/ uploads it, the
+// server announces it to the room (asset_updated), and teammates fetch it live, again when they join or
+// open the project, and before an export.
+
+// "assets/..." with forward slashes, or empty when the path cannot be a cloud asset (same rules as the
+// server's normalizeAssetRelPath).
+std::string NormalizeCloudAssetPath(std::string_view raw);
+// <projectDir>\assets\... for a normalized cloud asset path.
+std::wstring CloudAssetLocalPath(const std::wstring& projectDir, const std::string& rel);
+// Every distinct asset path a string value anywhere in `json` refers to, sorted.
+std::vector<std::string> CollectReferencedAssetPaths(const Json& json);
+// The paths among `rels` with no file in projectDir.
+std::vector<std::string> MissingLocalAssets(const std::wstring& projectDir, const std::vector<std::string>& rels);
+// Files under <projectDir>\assets as cloud asset paths, without in-progress downloads (*.tmp).
+std::vector<std::string> ListLocalAssetFiles(const std::wstring& projectDir);
+
+struct LocalAssetStamp {
+  uint64_t size = 0;
+  int64_t writeTime = 0;  // last-write FILETIME ticks
+  std::string sha256;
+  bool rejected = false;  // the server refused this content (quota, invalid path): not resent until it changes
+};
+using AssetShaMap = std::unordered_map<std::string, std::string>;         // path -> sha256
+using LocalAssetStamps = std::unordered_map<std::string, LocalAssetStamp>;  // path -> state when last synced
+
+// A file the server lacks is always uploaded. One the server holds with other content is uploaded only
+// when it changed here since it was last synced, so a stale copy (its download failed or has not run
+// yet) never overwrites a teammate's newer upload. Content the server already refused is not resent.
+bool ShouldUploadAsset(const std::string* serverSha, const LocalAssetStamp* lastSynced, const std::string& localSha);
+
+struct CloudAssetSyncJob {
+  std::wstring baseUrl;
+  std::string token;
+  std::string projectId;
+  std::wstring projectDir;
+  bool refreshIndex = false;           // re-read the server's asset list; files that differ are downloaded
+  bool scanUploads = false;            // upload local files the server lacks or that changed here
+  std::vector<std::string> downloads;  // announced, or referenced but missing here
+  bool indexReady = false;             // serverShas reflects the server
+  AssetShaMap serverShas;
+  LocalAssetStamps stamps;
+};
+
+// Only what the job learned, so it merges over state that changed while it ran.
+struct CloudAssetSyncResult {
+  bool refreshed = false;   // serverShas is the server's complete list (refreshIndex succeeded)
+  AssetShaMap serverShas;   // refreshed: the complete list; otherwise the entries this job learned
+  LocalAssetStamps stamps;  // files whose state this job checked or changed
+  std::vector<std::string> downloaded;
+  std::vector<std::string> unavailable;  // downloads the server could not provide (not uploaded yet)
+  std::vector<std::string> uploaded;
+  std::vector<std::string> failedUploads;
+  std::wstring uploadError;  // first upload failure
+};
+
+// Blocking (worker thread). Downloads run before the upload scan so a file just fetched is never taken
+// for a local edit; requests the server rate-limits are retried a few times with a growing pause.
+CloudAssetSyncResult RunCloudAssetSync(CloudAssetSyncJob job);
 
 // Pure Windows WinHTTP WebSocket client for /ws/collab (zero third-party libraries).
 class CollabWsClient {

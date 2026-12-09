@@ -30,6 +30,7 @@ export const TERMS_EN: TermsLocaleBundle = {
     footerLangsAria: 'Supported language shortcuts',
     footerNote:
       'RenNode Studio legal notice page. Displayed clauses strictly reflect currently shipped features and update alongside future releases.',
+    footerContact: 'Contact',
     footerSdkNote:
       'The Ren’Py SDK is not bundled inside the app and is downloaded optionally from official GitHub releases.',
     backToTop: 'Back to top',
@@ -496,7 +497,11 @@ export const TERMS_EN: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[Accounts] Username, email address, verification code logs, hashed password, IP address, User-Agent, device label, session token hash, and security audit logs.',
+              text: '[Accounts] User ID, email address, email verification history, one-way hashed password, plan and license status, IP address, User-Agent, PC name (app sign-in), session token hashes, and security audit logs.',
+              requires: 'accounts',
+            },
+            {
+              text: '[Website Sign-In] When you sign in on the website, one essential cookie (rennode_sid, HttpOnly) keeps you signed in; no advertising or analytics cookies are used.',
               requires: 'accounts',
             },
             {
@@ -530,7 +535,7 @@ export const TERMS_EN: TermsLocaleBundle = {
               text: 'Delivering official installer binaries and release metadata.',
             },
             {
-              text: 'Verifying email ownership, authenticating sessions, recovering usernames/passwords, and preventing abuse.',
+              text: 'Identifying members, sending 6-digit verification codes, user ID reminders, temporary passwords, and plan or license grant notices, and preventing unauthorized sign-ins.',
               requires: 'accounts',
             },
             {
@@ -565,7 +570,7 @@ export const TERMS_EN: TermsLocaleBundle = {
               requires: 'accounts',
             },
             {
-              text: 'Session tokens are purged upon expiration, sign-out, or password reset/change.',
+              text: 'Sign-in sessions expire after 14 days (web) or 90 days (app). Signing out deletes that session, a password reset deletes all sessions, and a password change deletes every session except the current device.',
               requires: 'accounts',
             },
             {
@@ -599,7 +604,7 @@ export const TERMS_EN: TermsLocaleBundle = {
               text: 'GitHub Releases API for official installer and optional Ren’Py SDK metadata.',
             },
             {
-              text: 'Transactional email delivery (e.g., Brevo) for signup codes and password recovery.',
+              text: 'Transactional email delivery (Brevo) for signup codes, user ID reminders, temporary passwords, and plan or license grant notices.',
               requires: 'accounts',
             },
             {
@@ -621,10 +626,10 @@ export const TERMS_EN: TermsLocaleBundle = {
           title: 'Your Rights and Contact',
           paragraphs: [
             {
-              text: 'You may view, update, or request deletion of your account information at any time, and clear browser localStorage preferences directly in your browser.',
+              text: 'You may view or correct your information, change your password, and request deletion of your account at any time. You can clear the website language setting from browser storage and the sign-in cookie by signing out or through your browser settings.',
             },
             {
-              text: 'For legal or privacy inquiries, please contact us via the official repository (github.com/verylovefurry/RenNode-Studio) or official support channels.',
+              text: 'For privacy or terms inquiries and account deletion requests, please email support@rennode.com.',
             },
           ],
         },

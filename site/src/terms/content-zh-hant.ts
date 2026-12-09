@@ -30,6 +30,7 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
     footerLangsAria: '支援語言快速切換',
     footerNote:
       'RenNode Studio 條款說明頁面。頁面僅顯示目前開放功能適用條款，隨版本更新同步修訂。',
+    footerContact: '聯絡我們',
     footerSdkNote:
       '軟體本身不含 Ren’Py SDK，將依使用者確認後從 GitHub 官方發布頁面下載設定。',
     backToTop: '返回頂部',
@@ -489,7 +490,11 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[帳號功能] 帳號名稱、電子郵件、驗證碼檢核紀錄、雜湊密碼、IP 位址、User-Agent、裝置名稱、工作階段權杖雜湊及稽核日誌。',
+              text: '[帳號功能] 帳號 ID、電子郵件地址、電子郵件驗證紀錄、單向雜湊處理之密碼、使用方案與授權狀態、連線 IP 位址、User-Agent、電腦名稱（應用程式登入時）、工作階段權杖雜湊及安全稽核紀錄。',
+              requires: 'accounts',
+            },
+            {
+              text: '[網站登入] 於網站登入時，會使用 1 個維持登入狀態所需之必要 Cookie（rennode_sid，HttpOnly），不使用任何廣告或分析用途之 Cookie。',
               requires: 'accounts',
             },
             {
@@ -516,7 +521,7 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
           paragraphs: [{ text: '所蒐集資料僅限於維持已啟用功能之運作與安全稽核：' }],
           bullets: [
             { text: '提供官方安裝檔與版本驗證資訊。' },
-            { text: '寄送註冊驗證碼與臨時密碼、管理登入工作階段並防範濫用。', requires: 'accounts' },
+            { text: '識別會員，寄送 6 位數驗證碼、帳號 ID 通知、臨時密碼及方案與授權核發通知郵件，防範異常登入並進行安全稽核。', requires: 'accounts' },
             { text: '核對付費授權狀態與離線驗證憑證。', requires: 'paidLicense' },
             { text: '同步雲端專案、寄送團隊邀請通知，並依方案管理儲存用量與成員人數。', requires: 'cloudCollab' },
             {
@@ -532,7 +537,7 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
           paragraphs: [{ text: '於目的達成後除依法應保存者外均將儘速刪除：' }],
           bullets: [
             { text: '信箱驗證碼於 10 分鐘後到期或經使用後立即失效。', requires: 'accounts' },
-            { text: '登入工作階段權杖於屆期、登出或密碼重設時立即清除。', requires: 'accounts' },
+            { text: '登入工作階段：網站 14 天、應用程式 90 天後失效；登出時刪除該工作階段，重設密碼時刪除全部工作階段，變更密碼時刪除目前裝置以外之其他工作階段。', requires: 'accounts' },
             { text: 'Cloudflare R2 雲端建置產物每專案僅保留最新 3 份或於產生 7 天後自動刪除。', requires: 'cloudBuild' },
             { text: '交易及販售代理結算紀錄依法最長保存 5 年。', requires: 'assetStore' },
             {
@@ -551,7 +556,7 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
           paragraphs: [{ text: '服務運作可能使用以下技術基礎設施：' }],
           bullets: [
             { text: 'GitHub Releases API（官方安裝檔及 Ren’Py SDK 發布資訊）。' },
-            { text: '電子郵件寄送服務（如 Brevo：寄送驗證碼與臨時密碼）。', requires: 'accounts' },
+            { text: '電子郵件寄送（Brevo）：寄送註冊驗證碼、帳號 ID 通知、臨時密碼及方案與授權核發通知郵件。', requires: 'accounts' },
             { text: 'Hostinger KVM 2 伺服器與 PostgreSQL（帳號、工作階段與授權中繼資料）。', requires: 'accounts' },
             { text: 'Cloudflare R2（加密素材及建置產物分發）。', requires: 'assetStore' },
             {
@@ -565,7 +570,10 @@ export const TERMS_ZH_HANT: TermsLocaleBundle = {
           title: '使用者權利與聯絡方式',
           paragraphs: [
             {
-              text: '您得隨時查閱、變更密碼或申請刪除帳號，亦得自行清除瀏覽器 localStorage。相關洽詢請透過官方程式碼庫（github.com/verylovefurry/RenNode-Studio）與我們聯繫。',
+              text: '您得隨時查閱、更正個人資料，變更密碼並申請刪除帳號。網站語言設定可於瀏覽器儲存空間清除，登入 Cookie 可透過登出或瀏覽器設定刪除。',
+            },
+            {
+              text: '如有隱私或條款相關洽詢及刪除帳號申請，請寄信至 support@rennode.com。',
             },
           ],
         },

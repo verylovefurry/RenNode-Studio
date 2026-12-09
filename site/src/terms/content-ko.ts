@@ -30,6 +30,7 @@ export const TERMS_KO: TermsLocaleBundle = {
     footerLangsAria: '지원 언어 바로가기',
     footerNote:
       'RenNode Studio 안내 페이지. 현재 제공 중인 기능 범위에 해당하는 약관만 게시되며, 기능 추가 시 약관도 함께 갱신됩니다.',
+    footerContact: '문의 및 연락',
     footerSdkNote:
       'Ren’Py SDK는 앱에 포함되지 않으며 사용자 선택에 따라 공식 GitHub 릴리스에서 내려받습니다.',
     backToTop: '맨 위로',
@@ -516,7 +517,11 @@ export const TERMS_KO: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[필수/계정 기능] 회원가입 및 로그인 시: 아이디, 이메일 주소, 이메일 인증번호 검증 이력, 단방향 해시 처리된 비밀번호, 접속 IP 주소, User-Agent, 기기명(앱 로그인 시), 세션 토큰 해시 및 감사 로그',
+              text: '[필수/계정 기능] 회원가입 및 로그인 시: 아이디, 이메일 주소, 이메일 인증번호 검증 이력, 단방향 해시 처리된 비밀번호, 이용 플랜·라이선스 상태, 접속 IP 주소, User-Agent, PC 이름(앱 로그인 시), 세션 토큰 해시 및 보안 감사 로그',
+              requires: 'accounts',
+            },
+            {
+              text: '[필수/웹 로그인] 웹사이트에서 로그인한 경우 로그인 상태 유지를 위한 필수 쿠키(rennode_sid, HttpOnly) 1개를 사용하며, 광고·분석 목적의 쿠키는 사용하지 않습니다.',
               requires: 'accounts',
             },
             {
@@ -550,7 +555,7 @@ export const TERMS_KO: TermsLocaleBundle = {
               text: '웹사이트 접속 통계 없이 안전한 설치파일 배포 및 GitHub 공식 릴리스 버전 정보 제공',
             },
             {
-              text: '회원 식별, 6자리 이메일 인증코드 및 임시 비밀번호 발송, 부정 로그인 차단 및 보안 감사',
+              text: '회원 식별, 6자리 이메일 인증번호·아이디 안내·임시 비밀번호·플랜 및 라이선스 부여 안내 메일 발송, 부정 로그인 차단 및 보안 감사',
               requires: 'accounts',
             },
             {
@@ -585,7 +590,7 @@ export const TERMS_KO: TermsLocaleBundle = {
               requires: 'accounts',
             },
             {
-              text: '로그인 세션 토큰: 웹/앱 세션 만료 기한 도래 또는 로그아웃·비밀번호 변경 시 즉시 삭제',
+              text: '로그인 세션: 웹 14일·앱 90일 후 만료되며, 로그아웃 시 해당 세션, 비밀번호 재설정 시 모든 세션, 비밀번호 변경 시 현재 기기를 제외한 다른 세션을 즉시 삭제',
               requires: 'accounts',
             },
             {
@@ -619,7 +624,7 @@ export const TERMS_KO: TermsLocaleBundle = {
               text: 'GitHub Releases API: 서버 또는 로컬 캐시를 통한 최신 Windows 설치파일 및 Ren’Py SDK 공식 배포본 조회',
             },
             {
-              text: '이메일 발송(Brevo 등): 회원가입 인증번호, 아이디 안내 및 임시 비밀번호 발송',
+              text: '이메일 발송(Brevo): 회원가입 인증번호, 아이디 안내, 임시 비밀번호 및 플랜·라이선스 부여 안내 메일 발송',
               requires: 'accounts',
             },
             {
@@ -641,10 +646,10 @@ export const TERMS_KO: TermsLocaleBundle = {
           title: '이용자의 권리와 행사 방법',
           paragraphs: [
             {
-              text: '이용자는 언제든지 등록된 본인의 정보를 열람·정정·비밀번호 변경하거나 계정 삭제(회원 탈퇴)를 요청할 수 있습니다. 웹사이트의 로컬 저장 언어 설정은 브라우저 설정에서 직접 삭제할 수 있습니다.',
+              text: '이용자는 언제든지 등록된 본인의 정보를 열람·정정하고 비밀번호를 변경할 수 있으며, 계정 삭제(회원 탈퇴)를 요청할 수 있습니다. 웹사이트의 언어 설정은 브라우저 저장소에서, 로그인 쿠키는 로그아웃 또는 브라우저 설정에서 직접 삭제할 수 있습니다.',
             },
             {
-              text: '개인정보 및 약관 관련 문의는 공식 저장소(github.com/verylovefurry/RenNode-Studio) 또는 서비스 내 안내된 공식 연락 창구를 통해 접수하실 수 있습니다.',
+              text: '개인정보 및 약관 관련 문의와 계정 삭제 요청은 support@rennode.com 으로 보내 주시기 바랍니다.',
             },
           ],
         },

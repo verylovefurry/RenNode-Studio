@@ -1133,6 +1133,39 @@
   font-size: var(--text-sm);
 }
 
+.mast-footer__contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  font-style: normal;
+  font-size: var(--text-sm);
+}
+
+.mast-footer__contact-label {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.mast-footer__contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-2);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mast-footer__contact-link:hover {
+    color: var(--color-ink);
+  }
+}
+
 .mast-footer__langs {
   display: flex;
   flex-wrap: wrap;

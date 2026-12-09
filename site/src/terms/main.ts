@@ -80,6 +80,7 @@ function applyUiChrome(lang: AppLang): void {
   setText('[data-terms-ui="tocHeading"]', ui.tocHeading);
   setText('[data-terms-ui="footerNote"]', ui.footerNote);
   setText('[data-terms-ui="footerSdkNote"]', ui.footerSdkNote);
+  setText('[data-terms-ui="footerContact"]', ui.footerContact);
 
   const select = document.getElementById('lang-select') as HTMLSelectElement | null;
   if (select && select.value !== lang) select.value = lang;

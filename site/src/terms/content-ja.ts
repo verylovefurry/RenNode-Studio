@@ -30,6 +30,7 @@ export const TERMS_JA: TermsLocaleBundle = {
     footerLangsAria: '対応言語の切り替えリンク',
     footerNote:
       'RenNode Studio 規約案内ページ。現在提供中の機能範囲に該当する条項のみ掲載し、機能追加に合わせて更新します。',
+    footerContact: 'お問い合わせ',
     footerSdkNote:
       'Ren’Py SDKはアプリ内に含まれず、ユーザーの同意によりGitHub公式リリースから取得します。',
     backToTop: '先頭へ戻る',
@@ -489,7 +490,11 @@ export const TERMS_JA: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[アカウント] ユーザーID、メールアドレス、6桁認証コード確認履歴、ハッシュ化パスワード、IP アドレス、User-Agent、端末名、セッショントークンハッシュおよび監査ログ。',
+              text: '[アカウント] ID、メールアドレス、メール認証履歴、一方向ハッシュ化されたパスワード、利用プラン・ライセンス状態、接続IPアドレス、User-Agent、PC名（アプリでのログイン時）、セッショントークンのハッシュおよびセキュリティ監査ログ。',
+              requires: 'accounts',
+            },
+            {
+              text: '[ウェブログイン] ウェブサイトでログインした場合、ログイン状態の維持に必要なクッキー（rennode_sid、HttpOnly）を1つ使用します。広告・分析目的のクッキーは使用しません。',
               requires: 'accounts',
             },
             {
@@ -517,7 +522,7 @@ export const TERMS_JA: TermsLocaleBundle = {
           bullets: [
             { text: '安全なインストーラー配布および GitHub 公式最新リリース情報の提供。' },
             {
-              text: 'メール認証コードおよび仮パスワード送信、セッション管理、不正ログイン防止。',
+              text: '会員の識別、6桁の認証番号・ID案内・仮パスワード・プランおよびライセンス付与案内メールの送信、不正ログインの防止およびセキュリティ監査。',
               requires: 'accounts',
             },
             {
@@ -552,7 +557,7 @@ export const TERMS_JA: TermsLocaleBundle = {
               requires: 'accounts',
             },
             {
-              text: 'セッショントークンは期限到来・ログアウト・パスワード再設定時に削除されます。',
+              text: 'ログインセッション：ウェブは14日、アプリは90日で失効し、ログアウト時は当該セッション、パスワード再設定時はすべてのセッション、パスワード変更時は現在の端末以外のセッションを直ちに削除。',
               requires: 'accounts',
             },
             {
@@ -579,7 +584,7 @@ export const TERMS_JA: TermsLocaleBundle = {
           paragraphs: [{ text: '運用にあたり以下の外部インフラを利用する場合があります。' }],
           bullets: [
             { text: 'GitHub Releases API（インストーラーおよび Ren’Py SDK メタ情報取得）' },
-            { text: 'メール配信サービス（Brevo 等：認証コード・ID通知・仮パスワード送信）', requires: 'accounts' },
+            { text: 'メール送信（Brevo）：会員登録の認証番号、ID案内、仮パスワードおよびプラン・ライセンス付与案内メールの送信。', requires: 'accounts' },
             { text: 'Hostinger KVM 2 サーバーおよび PostgreSQL（認証・セッション・ライセンスメタデータ保管）', requires: 'accounts' },
             { text: 'Cloudflare R2（暗号化アセットおよびビルド成果物配信）', requires: 'assetStore' },
             {
@@ -593,7 +598,10 @@ export const TERMS_JA: TermsLocaleBundle = {
           title: 'ユーザーの権利およびお問い合わせ',
           paragraphs: [
             {
-              text: 'ユーザーは自己情報の確認・パスワード変更・削除を要請でき、ブラウザ保存設定は端末上で削除できます。お問い合わせは公式リポジトリ（github.com/verylovefurry/RenNode-Studio）または案内窓口までご連絡ください。',
+              text: '利用者はいつでも自己の情報の閲覧・訂正、パスワードの変更およびアカウント削除（退会）の要請ができます。ウェブサイトの言語設定はブラウザのストレージから、ログインクッキーはログアウトまたはブラウザ設定から削除できます。',
+            },
+            {
+              text: '個人情報および規約に関するお問い合わせ、アカウント削除の要請は support@rennode.com までお送りください。',
             },
           ],
         },

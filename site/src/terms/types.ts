@@ -64,6 +64,7 @@ export interface TermsUiCopy {
   featureScopeNote: string;
   footerLangsAria: string;
   footerNote: string;
+  footerContact: string;
   footerSdkNote: string;
   backToTop: string;
 }

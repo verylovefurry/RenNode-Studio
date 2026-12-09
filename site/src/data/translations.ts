@@ -187,6 +187,7 @@ export interface TranslationDict {
 
   footerLangsAria: string;
   footerNote: string;
+  footerContact: string;
   footerSdkNote: string;
 }
 
@@ -400,6 +401,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     footerLangsAria: '지원 언어 바로가기',
     footerNote:
       'RenNode Studio 프로토타입 안내 페이지. 현재 무료 V1.0 네이티브 코어 에디터 설치파일만 배포하며, 유료 결제는 아직 열려 있지 않습니다.',
+    footerContact: '문의 및 연락',
     footerSdkNote: 'Ren’Py SDK는 앱에 포함되지 않으며 사용자 선택에 따라 공식 GitHub 릴리스에서 내려받습니다.',
   },
 
@@ -613,6 +615,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     footerLangsAria: 'Supported language shortcuts',
     footerNote:
       'RenNode Studio prototype site. Only the free V1.0 native Windows installer is distributed right now; paid billing is not yet active.',
+    footerContact: 'Contact',
     footerSdkNote:
       'The Ren’Py SDK is not bundled inside the app and is downloaded optionally from official GitHub releases.',
   },
@@ -827,6 +830,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     footerLangsAria: '対応言語の切り替えリンク',
     footerNote:
       'RenNode Studio プロトタイプ案内ページ。現在は無料のV1.0ネイティブ版インストーラーのみ公開しており、有料決済はまだ提供していません。',
+    footerContact: 'お問い合わせ',
     footerSdkNote:
       'Ren’Py SDKはアプリ内に含まれず、ユーザーの同意によりGitHub公式リリースから取得します。',
   },
@@ -1040,6 +1044,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     footerLangsAria: '支持语言快速切换',
     footerNote:
       'RenNode Studio 产品原型展示页。当前仅提供免费 V1.0 原生编辑器安装包下载，暂未开放付费结账。',
+    footerContact: '联系我们',
     footerSdkNote:
       '软件本身不包含 Ren’Py SDK，需由用户确认后从 GitHub 官方发布源下载配置。',
   },
@@ -1253,6 +1258,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     footerLangsAria: '支援語言快速切換',
     footerNote:
       'RenNode Studio 產品原型展示頁面。目前僅釋出免費 V1.0 原生編輯器安裝檔，尚未開放付費結帳。',
+    footerContact: '聯絡我們',
     footerSdkNote:
       '軟體本身不含 Ren’Py SDK，將依使用者確認後從 GitHub 官方發布頁面下載設定。',
   },

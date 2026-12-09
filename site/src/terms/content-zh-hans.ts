@@ -30,6 +30,7 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
     footerLangsAria: '支持语言快速切换',
     footerNote:
       'RenNode Studio 条款说明页面。页面仅显示当前已开放功能适用条款，随产品迭代同步更新。',
+    footerContact: '联系我们',
     footerSdkNote:
       '软件本身不包含 Ren’Py SDK，需由用户确认后从 GitHub 官方发布源下载配置。',
     backToTop: '返回顶部',
@@ -489,7 +490,11 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[账号功能] 用户名、邮箱、6 位验证码校验记录、哈希密码、IP、User-Agent、设备名称、会话令牌哈希与审计日志。',
+              text: '[账号功能] 账号 ID、邮箱地址、邮箱验证记录、单向哈希处理的密码、使用方案与许可证状态、访问 IP 地址、User-Agent、电脑名称（应用登录时）、会话令牌哈希及安全审计日志。',
+              requires: 'accounts',
+            },
+            {
+              text: '[网站登录] 在网站登录时，会使用 1 个用于保持登录状态的必要 Cookie（rennode_sid，HttpOnly），不使用任何广告或分析用途的 Cookie。',
               requires: 'accounts',
             },
             {
@@ -516,7 +521,7 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
           paragraphs: [{ text: '所收集的信息仅用于维持已开放服务的正常运行与安全防护：' }],
           bullets: [
             { text: '提供官方安装包及版本校验信息。' },
-            { text: '发送邮箱验证码与临时密码、鉴权会话及防范异常请求。', requires: 'accounts' },
+            { text: '识别会员，发送 6 位验证码、账号 ID 提示、临时密码及方案与许可证授予通知邮件，防范异常登录并进行安全审计。', requires: 'accounts' },
             { text: '核验付费许可与签发离线运行凭证。', requires: 'paidLicense' },
             { text: '同步云端项目、发送团队邀请通知，并按方案管理存储用量与成员人数。', requires: 'cloudCollab' },
             {
@@ -532,7 +537,7 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
           paragraphs: [{ text: '在目的达成后除法定保存期外将及时删除：' }],
           bullets: [
             { text: '邮箱验证码于 10 分钟后过期或使用后立即失效。', requires: 'accounts' },
-            { text: '会话令牌于过期、登出或密码重置时删除。', requires: 'accounts' },
+            { text: '登录会话：网站 14 天、应用 90 天后失效；退出登录时删除该会话，重置密码时删除全部会话，修改密码时删除当前设备以外的其他会话。', requires: 'accounts' },
             { text: 'Cloudflare R2 云构建产物按每项目保留最近 3 份或 7 天后自动删除。', requires: 'cloudBuild' },
             { text: '交易及销售代理结算记录依法最长保存 5 年。', requires: 'assetStore' },
             {
@@ -551,7 +556,7 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
           paragraphs: [{ text: '当前架构可能涉及以下技术基础设施：' }],
           bullets: [
             { text: 'GitHub Releases API（官方安装包及 Ren’Py SDK 发布信息）。' },
-            { text: '邮件服务（如 Brevo：发送注册验证码与临时密码）。', requires: 'accounts' },
+            { text: '邮件发送（Brevo）：发送注册验证码、账号 ID 提示、临时密码及方案与许可证授予通知邮件。', requires: 'accounts' },
             { text: 'Hostinger KVM 2 与 PostgreSQL（账号、会话及服务元数据）。', requires: 'accounts' },
             { text: 'Cloudflare R2（加密素材与构建文件分发）。', requires: 'assetStore' },
             {
@@ -565,7 +570,10 @@ export const TERMS_ZH_HANS: TermsLocaleBundle = {
           title: '用户权利与联系方式',
           paragraphs: [
             {
-              text: '您可随时查询、修改密码或申请注销账号，也可自行清除浏览器 localStorage。如有隐私或条款咨询，请通过官方仓库（github.com/verylovefurry/RenNode-Studio）联系我们。',
+              text: '您可随时查询、更正个人信息，修改密码并申请注销账号。网站语言设置可在浏览器存储中清除，登录 Cookie 可通过退出登录或浏览器设置删除。',
+            },
+            {
+              text: '如有隐私或条款相关咨询及注销账号申请，请发送邮件至 support@rennode.com。',
             },
           ],
         },

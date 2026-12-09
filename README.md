@@ -14,7 +14,11 @@ Windows 네이티브(C++20 + Win32 + Direct2D + DirectWrite + Media Foundation)�
 - **GitHub 자동 업데이트 감지**: 앱 실행 시 최신 GitHub 릴리스를 감지하여 **지금 업데이트 / 다음에 다시 묻기 / 이 버전 유지** 선택 창 제공
 
 ## 다운로드 및 설치
-[Releases](https://github.com/verylovefurry/RenNode-Studio/releases) 페이지에서 최신 `RenNodeStudio-Setup-*.exe` 설치 파일을 내려받아 설치하세요.
+[Releases](https://github.com/verylovefurry/RenNode-Studio/releases) 페이지 또는 공식 웹사이트 [rennode.com](https://rennode.com)에서 최신 `RenNodeStudio-Setup-*.exe` 설치 파일을 내려받아 설치하세요.
+
+- 사용법: [rennode.com/manual.html](https://rennode.com/manual.html)
+- 이용약관 및 개인정보 처리방침: [rennode.com/terms.html](https://rennode.com/terms.html)
+- 문의 및 연락: [support@rennode.com](mailto:support@rennode.com)
 
 ## 소스에서 빌드 (Windows / MSVC)
 1. Visual Studio 2022 Build Tools (`Desktop development with C++`) 설치

@@ -6,7 +6,7 @@
 #include "App.h"
 
 // GitHub Releases auto-update checker & downloader (zero third-party deps; WinHTTP via Net.h).
-inline constexpr const char* kAppVersion = "1.1.2";
+inline constexpr const char* kAppVersion = "1.1.3";
 inline constexpr const char* kGithubOwner = "verylovefurry";
 inline constexpr const char* kGithubRepo = "RenNode-Studio";
 inline constexpr const wchar_t* kGithubLatestApiUrl =

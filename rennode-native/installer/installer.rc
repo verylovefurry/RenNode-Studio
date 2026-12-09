@@ -5,8 +5,8 @@
 #endif
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,1,2,0
- PRODUCTVERSION 1,1,2,0
+ FILEVERSION 1,1,3,0
+ PRODUCTVERSION 1,1,3,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
@@ -25,11 +25,11 @@ BEGIN
 #else
       VALUE "FileDescription", "RenNode Studio Setup"
       VALUE "InternalName", "RenNodeStudio-Setup"
-      VALUE "OriginalFilename", "RenNodeStudio-Setup-1.1.2.exe"
+      VALUE "OriginalFilename", "RenNodeStudio-Setup-1.1.3.exe"
 #endif
-      VALUE "FileVersion", "1.1.2.0"
+      VALUE "FileVersion", "1.1.3.0"
       VALUE "ProductName", "RenNode Studio"
-      VALUE "ProductVersion", "1.1.2"
+      VALUE "ProductVersion", "1.1.3"
       VALUE "LegalCopyright", "Copyright (c) RenNode Studio"
     END
   END

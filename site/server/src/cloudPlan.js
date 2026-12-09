@@ -82,6 +82,61 @@ function mergeEntityArray(existingArr, upserts, deleteIds) {
   return out;
 }
 
+const MAX_PATCH_PATHS = 2000;
+const MAX_PATH_DEPTH = 24;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * Applies one fine-grained change. A path step is either an object key (string) or
+ * `{ id }`, which selects the array element whose `id` matches. When a step cannot be resolved
+ * (for example the element was deleted concurrently) the change is skipped.
+ * `{ p, v }` sets the value at the path; `{ p, d: true }` deletes the key or element.
+ */
+function applyPathChange(doc, change) {
+  const path = change?.p;
+  if (!Array.isArray(path) || path.length < 2 || path.length > MAX_PATH_DEPTH) return false;
+  if (typeof path[0] !== 'string' || !ALLOWED_PATCH_SECTIONS.has(path[0])) return false;
+  const isDelete = change.d === true;
+  if (!isDelete && !Object.prototype.hasOwnProperty.call(change, 'v')) return false;
+
+  let parent = doc;
+  for (let i = 0; i < path.length; i += 1) {
+    const step = path[i];
+    const last = i === path.length - 1;
+    if (typeof step === 'string') {
+      if (FORBIDDEN_KEYS.has(step)) return false;
+      if (parent === null || typeof parent !== 'object' || Array.isArray(parent)) return false;
+      if (last) {
+        if (isDelete) delete parent[step];
+        else parent[step] = change.v;
+        return true;
+      }
+      if (parent[step] === undefined || parent[step] === null) {
+        if (isDelete) return false;
+        parent[step] = typeof path[i + 1] === 'string' ? {} : [];
+      }
+      parent = parent[step];
+    } else if (step && typeof step === 'object' && typeof step.id === 'string') {
+      if (!Array.isArray(parent)) return false;
+      const idx = parent.findIndex((el) => el && typeof el === 'object' && String(el.id) === step.id);
+      if (last) {
+        if (isDelete) {
+          if (idx >= 0) parent.splice(idx, 1);
+          return idx >= 0;
+        }
+        if (idx >= 0) parent[idx] = change.v;
+        else parent.push(change.v);
+        return true;
+      }
+      if (idx < 0) return false;
+      parent = parent[idx];
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+
 /**
  * Conflict-free entity-level merge for project.json sections (nodes, edges, scripts, top-level sections).
  */
@@ -108,6 +163,11 @@ export function applyProjectDelta(doc, changes) {
       if (val === undefined) continue;
       doc[key] = val;
       touched = true;
+    }
+  }
+  if (Array.isArray(changes.patchPaths)) {
+    for (const change of changes.patchPaths.slice(0, MAX_PATCH_PATHS)) {
+      if (applyPathChange(doc, change)) touched = true;
     }
   }
   if (touched) {

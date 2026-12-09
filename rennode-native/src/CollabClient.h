@@ -144,6 +144,7 @@ struct CollabWsEvent {
     DocSync,
     AssetUpdated,
     Kicked,
+    Signal,  // transient room event: shared playtest view, teammate summon
     Error
   };
   Type type = Type::Connected;
@@ -160,6 +161,11 @@ struct CollabWsEvent {
   std::vector<RemotePeer> peers;
   Json changes;
   Json projectJson;
+  // Signal
+  std::string signalKind;   // "playtest_invite" | "playtest_join" | "playtest_leave" | "playtest_state" | "playtest_end" | "summon" | "summon_reply"
+  std::string senderName;   // nickname when set, else username
+  std::string senderColor;  // "#RRGGBB"
+  Json payload;
 };
 
 // Persists per-project cloud link metadata inside studio-config.json ("cloudLinks").
@@ -169,7 +175,8 @@ bool RemoveCloudLink(const AppPaths& paths, const std::string& localProjectId);
 std::string FindLocalProjectByCloudId(const AppPaths& paths, const std::string& cloudProjectId);
 
 // Conflict-free entity-level JSON diff & merge engine (nodes, edges, scripts, top-level sections).
-bool ComputeProjectDelta(const Json& before, const Json& after, Json& deltaOut);
+// allowPaths=false sends changed sections whole (patchSections) for servers without patchPaths support.
+bool ComputeProjectDelta(const Json& before, const Json& after, Json& deltaOut, bool allowPaths = true);
 bool ApplyProjectDelta(Json& target, const Json& delta);
 
 // Deterministic ARGB color parser for "#RRGGBB" peer colors.
@@ -206,12 +213,17 @@ class CollabWsClient {
   void start(HWND notifyHwnd, const std::wstring& baseUrl, const std::string& token);
   void stop();
   bool isConnected() const { return connected_.load(); }
+  // Set from the server's room_state "features" list.
+  bool serverSupportsPaths() const { return supportsPaths_.load(); }
+  bool serverSupportsSignals() const { return supportsSignals_.load(); }
   std::string currentRoom() const;
 
   void joinRoom(const std::string& projectId);
   void leaveRoom();
   void sendPresence(const Json& presencePayload);
   void sendOp(const std::string& projectId, const std::string& opId, const Json& changes);
+  // toUserId 0 = everyone else in the room.
+  void sendSignal(const std::string& kind, int64_t toUserId, const Json& payload);
   void popEvents(std::vector<CollabWsEvent>& out);
 
  private:
@@ -222,6 +234,8 @@ class CollabWsClient {
 
   std::atomic<bool> running_{false};
   std::atomic<bool> connected_{false};
+  std::atomic<bool> supportsPaths_{false};
+  std::atomic<bool> supportsSignals_{false};
   HWND notifyHwnd_ = nullptr;
   std::wstring baseUrl_;
   std::string token_;

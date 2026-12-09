@@ -60,6 +60,24 @@ class StageView {
   bool overlayMouseDown(float x, float y);
   void closeOverlay() { volPopupOpen_ = false; }
 
+  // ---- Shared playtest view (realtime collaboration)
+  // Host side: whether the "watch together" button is offered, and the current sharing state.
+  void setShareState(bool canShare, bool sharing, int viewers) {
+    canShare_ = canShare;
+    sharing_ = sharing;
+    shareViewers_ = viewers;
+  }
+  std::function<void()> onShareToggle;  // host pressed "watch together" / "stop sharing"
+  bool hasPlayState() const { return mode_ == Mode::Play && hasPlay_; }
+  // withTiming=false leaves out animation ages, giving a stable value to detect real changes.
+  Json exportPlayState(bool withTiming = true) const;
+  // Viewer side: mirrors the host's playtest; only the host can operate it.
+  void startSpectating(const std::wstring& hostName);
+  void stopSpectating();
+  bool spectating() const { return spectating_; }
+  void applyRemotePlayState(const Json& state);
+  std::function<void()> onLeaveSpectate;  // viewer pressed "leave"
+
   bool mouseDown(float x, float y);
   bool mouseMove(float x, float y);
   bool mouseUp(float x, float y);
@@ -204,6 +222,13 @@ class StageView {
 
   // Input prompt draft
   std::wstring inputDraft_;
+
+  bool canShare_ = false;
+  bool sharing_ = false;
+  int shareViewers_ = 0;
+  bool spectating_ = false;
+  std::wstring spectateHost_;
+  void paintShareStrip(const RectF& strip, float mouseX, float mouseY);
 
   // Video cutscene player
   VideoPlayer video_;

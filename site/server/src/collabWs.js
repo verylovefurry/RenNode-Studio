@@ -13,6 +13,17 @@ const PEER_COLORS = [
   '#FF9F1C',
 ];
 
+const SIGNAL_KINDS = new Set([
+  'playtest_invite',
+  'playtest_join',
+  'playtest_leave',
+  'playtest_state',
+  'playtest_end',
+  'summon',
+  'summon_reply',
+]);
+const MAX_SIGNAL_BYTES = 256 * 1024;
+
 function peerColorForUser(userId) {
   const n = Math.abs(Number(userId) || 0);
   return PEER_COLORS[n % PEER_COLORS.length];
@@ -284,6 +295,8 @@ export function createCollabHub({ pool, storage }) {
             projectId,
             revision: room.revision,
             peers: snapshotPeers(room).filter((p) => p.userId !== ws.authUser.id),
+            // Clients send per-leaf patchPaths and room signals only to servers that list them here.
+            features: ['patchPaths', 'signal'],
           });
           broadcastToProject(projectId, { type: 'peer_joined', projectId, peer }, ws);
           return;
@@ -308,6 +321,34 @@ export function createCollabHub({ pool, storage }) {
           if (typeof msg.guiSelectedId === 'string') peer.guiSelectedId = msg.guiSelectedId.slice(0, 128);
 
           broadcastToProject(projectId, { type: 'presence', projectId, peer: { ...peer } }, ws);
+          return;
+        }
+
+        if (type === 'signal') {
+          // Transient, unpersisted room events: shared playtest view and teammate summons.
+          const kind = String(msg.kind || '');
+          if (!SIGNAL_KINDS.has(kind)) return;
+          const payload = msg.payload && typeof msg.payload === 'object' ? msg.payload : {};
+          if (JSON.stringify(payload).length > MAX_SIGNAL_BYTES) {
+            sendJson(ws, { type: 'error', error: '실시간 신호 데이터가 너무 큽니다.' });
+            return;
+          }
+          const event = {
+            type: 'signal',
+            projectId,
+            kind,
+            fromUserId: ws.authUser.id,
+            fromUsername: ws.authUser.username,
+            fromNickname: ws.authUser.nickname || null,
+            fromColor: ws.authUser.color,
+            payload,
+          };
+          const toUserId = Number(msg.toUserId || 0);
+          for (const [peerWs, p] of room.peers.entries()) {
+            if (peerWs === ws) continue;
+            if (toUserId && p.userId !== toUserId) continue;
+            sendJson(peerWs, event);
+          }
           return;
         }
 

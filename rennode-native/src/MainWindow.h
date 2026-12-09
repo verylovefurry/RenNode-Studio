@@ -111,11 +111,13 @@ class MainWindow {
   CollabDialog collabDlg_;
   CollabProjectPickerDialog collabPicker_;
   NotificationDialog notifDlg_;
+  TeamDialog teamDlg_;
   ModalDialog* modal() {
     for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&searchDlg_),
                            static_cast<ModalDialog*>(&fontPicker_), static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_),
                            static_cast<ModalDialog*>(&exportDlg_), static_cast<ModalDialog*>(&settingsDlg_), static_cast<ModalDialog*>(&accountDlg_),
-                           static_cast<ModalDialog*>(&collabDlg_), static_cast<ModalDialog*>(&collabPicker_), static_cast<ModalDialog*>(&notifDlg_)})
+                           static_cast<ModalDialog*>(&collabDlg_), static_cast<ModalDialog*>(&collabPicker_), static_cast<ModalDialog*>(&notifDlg_),
+                           static_cast<ModalDialog*>(&teamDlg_)})
       if (m->isOpen()) return m;
     return nullptr;
   }
@@ -126,6 +128,45 @@ class MainWindow {
   void syncCloudProjectAsync(const std::string& cloudProjectId, const std::string& role, bool openAfter);
   void uploadCurrentProjectToCloud();
   void pushCloudChanges();
+  bool pushCloudOps();  // sends pending document changes only (no asset upload scan)
+  void collabTick();    // live-sync timer: in-progress drags and the shared playtest view
+  void updateCollabTimer();
+  void sendTabPresence();
+
+  // ---- Realtime room extras: shared playtest view, teammate summon, team panel
+  struct CornerPrompt {
+    uint64_t id = 0;
+    std::string kind;  // "summon" | "playtest"
+    int64_t fromUserId = 0;
+    std::wstring title, body;
+    std::string color;  // sender's cursor colour
+    uint64_t expiresAt = 0;
+    std::wstring acceptLabel;
+    std::function<void()> onAccept, onDecline;
+    RectF rect, acceptRect, declineRect;
+  };
+  std::vector<CornerPrompt> prompts_;
+  uint64_t nextPromptId_ = 1;
+  void pushPrompt(CornerPrompt p);
+  void paintPrompts();
+  bool promptMouseDown(float x, float y);
+  void expirePrompts();
+  void handleSignal(const CollabWsEvent& ev);
+  void togglePlayShare();
+  void broadcastPlayState(bool force, int64_t toUserId = 0);
+  void endPlayShare(bool notify);
+  void leaveSpectate(bool notifyHost);
+  void summonPeer(const RemotePeer& peer);
+  Json myLocation() const;
+  void goToLocation(const Json& loc);
+  bool playHosting_ = false;
+  std::vector<int64_t> playViewers_;
+  std::string lastPlayKey_;
+  int64_t spectateHostId_ = 0;
+  bool collabTimerOn_ = false;
+  bool cloudUploadPending_ = false;
+  bool showTeam_ = false;
+  RectF teamButton_;
   void distributeRemotePeers();
   void collectAssetRelPaths(std::vector<std::string>& out) const;
   AccountState account_;

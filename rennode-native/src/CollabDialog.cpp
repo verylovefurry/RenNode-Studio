@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "GuiModel.h"
 #include "Icons.h"
 #include "Sdk.h"
 #include "Theme.h"
@@ -675,4 +676,73 @@ void CollabDialog::paintBody() {
     }
     gap(6);
   }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Team panel
+
+std::wstring DescribeCollabLocation(const Json& project, const std::string& tab, const std::string& scriptId,
+                                    const std::string& guiPresetId, const std::string& guiScreen) {
+  if (tab == "assets") return tx("에셋 관리");
+  if (tab == "settings") return tx("변수 및 설정");
+  if (tab == "gui") {
+    std::wstring out = tx("GUI 프리셋");
+    for (const Json& u : project["uiPresets"].items())
+      if (u["id"].str() == guiPresetId && !u["name"].str().empty()) out += L" · " + Widen(u["name"].str());
+    for (const ScreenTab& t : ScreenTabs(project))
+      if (t.id == guiScreen) out += L" · " + t.label;
+    return out;
+  }
+  std::wstring out = tx("노드 에디터");
+  for (const Json& sc : project["scripts"].items())
+    if (sc["id"].str() == scriptId && !sc["title"].str().empty()) out += L" · " + Widen(sc["title"].str());
+  return out;
+}
+
+void TeamDialog::paintBody() {
+  Gfx& g = *gfx_;
+  if (peers_.empty()) {
+    note(tx("지금 접속한 팀원이 없습니다. 팀원이 같은 클라우드 프로젝트를 열면 여기에 바로 표시됩니다."), theme::paper2, theme::muted, theme::rule);
+    RectF b = take(34);
+    button(b, tx("팀원 초대 및 클라우드 설정"), Btn::Ghost, false, [this] {
+      close();
+      if (onOpenCollab) onOpenCollab();
+    }, Glyph::Plus, true, 12.5f);
+    gap(8);
+    return;
+  }
+  static const Json kEmpty = Json::Object();
+  const Json& project = (h_.doc && h_.doc->isOpen()) ? h_.doc->json() : kEmpty;
+  for (const RemotePeer& p : peers_) {
+    RectF r = take(64);
+    g.fillRound(r, theme::radiusInner, theme::paper2);
+    g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner, theme::rule);
+
+    std::wstring name = Widen(p.displayName());
+    uint32_t col = ParsePeerColorArgb(p.color, 0xFF);
+    RectF av{r.x + 12, r.y + 14, 36, 36};
+    g.fillRound(av, 18, col);
+    g.text(name.substr(0, 1), av, {15.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, 0xFFFFFFFF, TextAlign::Center);
+
+    std::wstring summon = tx("호출"), go = tx("이동");
+    TextStyle bst{12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
+    float wS = g.measure(summon, bst) + 40, wG = g.measure(go, bst) + 40;
+    RectF bS{r.right() - 12 - wS, r.y + 16, wS, 32};
+    RectF bG{bS.x - 8 - wG, r.y + 16, wG, 32};
+    RemotePeer peer = p;
+    button(bG, go, Btn::Primary, false, [this, peer] {
+      close();
+      if (onGoTo) onGoTo(peer);
+    }, Glyph::CornerUpRight, true, 12.5f);
+    button(bS, summon, Btn::Ghost, false, [this, peer] {
+      if (onSummon) onSummon(peer);
+    }, Glyph::Bell, true, 12.5f);
+
+    float textX = av.right() + 12, textW = bG.x - 10 - textX;
+    g.text(name, {textX, r.y + 11, textW, 20}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+    std::wstring where = DescribeCollabLocation(project, p.tab, p.scriptId, p.guiPresetId, p.guiScreen);
+    g.text(where, {textX, r.y + 33, textW, 18}, {12.0f}, theme::muted);
+    gap(8);
+  }
+  gap(4);
 }

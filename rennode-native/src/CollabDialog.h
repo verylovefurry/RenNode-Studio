@@ -113,3 +113,28 @@ class CollabDialog : public ModalDialog {
   std::wstring feedback_;
   bool feedbackError_ = false;
 };
+
+// Where a teammate is in the editor, e.g. "노드 에디터 · 1장" or "GUI 프리셋 · 기본 · 타이틀".
+// tab: "graph" | "assets" | "gui" | "settings" (as sent in presence).
+std::wstring DescribeCollabLocation(const Json& project, const std::string& tab, const std::string& scriptId,
+                                    const std::string& guiPresetId, const std::string& guiScreen);
+
+// Team panel: who is online in this cloud project and where each person is. "이동" jumps to that
+// teammate's location; "호출" asks them (corner prompt on their side) to come to mine.
+class TeamDialog : public ModalDialog {
+ public:
+  TeamDialog() { prefix_ = "team:"; }
+  void setPeers(const std::vector<RemotePeer>& peers) { peers_ = peers; }
+  std::function<void(const RemotePeer&)> onGoTo;
+  std::function<void(const RemotePeer&)> onSummon;
+  std::function<void()> onOpenCollab;  // members, invites and cloud settings
+
+ private:
+  float panelWidth() const override { return 500; }
+  std::wstring title() const override { return tx("팀원"); }
+  std::wstring subtitle() const override { return tx("지금 이 프로젝트에 접속한 팀원과 각자 보고 있는 화면입니다."); }
+  Glyph titleGlyph() const override { return Glyph::User; }
+  void paintBody() override;
+
+  std::vector<RemotePeer> peers_;
+};

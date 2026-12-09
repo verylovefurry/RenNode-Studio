@@ -51,6 +51,11 @@ class GuiPresetView : public Form {
   bool capturing() const { return drag_ != Drag::None || Form::capturing(); }
   LPCWSTR cursor(float x, float y) const;
   void setRemotePeers(std::vector<RemotePeer> peers) { remotePeers_ = std::move(peers); }
+  // Current location, for collab presence and the team panel.
+  std::string currentPresetId() { return presetIdOf(); }
+  const std::string& currentScreen() const { return screen_; }
+  // Jumps to a preset and screen (a teammate's location); unknown ids keep the current ones.
+  void showScreen(const std::string& presetId, const std::string& screen);
   std::function<void(const std::string& presetId, const std::string& screen, const std::string& selectedId,
                      float gx, float gy, bool hasCursor)> onLocalPresence;
 

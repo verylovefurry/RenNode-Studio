@@ -653,6 +653,7 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       wsHost.send(JSON.stringify({ type: 'join', projectId: 'proj_cloud_1' }));
       const hRoom = await wsHost.nextMsg((m) => m.type === 'room_state');
       assert.equal(hRoom.peers.length, 0);
+      assert.deepEqual(hRoom.features, ['patchPaths', 'signal'], 'room_state advertises path deltas and signals');
 
       wsFree.send(JSON.stringify({ type: 'join', projectId: 'proj_cloud_1' }));
       const fRoom = await wsFree.nextMsg((m) => m.type === 'room_state');
@@ -703,6 +704,58 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       assert.equal(fApplied.changes.upsertNodes[0].id, 'n_host');
       assert.equal(hApplied.changes.upsertNodes[0].id, 'n_free');
 
+      // Fine-grained path merge: two people drag different GUI layers of the same preset at once
+      wsHost.send(
+        JSON.stringify({
+          type: 'op',
+          projectId: 'proj_cloud_1',
+          opId: 'op_h2',
+          changes: { patchSections: { uiPresets: [{ id: 'p1', title: { layers: [{ id: 'a', x: 0 }, { id: 'b', x: 0 }] } }] } },
+        }),
+      );
+      await wsFree.nextMsg((m) => m.type === 'op_applied');
+      wsHost.send(
+        JSON.stringify({
+          type: 'op',
+          projectId: 'proj_cloud_1',
+          opId: 'op_h3',
+          changes: { patchPaths: [{ p: ['uiPresets', { id: 'p1' }, 'title', 'layers', { id: 'a' }, 'x'], v: 0.25 }] },
+        }),
+      );
+      wsFree.send(
+        JSON.stringify({
+          type: 'op',
+          projectId: 'proj_cloud_1',
+          opId: 'op_f3',
+          changes: {
+            patchPaths: [
+              { p: ['uiPresets', { id: 'p1' }, 'title', 'layers', { id: 'b' }, 'x'], v: 0.75 },
+              { p: ['uiPresets', { id: 'missing' }, 'title'], v: 'skipped' },
+              { p: ['__proto__', 'polluted'], v: true },
+            ],
+          },
+        }),
+      );
+      await wsHost.nextMsg((m) => m.type === 'op_applied' && Array.isArray(m.changes.patchPaths));
+      await wsFree.nextMsg((m) => m.type === 'op_applied' && Array.isArray(m.changes.patchPaths));
+      assert.equal({}.polluted, undefined);
+
+      // Transient signals: a targeted summon reaches only its recipient, unknown kinds are dropped
+      wsHost.send(JSON.stringify({ type: 'signal', projectId: 'proj_cloud_1', kind: 'bogus', payload: {} }));
+      wsHost.send(
+        JSON.stringify({
+          type: 'signal',
+          projectId: 'proj_cloud_1',
+          kind: 'summon',
+          toUserId: teammate.user.id,
+          payload: { tab: 'gui', guiPresetId: 'p1', guiScreen: 'title' },
+        }),
+      );
+      const sig = await wsFree.nextMsg((m) => m.type === 'signal');
+      assert.equal(sig.kind, 'summon');
+      assert.equal(sig.fromUserId, host.user.id);
+      assert.equal(sig.payload.guiScreen, 'title');
+
       wsHost.close();
       wsFree.close();
       wsHost = null;
@@ -713,6 +766,14 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       assert.equal(finalFetch.status, 200);
       const ids = finalFetch.json.projectJson.nodes.map((n) => n.id).sort();
       assert.deepEqual(ids, ['n_free', 'n_host', 'n_start']);
+      const layers = finalFetch.json.projectJson.uiPresets[0].title.layers;
+      assert.deepEqual(
+        layers.map((l) => [l.id, l.x]),
+        [
+          ['a', 0.25],
+          ['b', 0.75],
+        ],
+      );
 
       // 10. Teammate leaves, then host invites thirdUser who declines
       const leaveRes = await api('DELETE', `/api/collab/projects/proj_cloud_1/members/${teammate.user.id}`, teammate.token);

@@ -5,6 +5,7 @@
 
 #include "App.h"
 #include "AssetFiles.h"
+#include "CollabDraw.h"
 #include "Icons.h"
 #include "Js.h"
 #include "NodeDefaults.h"
@@ -182,7 +183,16 @@ void GraphView::setScript(const std::string& scriptId) {
   }
 }
 
-void GraphView::focusNode(const std::string& id) {
+void GraphView::centerOn(const std::string& scriptId, float wx, float wy) {
+  if (!doc_ || !doc_->isOpen()) return;
+  if (!scriptId.empty()) setScript(scriptId);
+  needFit_ = false;
+  zoom_ = std::clamp(zoom_, 0.65f, 1.25f);
+  panX_ = bounds_.w / 2.0f - wx * zoom_;
+  panY_ = bounds_.h / 2.0f - wy * zoom_;
+}
+
+void GraphView::focusNode(const std::string& id, bool select) {
   if (!doc_ || !doc_->isOpen()) return;
   Json* n = nodeById(id);
   if (!n) return;
@@ -193,12 +203,19 @@ void GraphView::focusNode(const std::string& id) {
     }
     scriptId_ = sid;
     needFit_ = false;
+    if (!select) {
+      sel_.clear();
+      primary_.clear();
+      selEdge_.clear();
+    }
   }
   collect();
-  sel_.clear();
-  sel_.insert(id);
-  primary_ = id;
-  selEdge_.clear();
+  if (select) {
+    sel_.clear();
+    sel_.insert(id);
+    primary_ = id;
+    selEdge_.clear();
+  }
   if (const Item* it = itemById(id)) {
     needFit_ = false;
     zoom_ = std::clamp(zoom_, 0.65f, 1.25f);
@@ -734,18 +751,7 @@ void GraphView::paint() {
     // Teammate Soft Lock highlights around nodes currently selected by collaborators on the same chapter
     for (const RemotePeer& rp : remotePeers_) {
       if (rp.tab != "graph" || rp.scriptId != scriptId_ || rp.selectedNodeId.empty()) continue;
-      if (const Item* lockIt = itemById(rp.selectedNodeId)) {
-        uint32_t col = ParsePeerColorArgb(rp.color, 0xFF);
-        uint32_t fill = ParsePeerColorArgb(rp.color, 0x26);
-        g.strokeRound({lockIt->rect.x - 3.5f, lockIt->rect.y - 3.5f, lockIt->rect.w + 7.0f, lockIt->rect.h + 7.0f}, 14.0f, col, 2.2f);
-        std::wstring tag = Widen(rp.displayName()) + L" " + tx("편집 중");
-        TextStyle st{10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
-        float tw = g.measure(tag, st) + 12.0f;
-        RectF pill{lockIt->rect.right() - tw, lockIt->rect.y - 22.0f, tw, 18.0f};
-        g.fillRound(pill, 5.0f, col);
-        g.strokeRound(pill, 5.0f, fill);
-        g.text(tag, pill, st, 0xFFFFFFFF, TextAlign::Center);
-      }
+      if (const Item* lockIt = itemById(rp.selectedNodeId)) DrawPeerEditGlow(g, lockIt->rect, 12.0f, rp.color, rp.displayName());
     }
     // node that would receive a line being dragged
     if ((mode_ == Mode::Connect || mode_ == Mode::Rewire) && !hoverTarget_.empty())
@@ -762,17 +768,7 @@ void GraphView::paint() {
       float sx = canvasRect_.x + panX_ + rp.cursorX * zoom_;
       float sy = canvasRect_.y + panY_ + rp.cursorY * zoom_;
       if (sx < canvasRect_.x - 40 || sx > canvasRect_.right() + 40 || sy < canvasRect_.y - 40 || sy > canvasRect_.bottom() + 40) continue;
-      uint32_t col = ParsePeerColorArgb(rp.color, 0xFF);
-      g.line(sx, sy, sx + 4.0f, sy + 14.0f, col, 2.2f);
-      g.line(sx, sy, sx + 12.0f, sy + 8.0f, col, 2.2f);
-      g.line(sx + 4.0f, sy + 14.0f, sx + 12.0f, sy + 8.0f, col, 1.8f);
-      g.fillRound({sx - 2.5f, sy - 2.5f, 5.0f, 5.0f}, 2.5f, col);
-      std::wstring nick = Widen(rp.displayName());
-      TextStyle nst{11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
-      float nw = g.measure(nick, nst) + 12.0f;
-      RectF badge{sx + 10.0f, sy + 12.0f, nw, 19.0f};
-      g.fillRound(badge, 5.0f, col);
-      g.text(nick, badge, nst, 0xFFFFFFFF, TextAlign::Center);
+      DrawPeerCursor(g, sx, sy, rp.color, rp.displayName());
     }
     if (mode_ == Mode::Box) {
       RectF r{std::min(downX_, curX_), std::min(downY_, curY_), std::fabs(curX_ - downX_), std::fabs(curY_ - downY_)};

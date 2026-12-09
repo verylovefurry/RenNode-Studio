@@ -659,6 +659,7 @@ StageView::SimState StageView::buildStageSnapshot(const std::string& selectedNod
 }
 
 void StageView::setMode(Mode m, const std::string& fromNodeId, bool startWithTitle) {
+  if (spectating_ && onLeaveSpectate) onLeaveSpectate();  // switching modes ends watching
   mode_ = m;
   hoveredChoice_ = -1;
   hoveredTitleAction_.clear();
@@ -1190,7 +1191,7 @@ void StageView::triggerPluginAction(const std::string& action, const std::string
 void StageView::tickPlaytest() {
   if (mode_ != Mode::Play || !hasPlay_ || !h_.doc || !h_.doc->isOpen()) return;
   if (!play_.videoPath.empty() && video_.ended()) {
-    finishVideo();
+    if (!spectating_) finishVideo();
     return;
   }
   if (play_.showingTitle || play_.hasChoices || !play_.ended.empty() || play_.hasInput || !play_.videoPath.empty()) return;
@@ -1836,19 +1837,31 @@ void StageView::paint(const RectF& bounds, float mouseX, float mouseY) {
 
   // ---- Stage + Live Variable Chips
   SimState snap = (mode_ == Mode::Play && hasPlay_) ? play_ : buildStageSnapshot(curSel);
-  float varBarH = (mode_ == Mode::Play && !snap.vars.empty()) ? 28.0f : 0.0f;
+  bool shareStrip = mode_ == Mode::Play && (spectating_ || canShare_);
+  float varBarH = (mode_ == Mode::Play && (!snap.vars.empty() || shareStrip)) ? 30.0f : 0.0f;
   RectF area{bounds.x + 10, bar.bottom() + 8, bounds.w - 20, std::max(40.0f, bounds.h - kBarH - 16 - varBarH)};
-  paintViewport(area, snap, false, mouseX, mouseY);
+  if (mode_ == Mode::Play && spectating_ && !hasPlay_) {
+    g.text(tx("{0}님의 화면을 기다리는 중입니다...", {spectateHost_}), area, {13.0f}, theme::muted, TextAlign::Center);
+  } else {
+    paintViewport(area, snap, false, mouseX, mouseY);
+  }
 
-  if (varBarH > 0.0f) {
-    float vx = bounds.x + 10, vy = bounds.bottom() - 26;
-    g.pushClip({bounds.x + 8, vy - 2, bounds.w - 16, 24});
+  float chipsRight = bounds.right() - 10;
+  if (shareStrip) {
+    RectF strip{bounds.x + 10, bounds.bottom() - 30, bounds.w - 20, 28};
+    paintShareStrip(strip, mouseX, mouseY);
+    if (spectating_) chipsRight = bounds.x;  // the banner uses the whole strip
+    else if (canShare_) chipsRight = hits_.back().rect.x - 8;
+  }
+  if (varBarH > 0.0f && !snap.vars.empty() && chipsRight > bounds.x + 40) {
+    float vx = bounds.x + 10, vy = bounds.bottom() - 27;
+    g.pushClip({bounds.x + 8, vy - 2, chipsRight - bounds.x - 8, 24});
     for (const auto& kv : snap.vars) {
       std::wstring k = W(kv.first), v = W(JsonToString(kv.second));
       float kw = g.measure(k, {11.0f, DWRITE_FONT_WEIGHT_NORMAL, true});
       float vw = g.measure(v, {11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true});
       float cw = kw + vw + 18;
-      if (vx + cw > bounds.right() - 10) break;
+      if (vx + cw > chipsRight) break;
       RectF chip{vx, vy, cw, 20};
       g.fillRound(chip, 4, theme::paper);
       g.strokeRound(chip, 4, theme::rule);
@@ -1944,6 +1957,7 @@ bool StageView::mouseDown(float x, float y) {
   if (volPopupOpen_ && overlayMouseDown(x, y)) return true;
   if (!expanded_ && !bounds_.contains(x, y)) return false;
   if (fireHit(x, y)) return true;
+  if (spectating_) return true;  // only the host operates a shared playtest
 
   if (mode_ == Mode::Play && hasPlay_) {
     if (play_.showingTitle) {
@@ -2108,11 +2122,218 @@ bool StageView::key(UINT vk) {
     setExpanded(false);
     return true;
   }
-  if (mode_ == Mode::Play && hasPlay_ && !play_.hasInput && !play_.showingTitle && !play_.hasChoices && play_.videoPath.empty() && play_.ended.empty()) {
+  if (!spectating_ && mode_ == Mode::Play && hasPlay_ && !play_.hasInput && !play_.showingTitle && !play_.hasChoices && play_.videoPath.empty() && play_.ended.empty()) {
     if (vk == VK_SPACE || vk == VK_RETURN) {
       advanceDialogue();
       return true;
     }
   }
   return false;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Shared playtest view. The host serialises its SimState; viewers mirror it and cannot operate it.
+// Times are sent as ages so each machine's own animation clock can be used.
+
+Json StageView::exportPlayState(bool withTiming) const {
+  Json j = Json::Object();
+  if (mode_ != Mode::Play || !hasPlay_) return j;
+  const SimState& s = play_;
+  double now = AnimNowSec();
+  auto str = [&](const char* k, const std::string& v) { j.set(k, Json::String(v)); };
+  j.set("showingTitle", Json::Bool(s.showingTitle));
+  str("bgId", s.bgId);
+  str("bgColor", s.bgColor);
+  str("bgTransition", s.bgTransition);
+  if (withTiming) j.set("bgAge", Json::Number(now - s.bgStartSec));
+  Json order = Json::Array();
+  for (const std::string& c : s.charOrder) order.push(Json::String(c));
+  j.set("charOrder", std::move(order));
+  Json chars = Json::Object();
+  for (const auto& [key, c] : s.chars) {
+    Json o = Json::Object();
+    o.set("characterId", Json::String(c.characterId));
+    o.set("spriteId", Json::String(c.spriteId));
+    o.set("xalign", Json::Number(c.xalign));
+    o.set("yalign", Json::Number(c.yalign));
+    o.set("flipX", Json::Bool(c.flipX));
+    o.set("scale", Json::Number(c.scale));
+    o.set("animType", Json::String(c.animType));
+    o.set("animRepeat", Json::Number(c.animRepeat));
+    o.set("animDuration", Json::Number(c.animDuration));
+    if (withTiming) o.set("animAge", Json::Number(now - c.animStartSec));
+    chars.set(key, std::move(o));
+  }
+  j.set("chars", std::move(chars));
+  str("uiPresetId", s.uiPresetId);
+  Json vars = Json::Object();
+  for (const auto& [k, v] : s.vars) vars.set(k, v);
+  j.set("vars", std::move(vars));
+  str("bgmId", s.bgmId);
+  str("speakerId", s.speakerId);
+  str("dialogueText", s.dialogueText);
+  j.set("rawText", Json::Bool(s.rawText));
+  str("lineFont", s.lineFont);
+  j.set("nvlMode", Json::Bool(s.nvlMode));
+  j.set("hasChoices", Json::Bool(s.hasChoices));
+  Json choices = Json::Array();
+  for (const SimChoice& c : s.choices) {
+    Json o = Json::Object();
+    o.set("id", Json::String(c.id));
+    o.set("text", Json::String(c.text));
+    o.set("handleId", Json::String(c.handleId));
+    choices.push(std::move(o));
+  }
+  j.set("choices", std::move(choices));
+  j.set("hasInput", Json::Bool(s.hasInput));
+  Json input = Json::Object();
+  input.set("prompt", Json::String(s.input.prompt));
+  input.set("variable", Json::String(s.input.variable));
+  input.set("defaultValue", Json::String(s.input.defaultValue));
+  input.set("maxLength", Json::Number(s.input.maxLength));
+  j.set("input", std::move(input));
+  str("videoPath", s.videoPath);
+  str("notifyMsg", s.notifyMsg);
+  str("stageShake", s.stageShake);
+  if (withTiming) j.set("shakeAge", Json::Number(now - s.shakeStartSec));
+  j.set("stageFlash", Json::Bool(s.stageFlash));
+  if (withTiming) j.set("flashAge", Json::Number(now - s.flashStartSec));
+  j.set("stageZoom", Json::Number(s.stageZoom));
+  str("ended", s.ended);
+  str("currentNodeId", s.currentNodeId);
+  str("activePluginScreen", s.activePluginScreen);
+  j.set("activePluginCalled", Json::Bool(s.activePluginCalled));
+  j.set("activePluginModal", Json::Bool(s.activePluginModal));
+  Json args = Json::Object();
+  for (const auto& [k, v] : s.activePluginArgs) args.set(k, Json::String(v));
+  j.set("activePluginArgs", std::move(args));
+  return j;
+}
+
+void StageView::startSpectating(const std::wstring& hostName) {
+  stopMedia();
+  spectating_ = true;
+  spectateHost_ = hostName;
+  mode_ = Mode::Play;
+  hasPlay_ = false;  // shows nothing until the host's first state arrives
+  if (h_.editor && h_.editor->active() && h_.editor->key() == "stage:input") h_.editor->end();
+  if (h_.invalidate) h_.invalidate();
+}
+
+void StageView::stopSpectating() {
+  if (!spectating_) return;
+  spectating_ = false;
+  spectateHost_.clear();
+  stopMedia();
+  hasPlay_ = false;
+  mode_ = Mode::Stage;
+  if (h_.invalidate) h_.invalidate();
+}
+
+void StageView::applyRemotePlayState(const Json& j) {
+  if (!spectating_ || !j.isObject() || !h_.doc || !h_.doc->isOpen()) return;
+  double now = AnimNowSec();
+  const SimState prev = play_;
+  bool hadPlay = hasPlay_;
+  SimState s;
+  auto num = [](const Json& v, double fb) { return v.isNumber() ? v.asNumber() : fb; };
+  s.showingTitle = j["showingTitle"].asBool();
+  s.bgId = j["bgId"].str();
+  s.bgColor = j["bgColor"].str("#111827");
+  s.bgTransition = j["bgTransition"].str("none");
+  s.bgStartSec = (hadPlay && prev.bgId == s.bgId) ? prev.bgStartSec : now - num(j["bgAge"], 0.0);
+  for (const Json& c : j["charOrder"].items()) s.charOrder.push_back(c.str());
+  for (const auto& [key, o] : j["chars"].members()) {
+    ActiveChar c;
+    c.characterId = o["characterId"].str();
+    c.spriteId = o["spriteId"].str();
+    c.xalign = num(o["xalign"], 0.5);
+    c.yalign = num(o["yalign"], 1.0);
+    c.flipX = o["flipX"].asBool();
+    c.scale = num(o["scale"], 1.0);
+    c.animType = o["animType"].str();
+    c.animRepeat = static_cast<int>(num(o["animRepeat"], 1));
+    c.animDuration = num(o["animDuration"], 0.25);
+    auto old = prev.chars.find(key);
+    bool sameAnim = hadPlay && old != prev.chars.end() && old->second.animType == c.animType;
+    c.animStartSec = sameAnim ? old->second.animStartSec : now - num(o["animAge"], 0.0);
+    s.chars[key] = std::move(c);
+  }
+  s.uiPresetId = j["uiPresetId"].str();
+  for (const auto& [k, v] : j["vars"].members()) s.vars[k] = v;
+  s.bgmId = j["bgmId"].str();
+  s.speakerId = j["speakerId"].str();
+  s.dialogueText = j["dialogueText"].str();
+  s.rawText = j["rawText"].asBool();
+  s.lineFont = j["lineFont"].str();
+  s.nvlMode = j["nvlMode"].asBool();
+  s.hasChoices = j["hasChoices"].asBool();
+  for (const Json& o : j["choices"].items()) s.choices.push_back({o["id"].str(), o["text"].str(), o["handleId"].str()});
+  s.hasInput = j["hasInput"].asBool();
+  s.input.prompt = j["input"]["prompt"].str();
+  s.input.variable = j["input"]["variable"].str();
+  s.input.defaultValue = j["input"]["defaultValue"].str();
+  s.input.maxLength = static_cast<int>(num(j["input"]["maxLength"], 16));
+  s.videoPath = j["videoPath"].str();
+  s.notifyMsg = j["notifyMsg"].str();
+  s.stageShake = j["stageShake"].str();
+  s.shakeStartSec = now - num(j["shakeAge"], 0.0);
+  s.stageFlash = j["stageFlash"].asBool();
+  s.flashStartSec = now - num(j["flashAge"], 0.0);
+  s.stageZoom = num(j["stageZoom"], 1.0);
+  s.ended = j["ended"].str();
+  s.currentNodeId = j["currentNodeId"].str();
+  s.activePluginScreen = j["activePluginScreen"].str();
+  s.activePluginCalled = j["activePluginCalled"].asBool();
+  s.activePluginModal = j["activePluginModal"].asBool();
+  for (const auto& [k, v] : j["activePluginArgs"].members()) s.activePluginArgs[k] = v.str();
+
+  // Typewriter restarts for a new line; choices and prompts show in full like on the host.
+  bool newLine = !hadPlay || s.dialogueText != prev.dialogueText || s.currentNodeId != prev.currentNodeId;
+  if (s.hasChoices) {
+    visibleChars_ = totalChars_ = 999999;
+  } else if (newLine) {
+    totalChars_ = ParseRichDialogue(s.dialogueText, s.rawText, s.vars, 999999).plain.size();
+    visibleChars_ = 0;
+    lastCharSec_ = now;
+  }
+  if (h_.audio && s.bgmId != prev.bgmId) {
+    if (!s.bgmId.empty()) playBgmId(s.bgmId, 0.8f, true);
+    else h_.audio->stopPlaytest();
+  }
+  if (s.videoPath != activeVideoPath_) {
+    video_.stop();
+    activeVideoPath_ = s.videoPath;
+    if (!s.videoPath.empty()) video_.open(h_.doc->assetPath(s.videoPath), h_.audio, false, true);
+  }
+  play_ = std::move(s);
+  hasPlay_ = true;
+  mode_ = Mode::Play;
+  if (h_.invalidate) h_.invalidate();
+}
+
+void StageView::paintShareStrip(const RectF& strip, float mouseX, float mouseY) {
+  Gfx& g = *h_.gfx;
+  TextStyle st{12.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
+  if (spectating_) {
+    std::wstring lbl = tx("나가기");
+    float w = g.measure(lbl, st) + 34.0f;
+    RectF btn{strip.right() - w, strip.y + 2, w, 24};
+    DrawButtonPill(g, btn, lbl, Glyph::Close, false, false, btn.contains(mouseX, mouseY), false);
+    addHit(btn, [this] {
+      if (onLeaveSpectate) onLeaveSpectate();
+    });
+    DrawGlyph(g, Glyph::Eye, strip.x + 8, strip.y + 14, 13, theme::accent);
+    g.text(tx("{0}님의 플레이테스트를 함께 보는 중 · 조작은 {0}님만 할 수 있습니다", {spectateHost_}),
+           {strip.x + 20, strip.y, btn.x - strip.x - 28, 28}, {12.0f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::ink2);
+    return;
+  }
+  if (!canShare_) return;
+  std::wstring lbl = sharing_ ? tx("함께 보기 종료 ({0}명 시청 중)", {std::to_wstring(shareViewers_)}) : tx("함께 보기");
+  float w = g.measure(lbl, st) + 34.0f;
+  RectF btn{strip.right() - w, strip.y + 2, w, 24};
+  DrawButtonPill(g, btn, lbl, sharing_ ? Glyph::Close : Glyph::Eye, !sharing_, false, btn.contains(mouseX, mouseY), false);
+  addHit(btn, [this] {
+    if (onShareToggle) onShareToggle();
+  });
 }

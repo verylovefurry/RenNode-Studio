@@ -95,6 +95,62 @@ int main() {
     Check(finalNodes[1]["id"].str() == "n3", "Concurrent node n3 preserved");
   }
 
+  // 2b. Two people drag different layers of the same GUI preset at the same time: both moves survive
+  {
+    auto layer = [](const char* id, double x) {
+      Json l = Json::Object();
+      l.set("id", Json::String(id));
+      l.set("x", Json::Number(x));
+      l.set("y", Json::Number(0.1));
+      return l;
+    };
+    Json base = Json::Object();
+    Json presets = Json::Array();
+    Json preset = Json::Object();
+    preset.set("id", Json::String("p1"));
+    Json title = Json::Object();
+    Json layers = Json::Array();
+    layers.push(layer("a", 0.0));
+    layers.push(layer("b", 0.0));
+    title.set("layers", std::move(layers));
+    title.set("titleText", Json::String("Hello"));
+    preset.set("title", std::move(title));
+    presets.push(std::move(preset));
+    base.set("uiPresets", std::move(presets));
+
+    Json mine = base, theirs = base;
+    mine.find("uiPresets")->items()[0].find("title")->find("layers")->items()[0].set("x", Json::Number(0.25));
+    theirs.find("uiPresets")->items()[0].find("title")->find("layers")->items()[1].set("x", Json::Number(0.75));
+
+    Json dMine, dTheirs;
+    Check(ComputeProjectDelta(base, mine, dMine) && ComputeProjectDelta(base, theirs, dTheirs), "GUI drags produce deltas");
+    Check(!dMine.find("patchSections") && dMine["patchPaths"].size() == 1, "A single layer move becomes one path change");
+
+    // Each side applies the other's change on top of its own in-progress edit.
+    Check(ApplyProjectDelta(mine, dTheirs) && ApplyProjectDelta(theirs, dMine), "Path deltas apply");
+    const Json& lm = mine["uiPresets"][size_t(0)]["title"]["layers"];
+    const Json& lt = theirs["uiPresets"][size_t(0)]["title"]["layers"];
+    Check(lm[size_t(0)]["x"].asNumber() == 0.25 && lm[size_t(1)]["x"].asNumber() == 0.75, "Both drags kept on my side");
+    Check(lt[size_t(0)]["x"].asNumber() == 0.25 && lt[size_t(1)]["x"].asNumber() == 0.75, "Both drags kept on their side");
+
+    // Adding a layer changes membership: the array is replaced, and a change aimed at a deleted element is dropped.
+    Json added = base;
+    added.find("uiPresets")->items()[0].find("title")->find("layers")->push(layer("c", 0.5));
+    Json dAdd;
+    Check(ComputeProjectDelta(base, added, dAdd) && dAdd["patchPaths"].size() == 1, "Layer insert is one array replace");
+    Json removed = base;
+    removed.find("uiPresets")->items()[0].find("title")->find("layers")->items().pop_back();
+    Check(!ApplyProjectDelta(removed, dTheirs), "Change to a concurrently deleted layer is skipped");
+
+    // Key deletion inside an object
+    Json noText = base;
+    noText.find("uiPresets")->items()[0].find("title")->erase("titleText");
+    Json dDel;
+    Check(ComputeProjectDelta(base, noText, dDel) && dDel["patchPaths"][size_t(0)]["d"].asBool(), "Deleted key becomes a delete change");
+    Json target = base;
+    Check(ApplyProjectDelta(target, dDel) && !target["uiPresets"][size_t(0)]["title"].find("titleText"), "Delete change applies");
+  }
+
   // 3. Per-project CloudLinkInfo persistence roundtrip (studio-config.json)
   {
     fs::path tmpDir = fs::temp_directory_path() / L"rennode_collab_unit_test";

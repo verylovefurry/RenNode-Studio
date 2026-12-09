@@ -79,7 +79,9 @@ class GraphView {
   const std::string& primary() const { return primary_; }
   void selectOnly(const std::string& id);
   // Switches chapter if needed, selects the node, and centers the canvas on it.
-  void focusNode(const std::string& id);
+  void focusNode(const std::string& id, bool select = true);
+  // Shows a chapter centred on a world point (a teammate's cursor) without changing the selection.
+  void centerOn(const std::string& scriptId, float wx, float wy);
   // The inspector edited a node's data: re-measure its card and schedule a save.
   void nodeDataChanged(const std::string& id);
   float worldX(float sx) const { return toWorldX(sx); }

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <winhttp.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <unordered_map>
@@ -213,7 +214,155 @@ std::string FindLocalProjectByCloudId(const AppPaths& paths, const std::string& 
   return "";
 }
 
-bool ComputeProjectDelta(const Json& before, const Json& after, Json& deltaOut) {
+namespace {
+// ---- Fine-grained path deltas -------------------------------------------------------------------
+// A path step is an object key (string) or {"id": "..."} selecting the array element with that id.
+// Two people editing different leaves (e.g. dragging two layers of one GUI preset) produce disjoint
+// paths, so neither edit overwrites the other.
+
+constexpr size_t kMaxPathChangesPerSection = 1500;
+constexpr size_t kMaxPathDepth = 24;
+
+bool JsonEqual(const Json& a, const Json& b) {
+  if (a.type() != b.type()) return false;
+  switch (a.type()) {
+    case Json::Type::Null: return true;
+    case Json::Type::Bool: return a.asBool() == b.asBool();
+    case Json::Type::Number: return a.asNumber() == b.asNumber();
+    case Json::Type::String: return a.asString() == b.asString();
+    case Json::Type::Array: {
+      if (a.size() != b.size()) return false;
+      for (size_t i = 0; i < a.size(); ++i)
+        if (!JsonEqual(a.items()[i], b.items()[i])) return false;
+      return true;
+    }
+    case Json::Type::Object: {
+      if (a.members().size() != b.members().size()) return false;
+      for (const auto& m : a.members()) {
+        const Json* other = b.find(m.first);
+        if (!other || !JsonEqual(m.second, *other)) return false;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+// True when every element is an object with a unique, non-empty string id.
+bool IdsOf(const Json& arr, std::vector<std::string>& ids) {
+  ids.clear();
+  if (!arr.isArray()) return false;
+  std::unordered_set<std::string> seen;
+  for (const Json& el : arr.items()) {
+    const Json* id = el.isObject() ? el.find("id") : nullptr;
+    if (!id || !id->isString() || id->asString().empty() || !seen.insert(id->asString()).second) return false;
+    ids.push_back(id->asString());
+  }
+  return true;
+}
+
+Json IdStep(const std::string& id) {
+  Json s = Json::Object();
+  s.set("id", Json::String(id));
+  return s;
+}
+
+void EmitSet(const Json& path, const Json& value, Json& out) {
+  Json c = Json::Object();
+  c.set("p", path);
+  c.set("v", value);
+  out.push(std::move(c));
+}
+
+void EmitDelete(const Json& path, Json& out) {
+  Json c = Json::Object();
+  c.set("p", path);
+  c.set("d", Json::Bool(true));
+  out.push(std::move(c));
+}
+
+void DiffPaths(const Json& before, const Json& after, Json& path, Json& out) {
+  if (JsonEqual(before, after)) return;
+  if (path.size() < kMaxPathDepth) {
+    if (before.isObject() && after.isObject()) {
+      for (const auto& m : after.members()) {
+        path.push(Json::String(m.first));
+        if (const Json* bv = before.find(m.first)) DiffPaths(*bv, m.second, path, out);
+        else EmitSet(path, m.second, out);
+        path.items().pop_back();
+      }
+      for (const auto& m : before.members()) {
+        if (after.find(m.first)) continue;
+        path.push(Json::String(m.first));
+        EmitDelete(path, out);
+        path.items().pop_back();
+      }
+      return;
+    }
+    std::vector<std::string> bIds, aIds;
+    if (IdsOf(before, bIds) && IdsOf(after, aIds) && !aIds.empty() && bIds == aIds) {
+      for (size_t i = 0; i < aIds.size(); ++i) {
+        path.push(IdStep(aIds[i]));
+        DiffPaths(before.items()[i], after.items()[i], path, out);
+        path.items().pop_back();
+      }
+      return;
+    }
+  }
+  EmitSet(path, after, out);  // membership/order changed, or a leaf value
+}
+
+bool ApplyPathChange(Json& doc, const Json& change) {
+  const Json& path = change["p"];
+  if (!path.isArray() || path.size() < 2 || path.size() > kMaxPathDepth || !path[size_t(0)].isString()) return false;
+  bool isDelete = change["d"].asBool(false);
+  const Json* value = change.find("v");
+  if (!isDelete && !value) return false;
+
+  Json* parent = &doc;
+  for (size_t i = 0; i < path.size(); ++i) {
+    const Json& step = path[i];
+    bool last = i + 1 == path.size();
+    if (step.isString()) {
+      const std::string& key = step.asString();
+      if (!parent->isObject()) return false;
+      if (last) {
+        if (isDelete) return parent->erase(key);
+        parent->set(key, *value);
+        return true;
+      }
+      Json* next = parent->find(key);
+      if (!next || next->isNull()) {
+        if (isDelete) return false;
+        next = &parent->set(key, path[i + 1].isString() ? Json::Object() : Json::Array());
+      }
+      parent = next;
+    } else if (step.isObject() && step["id"].isString()) {
+      if (!parent->isArray()) return false;
+      const std::string& id = step["id"].asString();
+      auto& arr = parent->items();
+      auto it = std::find_if(arr.begin(), arr.end(), [&](const Json& el) { return el.isObject() && el["id"].str() == id; });
+      if (last) {
+        if (isDelete) {
+          if (it == arr.end()) return false;
+          arr.erase(it);
+          return true;
+        }
+        if (it != arr.end()) *it = *value;
+        else arr.push_back(*value);
+        return true;
+      }
+      if (it == arr.end()) return false;  // element removed concurrently: drop the change
+      parent = &*it;
+    } else {
+      return false;
+    }
+  }
+  return false;
+}
+}  // namespace
+
+bool ComputeProjectDelta(const Json& before, const Json& after, Json& deltaOut, bool allowPaths) {
   deltaOut = Json::Object();
   if (!before.isObject() || !after.isObject()) return false;
   bool changed = false;
@@ -237,19 +386,34 @@ bool ComputeProjectDelta(const Json& before, const Json& after, Json& deltaOut) 
                                     "variables","settings",   "uiPresets",   "plugins",  "animations",
                                     "rawFiles"};
   Json patch = Json::Object();
+  Json paths = Json::Array();
   bool anyPatch = false;
   for (const char* k : kSections) {
     const Json* bv = before.find(k);
     const Json* av = after.find(k);
-    std::string bs = bv ? bv->Dump(-1) : "";
-    std::string as = av ? av->Dump(-1) : "";
-    if (bs != as && av) {
+    if (!av || (bv && JsonEqual(*bv, *av))) continue;
+    changed = true;
+    // Prefer per-leaf paths so concurrent edits inside one section merge; fall back to replacing the
+    // whole section when it is new, not a container, or the change is too large to list.
+    Json sectionPaths = Json::Array();
+    bool whole = !bv || !allowPaths;
+    if (!whole) {
+      Json path = Json::Array();
+      path.push(Json::String(k));
+      DiffPaths(*bv, *av, path, sectionPaths);
+      whole = sectionPaths.size() > kMaxPathChangesPerSection;
+      for (const Json& c : sectionPaths.items())
+        if (c["p"].size() < 2) whole = true;
+    }
+    if (whole) {
       patch.set(k, *av);
       anyPatch = true;
-      changed = true;
+    } else {
+      for (Json& c : sectionPaths.items()) paths.push(std::move(c));
     }
   }
   if (anyPatch) deltaOut.set("patchSections", std::move(patch));
+  if (paths.size()) deltaOut.set("patchPaths", std::move(paths));
   return changed;
 }
 
@@ -266,6 +430,9 @@ bool ApplyProjectDelta(Json& target, const Json& delta) {
       touched = true;
     }
   }
+  if (const Json* paths = delta.find("patchPaths"); paths && paths->isArray())
+    for (const Json& c : paths->items())
+      if (ApplyPathChange(target, c)) touched = true;
   return touched;
 }
 
@@ -552,6 +719,8 @@ void CollabWsClient::start(HWND notifyHwnd, const std::wstring& baseUrl, const s
 void CollabWsClient::stop() {
   running_ = false;
   connected_ = false;
+  supportsPaths_ = false;
+  supportsSignals_ = false;
   HINTERNET wsToClose = nullptr;
   {
     std::lock_guard<std::mutex> lk(mu_);
@@ -630,6 +799,18 @@ void CollabWsClient::sendOp(const std::string& projectId, const std::string& opI
   sendTextRaw(msg.Dump(-1));
 }
 
+void CollabWsClient::sendSignal(const std::string& kind, int64_t toUserId, const Json& payload) {
+  std::string room = currentRoom();
+  if (room.empty() || !connected_.load()) return;
+  Json msg = Json::Object();
+  msg.set("type", Json::String("signal"));
+  msg.set("projectId", Json::String(room));
+  msg.set("kind", Json::String(kind));
+  if (toUserId > 0) msg.set("toUserId", Json::Number(static_cast<double>(toUserId)));
+  msg.set("payload", payload.isObject() ? payload : Json::Object());
+  sendTextRaw(msg.Dump(-1));
+}
+
 void CollabWsClient::pushEvent(CollabWsEvent ev) {
   {
     std::lock_guard<std::mutex> lk(mu_);
@@ -657,6 +838,13 @@ void CollabWsClient::handleServerMessage(const std::string& utf8) {
   } else if (type == "room_state") {
     ev.type = CollabWsEvent::Type::RoomState;
     for (const Json& p : j["peers"].items()) ev.peers.push_back(ParsePeer(p));
+    bool paths = false, signals = false;
+    for (const Json& f : j["features"].items()) {
+      if (f.str() == "patchPaths") paths = true;
+      if (f.str() == "signal") signals = true;
+    }
+    supportsPaths_ = paths;
+    supportsSignals_ = signals;
   } else if (type == "peer_joined") {
     ev.type = CollabWsEvent::Type::PeerJoined;
     ev.peer = ParsePeer(j["peer"]);
@@ -682,6 +870,15 @@ void CollabWsClient::handleServerMessage(const std::string& utf8) {
     ev.relPath = j["relPath"].str();
     ev.sha256 = j["sha256"].str();
     ev.senderUserId = static_cast<int64_t>(j["senderUserId"].asNumber(0));
+  } else if (type == "signal") {
+    ev.type = CollabWsEvent::Type::Signal;
+    ev.signalKind = j["kind"].str();
+    ev.senderUserId = static_cast<int64_t>(j["fromUserId"].asNumber(0));
+    ev.senderUsername = j["fromUsername"].str();
+    std::string nick = j["fromNickname"].str();
+    ev.senderName = nick.empty() ? ev.senderUsername : nick;
+    ev.senderColor = j["fromColor"].str("#4EA8DE");
+    ev.payload = j["payload"];
   } else if (type == "kicked") {
     ev.type = CollabWsEvent::Type::Kicked;
     ev.reason = j["reason"].str();
@@ -810,6 +1007,8 @@ void CollabWsClient::runLoop() {
 
     sockAlive = false;
     connected_ = false;
+    supportsPaths_ = false;
+    supportsSignals_ = false;
     cv_.notify_all();
     if (writer_.joinable()) writer_.join();
 

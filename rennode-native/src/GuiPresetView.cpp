@@ -7,6 +7,7 @@
 #include "AnimatedImages.h"
 #include "App.h"
 #include "AssetFiles.h"
+#include "CollabDraw.h"
 #include "GuiPresetZip.h"
 #include "ProjectDefaults.h"
 #include "Theme.h"
@@ -72,6 +73,19 @@ Json* GuiPresetView::preset() {
   for (Json& p : list->items())
     if (p["id"].str() == presetId_) return &p;
   return &list->items()[0];
+}
+
+void GuiPresetView::showScreen(const std::string& presetId, const std::string& screen) {
+  if (!presetId.empty())
+    for (const Json& u : project()["uiPresets"].items())
+      if (u["id"].str() == presetId) presetId_ = presetId;
+  if (!screen.empty()) {
+    std::vector<ScreenTab> tabs = ScreenTabs(project());
+    if (std::any_of(tabs.begin(), tabs.end(), [&](const ScreenTab& t) { return t.id == screen; })) screen_ = screen;
+  }
+  sel_.clear();
+  guideSel_.clear();
+  if (h_.invalidate) h_.invalidate();
 }
 
 std::string GuiPresetView::presetIdOf() {
@@ -1010,34 +1024,12 @@ void GuiPresetView::paintStageOverlay() {
   // Teammate Soft Lock highlights & live cursors on GUI stage
   for (const RemotePeer& rp : remotePeers_) {
     if (rp.tab != "gui" || rp.guiPresetId != presetId_ || rp.guiScreen != screen_) continue;
-    uint32_t col = ParsePeerColorArgb(rp.color, 0xFF);
-    if (!rp.guiSelectedId.empty()) {
-      if (const ScreenItem* rit = itemById(rp.guiSelectedId)) {
-        RectF rr = screenRect(rit->rect);
-        g.strokeRect(outset(rr, 3.5f), col, 2.0f, false);
-        std::wstring tag = Widen(rp.displayName()) + L" " + tx("편집 중");
-        TextStyle st{10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
-        float tw = g.measure(tag, st) + 12.0f;
-        RectF pill{rr.right() - tw, rr.y - 20.0f, tw, 17.0f};
-        g.fillRound(pill, 4.0f, col);
-        g.text(tag, pill, st, 0xFFFFFFFF, TextAlign::Center);
-      }
-    }
+    if (!rp.guiSelectedId.empty())
+      if (const ScreenItem* rit = itemById(rp.guiSelectedId)) DrawPeerEditGlow(g, screenRect(rit->rect), 2.0f, rp.color, rp.displayName());
     if (rp.hasCursor && scale_ > 0.0f) {
       float sx = stage_.x + rp.cursorX * scale_;
       float sy = stage_.y + rp.cursorY * scale_;
-      if (canvas_.contains(sx, sy)) {
-        g.line(sx, sy, sx + 4.0f, sy + 14.0f, col, 2.2f);
-        g.line(sx, sy, sx + 12.0f, sy + 8.0f, col, 2.2f);
-        g.line(sx + 4.0f, sy + 14.0f, sx + 12.0f, sy + 8.0f, col, 1.8f);
-        g.fillRound({sx - 2.5f, sy - 2.5f, 5.0f, 5.0f}, 2.5f, col);
-        std::wstring nick = Widen(rp.displayName());
-        TextStyle nst{11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
-        float nw = g.measure(nick, nst) + 12.0f;
-        RectF badge{sx + 10.0f, sy + 12.0f, nw, 19.0f};
-        g.fillRound(badge, 5.0f, col);
-        g.text(nick, badge, nst, 0xFFFFFFFF, TextAlign::Center);
-      }
+      if (canvas_.contains(sx, sy)) DrawPeerCursor(g, sx, sy, rp.color, rp.displayName());
     }
   }
   // guides above everything

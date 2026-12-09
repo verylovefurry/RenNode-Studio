@@ -23,7 +23,7 @@
 
 namespace {
 const wchar_t kClass[] = L"RenNodeStudioMain";
-constexpr UINT_PTR kSaveTimer = 1, kToastTimer = 2, kSpinTimer = 3, kAnimTimer = 4;
+constexpr UINT_PTR kSaveTimer = 1, kToastTimer = 2, kSpinTimer = 3, kAnimTimer = 4, kCollabTimer = 5;
 constexpr UINT kSaveDelayMs = 1200;  // same debounce as the Electron app's autosave
 constexpr float kSidebarW = 224, kToolbarH = 40, kInspectorW = 360;
 constexpr float kPaletteItemH = 44, kPaletteHeadH = 41;
@@ -191,6 +191,11 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   };
   sh.onVolumeChanged = [this] { saveUiPrefs(); };
   stage_.attach(sh);
+  stage_.onShareToggle = [this] { togglePlayShare(); };
+  stage_.onLeaveSpectate = [this] {
+    leaveSpectate(true);
+    toast(tx("함께 보기에서 나왔습니다."));
+  };
   CodeDoctorPanel::Host drh;
   drh.gfx = &gfx_;
   drh.doc = &doc_;
@@ -320,6 +325,26 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   collabPicker_.onPickCloud = [this](const std::string& cloudPid, const std::string& role) {
     syncCloudProjectAsync(cloudPid, role, true);
   };
+  teamDlg_.attach(dh);
+  teamDlg_.onGoTo = [this](const RemotePeer& p) {
+    Json loc = Json::Object();
+    loc.set("tab", Json::String(p.tab));
+    loc.set("scriptId", Json::String(p.scriptId));
+    loc.set("nodeId", Json::String(p.selectedNodeId));
+    if (p.hasCursor) {
+      loc.set("x", Json::Number(p.cursorX));
+      loc.set("y", Json::Number(p.cursorY));
+    }
+    loc.set("guiPresetId", Json::String(p.guiPresetId));
+    loc.set("guiScreen", Json::String(p.guiScreen));
+    goToLocation(loc);
+    toast(tx("{0}님이 있는 화면으로 이동했습니다.", {Widen(p.displayName())}));
+  };
+  teamDlg_.onSummon = [this](const RemotePeer& p) { summonPeer(p); };
+  teamDlg_.onOpenCollab = [this] {
+    collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
+    collabDlg_.show();
+  };
   notifDlg_.attach(dh);
   notifDlg_.onOpenAccount = [this] { accountDlg_.show(); };
   notifDlg_.onUnreadChanged = [this](int cnt) {
@@ -433,6 +458,7 @@ void MainWindow::refreshCollabConnection() {
 void MainWindow::distributeRemotePeers() {
   graph_.setRemotePeers(remotePeers_);
   gui_.setRemotePeers(remotePeers_);
+  teamDlg_.setPeers(remotePeers_);
   collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
 }
 
@@ -574,14 +600,15 @@ void MainWindow::syncCloudProjectAsync(const std::string& cloudProjectId, const 
 
 void MainWindow::pushCloudChanges() {
   if (!hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn || applyingRemoteOp_) return;
-  Json delta;
-  if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta)) return;
-  lastSyncedJson_ = doc_.json();
   std::string cloudPid = activeCloudLink_.cloudProjectId;
 
   if (collabWs_.isConnected()) {
-    collabWs_.sendOp(cloudPid, "op_" + Base36Now() + RandomBase36(3), delta);
+    pushCloudOps();
   } else {
+    Json delta;
+    if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta, false)) return;  // REST snapshot path
+    lastSyncedJson_ = doc_.json();
+    cloudUploadPending_ = true;
     std::wstring baseUrl = ResolveApiBaseUrl(paths_);
     std::string token = account_.token;
     Json snapshot = doc_.json();
@@ -597,6 +624,9 @@ void MainWindow::pushCloudChanges() {
     });
   }
 
+  // Live drag sync may already have sent the document; assets still go up with the next save.
+  if (!cloudUploadPending_) return;
+  cloudUploadPending_ = false;
   std::vector<std::string> rels;
   collectAssetRelPaths(rels);
   if (!rels.empty()) {
@@ -612,6 +642,331 @@ void MainWindow::pushCloudChanges() {
       return nullptr;
     });
   }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Realtime room extras: live drag sync, tab presence, shared playtest view, summon, corner prompts
+
+namespace {
+constexpr uint64_t kPromptLifeMs = 30000;
+const char* TabKey(int tab) {
+  static const char* kKeys[] = {"graph", "assets", "gui", "settings"};
+  return (tab >= 0 && tab < 4) ? kKeys[tab] : "graph";
+}
+}  // namespace
+
+bool MainWindow::pushCloudOps() {
+  if (!hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn || applyingRemoteOp_ || !collabWs_.isConnected()) return false;
+  Json delta;
+  if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta, collabWs_.serverSupportsPaths())) return false;
+  lastSyncedJson_ = doc_.json();
+  collabWs_.sendOp(activeCloudLink_.cloudProjectId, "op_" + Base36Now() + RandomBase36(3), delta);
+  cloudUploadPending_ = true;
+  return true;
+}
+
+void MainWindow::updateCollabTimer() {
+  bool inRoom = hasActiveCloudLink_ && collabWs_.isConnected() && !remotePeers_.empty();
+  bool on = inRoom || !prompts_.empty() || playHosting_ || spectateHostId_ != 0;
+  if (on == collabTimerOn_) return;
+  collabTimerOn_ = on;
+  if (on) SetTimer(hwnd_, kCollabTimer, 80, nullptr);
+  else KillTimer(hwnd_, kCollabTimer);
+}
+
+void MainWindow::collabTick() {
+  // Drags edit the document on every move; sending those edits now lets teammates watch the element move
+  // (and drag other elements at the same time) instead of waiting for the save.
+  if (gui_.capturing() || graph_.capturing()) pushCloudOps();
+  if (playHosting_) broadcastPlayState(false);
+  expirePrompts();
+  if (!prompts_.empty()) invalidate();  // countdown bars
+  updateCollabTimer();
+}
+
+void MainWindow::sendTabPresence() {
+  if (!hasActiveCloudLink_ || !collabWs_.isConnected()) return;
+  Json p = Json::Object();
+  p.set("tab", Json::String(TabKey(static_cast<int>(tab_))));
+  p.set("hasCursor", Json::Bool(false));
+  if (tab_ == Tab::Graph) {
+    p.set("scriptId", Json::String(graph_.scriptId()));
+    p.set("selectedNodeId", Json::String(graph_.primary()));
+  } else if (tab_ == Tab::Gui) {
+    p.set("guiPresetId", Json::String(gui_.currentPresetId()));
+    p.set("guiScreen", Json::String(gui_.currentScreen()));
+  }
+  collabWs_.sendPresence(p);
+}
+
+Json MainWindow::myLocation() const {
+  Json loc = Json::Object();
+  loc.set("tab", Json::String(TabKey(static_cast<int>(tab_))));
+  if (tab_ == Tab::Graph) {
+    loc.set("scriptId", Json::String(graph_.scriptId()));
+    loc.set("nodeId", Json::String(graph_.primary()));
+    float px = 0, py = 0, z = 1;
+    graph_.getViewport(px, py, z);
+    const RectF& b = graph_.bounds();
+    if (z > 0) {
+      loc.set("x", Json::Number((b.w / 2 - px) / z));
+      loc.set("y", Json::Number((b.h / 2 - py) / z));
+    }
+  } else if (tab_ == Tab::Gui) {
+    GuiPresetView& gv = const_cast<GuiPresetView&>(gui_);
+    loc.set("guiPresetId", Json::String(gv.currentPresetId()));
+    loc.set("guiScreen", Json::String(gv.currentScreen()));
+  }
+  return loc;
+}
+
+void MainWindow::goToLocation(const Json& loc) {
+  if (!doc_.isOpen() || !loc.isObject()) return;
+  if (stage_.expanded()) stage_.setExpanded(false);
+  stage_.closeOverlay();
+  std::string tab = loc["tab"].str("graph");
+  if (tab == "assets") tab_ = Tab::Assets;
+  else if (tab == "gui") tab_ = Tab::Gui;
+  else if (tab == "settings") tab_ = Tab::Settings;
+  else tab_ = Tab::Graph;
+  if (tab_ == Tab::Graph) {
+    std::string nodeId = loc["nodeId"].str();
+    std::string scriptId = loc["scriptId"].str();
+    bool knownScript = false;
+    for (const Json& sc : doc_.json()["scripts"].items())
+      if (sc["id"].str() == scriptId) knownScript = true;
+    bool knownNode = false;
+    if (!nodeId.empty())
+      for (const Json& n : doc_.json()["nodes"].items())
+        if (n["id"].str() == nodeId) knownNode = true;
+    if (knownNode) graph_.focusNode(nodeId, false);
+    else if (knownScript && loc["x"].isNumber()) graph_.centerOn(scriptId, static_cast<float>(loc["x"].asNumber()), static_cast<float>(loc["y"].asNumber()));
+    else if (knownScript) graph_.setScript(scriptId);
+  } else if (tab_ == Tab::Gui) {
+    gui_.showScreen(loc["guiPresetId"].str(), loc["guiScreen"].str());
+  }
+  sendTabPresence();
+  invalidate();
+}
+
+void MainWindow::summonPeer(const RemotePeer& peer) {
+  if (!collabWs_.isConnected() || peer.userId <= 0) return;
+  if (!collabWs_.serverSupportsSignals()) {
+    toast(tx("서버가 아직 호출 기능을 지원하지 않습니다. 서버 업데이트 후 다시 시도해 주세요."));
+    return;
+  }
+  Json payload = Json::Object();
+  payload.set("location", myLocation());
+  collabWs_.sendSignal("summon", peer.userId, payload);
+  toast(tx("{0}님을 내 위치로 호출했습니다.", {Widen(peer.displayName())}));
+}
+
+void MainWindow::togglePlayShare() {
+  if (playHosting_) {
+    endPlayShare(true);
+    toast(tx("함께 보기를 종료했습니다."));
+    return;
+  }
+  if (!stage_.hasPlayState() || !collabWs_.isConnected() || remotePeers_.empty()) return;
+  playHosting_ = true;
+  playViewers_.clear();
+  lastPlayKey_.clear();
+  collabWs_.sendSignal("playtest_invite", 0, Json::Object());
+  toast(tx("팀원에게 플레이테스트 함께 보기를 요청했습니다."));
+  updateCollabTimer();
+}
+
+void MainWindow::broadcastPlayState(bool force, int64_t toUserId) {
+  if (!playHosting_) return;
+  if (!stage_.hasPlayState()) {  // the host went back to stage editing
+    endPlayShare(true);
+    return;
+  }
+  if (playViewers_.empty() && toUserId == 0) return;
+  std::string key = stage_.exportPlayState(false).Dump(-1);
+  if (!force && key == lastPlayKey_) return;
+  Json payload = Json::Object();
+  payload.set("state", stage_.exportPlayState(true));
+  if (toUserId > 0) {
+    collabWs_.sendSignal("playtest_state", toUserId, payload);
+    return;
+  }
+  lastPlayKey_ = key;
+  for (int64_t v : playViewers_) collabWs_.sendSignal("playtest_state", v, payload);
+}
+
+void MainWindow::endPlayShare(bool notify) {
+  if (!playHosting_) return;
+  playHosting_ = false;
+  if (notify && collabWs_.isConnected()) collabWs_.sendSignal("playtest_end", 0, Json::Object());  // also clears pending invites
+  playViewers_.clear();
+  lastPlayKey_.clear();
+  updateCollabTimer();
+  invalidate();
+}
+
+void MainWindow::leaveSpectate(bool notifyHost) {
+  if (spectateHostId_ == 0) return;
+  if (notifyHost && collabWs_.isConnected()) collabWs_.sendSignal("playtest_leave", spectateHostId_, Json::Object());
+  spectateHostId_ = 0;
+  stage_.stopSpectating();
+  updateCollabTimer();
+  invalidate();
+}
+
+void MainWindow::handleSignal(const CollabWsEvent& ev) {
+  if (!doc_.isOpen() || !hasActiveCloudLink_ || ev.projectId != activeCloudLink_.cloudProjectId || ev.senderUserId <= 0) return;
+  std::wstring name = Widen(ev.senderName);
+  int64_t from = ev.senderUserId;
+  auto dropPrompts = [&](const char* kind) {
+    prompts_.erase(std::remove_if(prompts_.begin(), prompts_.end(),
+                                  [&](const CornerPrompt& p) { return p.fromUserId == from && p.kind == kind; }),
+                   prompts_.end());
+  };
+
+  if (ev.signalKind == "summon") {
+    Json loc = ev.payload["location"];
+    if (!loc.isObject()) return;
+    dropPrompts("summon");
+    CornerPrompt p;
+    p.kind = "summon";
+    p.fromUserId = from;
+    p.color = ev.senderColor;
+    p.title = tx("{0}님이 호출했습니다", {name});
+    p.body = tx("{0} 화면으로 이동할까요?", {DescribeCollabLocation(doc_.json(), loc["tab"].str(), loc["scriptId"].str(),
+                                                                    loc["guiPresetId"].str(), loc["guiScreen"].str())});
+    p.acceptLabel = tx("이동");
+    p.onAccept = [this, loc, from, name] {
+      goToLocation(loc);
+      Json r = Json::Object();
+      r.set("accepted", Json::Bool(true));
+      collabWs_.sendSignal("summon_reply", from, r);
+      toast(tx("{0}님이 있는 화면으로 이동했습니다.", {name}));
+    };
+    p.onDecline = [this, from] {
+      Json r = Json::Object();
+      r.set("accepted", Json::Bool(false));
+      collabWs_.sendSignal("summon_reply", from, r);
+    };
+    pushPrompt(std::move(p));
+  } else if (ev.signalKind == "summon_reply") {
+    toast(ev.payload["accepted"].asBool() ? tx("{0}님이 호출을 수락해 내 화면으로 왔습니다.", {name})
+                                          : tx("{0}님이 지금은 이동할 수 없다고 응답했습니다.", {name}));
+  } else if (ev.signalKind == "playtest_invite") {
+    dropPrompts("playtest");
+    CornerPrompt p;
+    p.kind = "playtest";
+    p.fromUserId = from;
+    p.color = ev.senderColor;
+    p.title = tx("{0}님이 플레이테스트 함께 보기를 요청했습니다", {name});
+    p.body = tx("수락하면 {0}님의 테스트 화면을 함께 봅니다. 조작은 {0}님만 할 수 있습니다.", {name});
+    p.acceptLabel = tx("함께 보기");
+    p.onAccept = [this, from, name] {
+      if (playHosting_) endPlayShare(true);
+      if (spectateHostId_ && spectateHostId_ != from) leaveSpectate(true);
+      spectateHostId_ = from;
+      tab_ = Tab::Graph;
+      stage_.startSpectating(name);
+      collabWs_.sendSignal("playtest_join", from, Json::Object());
+      sendTabPresence();
+      updateCollabTimer();
+    };
+    pushPrompt(std::move(p));
+  } else if (ev.signalKind == "playtest_join") {
+    if (!playHosting_) {  // stale invite: tell the late viewer it already ended
+      collabWs_.sendSignal("playtest_end", from, Json::Object());
+      return;
+    }
+    if (std::find(playViewers_.begin(), playViewers_.end(), from) == playViewers_.end()) playViewers_.push_back(from);
+    broadcastPlayState(true, from);
+    toast(tx("{0}님이 함께 보기에 참여했습니다.", {name}));
+  } else if (ev.signalKind == "playtest_leave") {
+    playViewers_.erase(std::remove(playViewers_.begin(), playViewers_.end(), from), playViewers_.end());
+    toast(tx("{0}님이 함께 보기에서 나갔습니다.", {name}));
+  } else if (ev.signalKind == "playtest_state") {
+    if (spectateHostId_ == from) stage_.applyRemotePlayState(ev.payload["state"]);
+  } else if (ev.signalKind == "playtest_end") {
+    dropPrompts("playtest");
+    if (spectateHostId_ == from) {
+      leaveSpectate(false);
+      toast(tx("{0}님이 함께 보기를 종료했습니다.", {name}));
+    }
+  }
+  invalidate();
+}
+
+void MainWindow::pushPrompt(CornerPrompt p) {
+  p.id = nextPromptId_++;
+  p.expiresAt = GetTickCount64() + kPromptLifeMs;
+  prompts_.push_back(std::move(p));
+  while (prompts_.size() > 4) prompts_.erase(prompts_.begin());
+  MessageBeep(MB_OK);
+  updateCollabTimer();
+  invalidate();
+}
+
+void MainWindow::expirePrompts() {
+  uint64_t now = GetTickCount64();
+  size_t before = prompts_.size();
+  prompts_.erase(std::remove_if(prompts_.begin(), prompts_.end(), [&](const CornerPrompt& p) { return now >= p.expiresAt; }),
+                 prompts_.end());
+  if (prompts_.size() != before) invalidate();
+}
+
+void MainWindow::paintPrompts() {
+  if (prompts_.empty()) return;
+  Gfx& g = gfx_;
+  const float w = std::min(360.0f, width_ - 32.0f), h = 118.0f;
+  float y = height_ - 16.0f;
+  uint64_t now = GetTickCount64();
+  TextStyle titleSt{13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, bodySt{12.5f}, btnSt{12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
+  for (auto it = prompts_.rbegin(); it != prompts_.rend(); ++it) {  // newest at the bottom
+    CornerPrompt& p = *it;
+    y -= h;
+    RectF r{width_ - 16.0f - w, y, w, h};
+    p.rect = r;
+    uint32_t col = ParsePeerColorArgb(p.color, 0xFF);
+    g.fillRound({r.x, r.y + 4, r.w, r.h}, theme::radiusInner + 2, 0x55000000);
+    g.fillRound(r, theme::radiusInner + 2, theme::paper3);
+    g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner + 2, ParsePeerColorArgb(p.color, 0x99));
+    g.fillRound({r.x + 14, r.y + 16, 10, 10}, 5, col);
+    g.text(p.title, {r.x + 32, r.y + 10, r.w - 46, 22}, titleSt, theme::ink);
+    g.textBlock(p.body, {r.x + 32, r.y + 34, r.w - 46, 36}, bodySt, theme::ink2, 18, 2);
+
+    std::wstring decline = tx("거절");
+    float wd = g.measure(decline, btnSt) + 28, wa = g.measure(p.acceptLabel, btnSt) + 28;
+    p.acceptRect = {r.right() - 14 - wa, r.bottom() - 40, wa, 28};
+    p.declineRect = {p.acceptRect.x - 8 - wd, r.bottom() - 40, wd, 28};
+    bool ha = p.acceptRect.contains(mouseX_, mouseY_), hd = p.declineRect.contains(mouseX_, mouseY_);
+    g.fillRound(p.acceptRect, theme::radiusInner, theme::accent);
+    if (ha) g.fillRound(p.acceptRect, theme::radiusInner, 0x26FFFFFF);
+    g.text(p.acceptLabel, p.acceptRect, btnSt, theme::accentInk, TextAlign::Center);
+    g.fillRound(p.declineRect, theme::radiusInner, hd ? theme::paper4 : theme::paper2);
+    g.strokeRound({p.declineRect.x + 0.5f, p.declineRect.y + 0.5f, p.declineRect.w - 1, p.declineRect.h - 1}, theme::radiusInner, theme::rule);
+    g.text(decline, p.declineRect, btnSt, theme::ink2, TextAlign::Center);
+
+    // Time left before the request lapses
+    float left = p.expiresAt > now ? static_cast<float>(p.expiresAt - now) / kPromptLifeMs : 0.0f;
+    g.fillRect({r.x + 12, r.bottom() - 5, (r.w - 24) * left, 2}, ParsePeerColorArgb(p.color, 0xAA));
+    y -= 10.0f;
+  }
+}
+
+bool MainWindow::promptMouseDown(float x, float y) {
+  for (size_t i = 0; i < prompts_.size(); ++i) {
+    CornerPrompt& p = prompts_[i];
+    if (!p.rect.contains(x, y)) continue;
+    std::function<void()> act;
+    if (p.acceptRect.contains(x, y)) act = p.onAccept;
+    else if (p.declineRect.contains(x, y)) act = p.onDecline;
+    else return true;  // the card itself swallows the click
+    prompts_.erase(prompts_.begin() + static_cast<std::ptrdiff_t>(i));
+    if (act) act();
+    updateCollabTimer();
+    invalidate();
+    return true;
+  }
+  return false;
 }
 
 void MainWindow::handleCollabWsEvents() {
@@ -632,6 +987,8 @@ void MainWindow::handleCollabWsEvents() {
         break;
       case CollabWsEvent::Type::Disconnected:
         remotePeers_.clear();
+        endPlayShare(false);
+        leaveSpectate(false);
         needPeerPush = true;
         break;
       case CollabWsEvent::Type::Notification:
@@ -641,6 +998,7 @@ void MainWindow::handleCollabWsEvents() {
         break;
       case CollabWsEvent::Type::RoomState:
         remotePeers_ = std::move(ev.peers);
+        sendTabPresence();  // joined: tell the room which screen I am on
         if (hasActiveCloudLink_ && ev.revision > 0) activeCloudLink_.lastRevision = ev.revision;
         needPeerPush = true;
         break;
@@ -655,6 +1013,13 @@ void MainWindow::handleCollabWsEvents() {
         break;
       }
       case CollabWsEvent::Type::PeerLeft:
+        if (spectateHostId_ == ev.peer.userId) {
+          leaveSpectate(false);
+          toast(tx("{0}님이 나가서 함께 보기가 끝났습니다.", {Widen(ev.peer.displayName())}));
+        }
+        playViewers_.erase(std::remove(playViewers_.begin(), playViewers_.end(), ev.peer.userId), playViewers_.end());
+        prompts_.erase(std::remove_if(prompts_.begin(), prompts_.end(), [&](const CornerPrompt& p) { return p.fromUserId == ev.peer.userId; }),
+                       prompts_.end());
         remotePeers_.erase(
             std::remove_if(remotePeers_.begin(), remotePeers_.end(),
                            [&](const RemotePeer& p) { return p.userId == ev.peer.userId; }),
@@ -679,8 +1044,9 @@ void MainWindow::handleCollabWsEvents() {
       case CollabWsEvent::Type::OpApplied:
         if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId) {
           applyingRemoteOp_ = true;
+          // Apply to the baseline too (not reset it to doc_), so local edits not yet sent stay pending.
+          ApplyProjectDelta(lastSyncedJson_, ev.changes);
           if (ApplyProjectDelta(doc_.json(), ev.changes)) {
-            lastSyncedJson_ = doc_.json();
             activeCloudLink_.lastRevision = ev.revision;
             if (activeCloudLink_.localSaveEnabled) WriteProjectFile(doc_.dir(), doc_.json());
             needGraphRefresh = true;
@@ -729,11 +1095,15 @@ void MainWindow::handleCollabWsEvents() {
           toast(tx("클라우드 프로젝트에서 나갔거나 제외되었습니다."));
         }
         break;
+      case CollabWsEvent::Type::Signal:
+        handleSignal(ev);
+        break;
       case CollabWsEvent::Type::Error:
         if (!ev.errorText.empty()) toast(ev.errorText);
         break;
     }
   }
+  updateCollabTimer();
 
   if (needPeerPush) distributeRemotePeers();
   if (needGraphRefresh) {
@@ -1130,11 +1500,17 @@ void MainWindow::layout() {
   showCollab_ = account_.hasPaidLicense();
   const float fullCollabW = gfx_.measure(tx("실시간 협업"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 44.0f;
   const float iconCollabW = 34.0f;
+  // Team button: avatars of teammates online in this cloud project (any plan; invitees included)
+  showTeam_ = doc_.isOpen() && hasActiveCloudLink_ && collabWs_.isConnected();
+  const size_t avatarN = std::min<size_t>(remotePeers_.size(), 3);
+  const float teamW = avatarN == 0 ? 34.0f : 20.0f + 24.0f + 15.0f * static_cast<float>(avatarN - 1) + (remotePeers_.size() > 3 ? 22.0f : 0.0f);
   hdrIconExport_ = false;
   hdrIconTabs_ = false;
 
   // notifButton_(34) + 8, plus the realtime-collab button (+ 8) when the license allows it
-  auto extraCollabW = [&](bool iCollab) { return 42.0f + (showCollab_ ? (iCollab ? iconCollabW : fullCollabW) + 8.0f : 0.0f); };
+  auto extraCollabW = [&](bool iCollab) {
+    return 42.0f + (showCollab_ ? (iCollab ? iconCollabW : fullCollabW) + 8.0f : 0.0f) + (showTeam_ ? teamW + 8.0f : 0.0f);
+  };
   const float minPickerCluster = (renaming_ ? 220.0f : 104.0f) + (doc_.isOpen() && !renaming_ ? 92.0f : 32.0f);
   auto fits = [&](bool cBrand, bool iSave, bool iExport, bool iTabs, bool iCollab) {
     float leftW = (cBrand ? compactBrandRight : fullBrandRight) + 10.0f + minPickerCluster;
@@ -1163,10 +1539,13 @@ void MainWindow::layout() {
   const float cw = hdrIconCollab_ ? iconCollabW : fullCollabW;
   collabButton_ = showCollab_ ? RectF{notifButton_.x - 8.0f - cw, (hh - 34.0f) / 2.0f, cw, 34.0f}
                               : RectF{notifButton_.x, (hh - 34.0f) / 2.0f, 0.0f, 0.0f};  // hidden: zero-size, never hit
+  const float teamAnchor = showCollab_ ? collabButton_.x : notifButton_.x;
+  teamButton_ = showTeam_ ? RectF{teamAnchor - 8.0f - teamW, (hh - 34.0f) / 2.0f, teamW, 34.0f}
+                          : RectF{teamAnchor, (hh - 34.0f) / 2.0f, 0.0f, 0.0f};
   std::wstring saveLabel = saveFailed_ ? tx("저장 실패") : doc_.dirty() ? tx("저장") : tx("저장됨");
   float sw = hdrIconSave_ ? iconSaveW : (gfx_.measure(saveLabel, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f);
-  saveButton_ = {collabButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
-  float rightBound = doc_.isOpen() ? (saveButton_.x - 12.0f) : (collabButton_.x - 12.0f);
+  saveButton_ = {teamButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
+  float rightBound = doc_.isOpen() ? (saveButton_.x - 12.0f) : (teamButton_.x - 12.0f);
 
   // Left cluster (brand + project picker + rename + delete + new)
   float pickerX = (hdrCompactBrand_ ? compactBrandRight : fullBrandRight) + 10.0f;
@@ -1256,7 +1635,7 @@ LRESULT MainWindow::hitTest(POINT screen) {
     for (const RectF& r : tabRects_)
       if (r.contains(x, y)) return HTCLIENT;
     if (projectPicker_.contains(x, y) || renameButton_.contains(x, y) || deleteButton_.contains(x, y) || newButton_.contains(x, y) ||
-        saveButton_.contains(x, y) || collabButton_.contains(x, y) || notifButton_.contains(x, y) || accountButton_.contains(x, y) ||
+        saveButton_.contains(x, y) || collabButton_.contains(x, y) || teamButton_.contains(x, y) || notifButton_.contains(x, y) || accountButton_.contains(x, y) ||
         exportButton_.contains(x, y) || settingsButton_.contains(x, y) || popup_.contains(x, y) || modal())
       return HTCLIENT;
     return HTCAPTION;
@@ -1305,6 +1684,7 @@ void MainWindow::updateCursor(float x, float y) {
 }
 
 void MainWindow::mouseDown(float x, float y, bool left, WPARAM keys, bool dblclk) {
+  if (left && promptMouseDown(x, y)) return;  // corner requests sit above everything
   // The tag list belongs to the text being edited: picking from it keeps the editor focused.
   if (left && tab_ == Tab::Graph && inspector_.overlayContains(x, y)) {
     inspector_.overlayClick(x, y);
@@ -1695,6 +2075,8 @@ LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
       if (wp == kSaveTimer) {
         if (doc_.dirty()) saveNow();
         else KillTimer(hwnd_, kSaveTimer);
+      } else if (wp == kCollabTimer) {
+        collabTick();
       } else if (wp == kSpinTimer || wp == kAnimTimer) {
         invalidate();
       } else if (wp == kToastTimer) {
@@ -1761,6 +2143,8 @@ void MainWindow::paint() {
   buttons_.clear();
   hoverTip_.clear();
   gfx_.clear(theme::paper);
+  stage_.setShareState(hasActiveCloudLink_ && collabWs_.serverSupportsSignals() && !remotePeers_.empty() && spectateHostId_ == 0, playHosting_,
+                       static_cast<int>(playViewers_.size()));
   if (tab_ == Tab::Graph && doc_.isOpen()) {
     paintGraphTab();
   } else if (tab_ == Tab::Assets && doc_.isOpen()) {
@@ -1803,6 +2187,7 @@ void MainWindow::paint() {
   }
   paintTooltip();
   paintToast();
+  paintPrompts();
   if (!gfx_.endDraw()) invalidate();  // device lost: draw again on a new target
   if (renaming_ && editor_.active() && editor_.key() == "hdr:name") editor_.place({projectPicker_.x, projectPicker_.y, 220, projectPicker_.h}, projectPicker_);
   if (ModalDialog* md = modal()) md->syncEditor();
@@ -1904,6 +2289,7 @@ void MainWindow::paintHeader() {
     addButton(tabRects_[i], [this, i] {
       stage_.closeOverlay();
       tab_ = static_cast<Tab>(i);
+      sendTabPresence();  // teammates' cursors and edit outlines show only on the screen each person is on
     });
   }
 
@@ -1971,6 +2357,36 @@ void MainWindow::paintHeader() {
                                      : tx("클라우드 및 실시간 협업"));
     }
     addButton(collabButton_, [this] { openCollabProjectPicker(); });
+  }
+
+  // Team button: who is online; opens the team panel (go to a teammate's screen, or summon them)
+  if (showTeam_) {
+    bool th = teamButton_.contains(mouseX_, mouseY_);
+    g.fillRound(teamButton_, theme::radiusInner, th ? theme::paper4 : theme::paper3);
+    g.strokeRound({teamButton_.x + 0.5f, teamButton_.y + 0.5f, teamButton_.w - 1, teamButton_.h - 1}, theme::radiusInner,
+                  th ? theme::ruleStrong : theme::rule);
+    if (remotePeers_.empty()) {
+      DrawGlyph(g, Glyph::User, teamButton_.x + 17, teamButton_.y + 17, 15, th ? theme::ink : theme::ink2);
+      if (th) setHoverTip(teamButton_, tx("팀원 목록 (지금은 나만 접속 중)"));
+    } else {
+      size_t n = std::min<size_t>(remotePeers_.size(), 3);
+      for (size_t i = n; i-- > 0;) {  // first teammate drawn last, on top
+        const RemotePeer& rp = remotePeers_[i];
+        RectF av{teamButton_.x + 10 + 15.0f * static_cast<float>(i), teamButton_.y + 5, 24, 24};
+        g.fillRound({av.x - 2, av.y - 2, av.w + 4, av.h + 4}, 14, th ? theme::paper4 : theme::paper3);
+        g.fillRound(av, 12, ParsePeerColorArgb(rp.color, 0xFF));
+        std::wstring nm = Widen(rp.displayName());
+        g.text(nm.substr(0, 1), av, {11.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, 0xFFFFFFFF, TextAlign::Center);
+      }
+      if (remotePeers_.size() > 3)
+        g.text(L"+" + std::to_wstring(remotePeers_.size() - 3), {teamButton_.right() - 26, teamButton_.y, 22, teamButton_.h},
+               {11.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink2, TextAlign::Center);
+      if (th) setHoverTip(teamButton_, tx("팀원 {0}명 접속 중 · 위치 보기와 호출", {std::to_wstring(remotePeers_.size())}));
+    }
+    addButton(teamButton_, [this] {
+      teamDlg_.setPeers(remotePeers_);
+      teamDlg_.show();
+    });
   }
 
   // Notification Bell button (team collaboration invites & status updates)

@@ -10,10 +10,12 @@
 #include "GraphView.h"
 #include "Media.h"
 #include "Project.h"
+#include "StageSim.h"
 #include "Ui.h"
 
 // Live 16:9 Stage Preview & Interactive Playtest Engine (port of LiveStagePreview.tsx).
-// - Stage mode: reconstructs scene state up to the selected node; supports drag-to-move and
+// - Stage mode: rebuilds the scene state at the selected node by replaying the story from its start along
+//   the path that reaches it (StageSim), independent of earlier selections; supports drag-to-move and
 //   wheel/handle scale editing for character & characterMove nodes, plus BG transition & character
 //   animation preview.
 // - Playtest mode: runs the node graph interactively with typewriter text, rich text tags,
@@ -85,67 +87,11 @@ class StageView {
   bool key(UINT vk);
 
  private:
-  struct ActiveChar {
-    std::string characterId;
-    std::string spriteId;
-    double xalign = 0.5;
-    double yalign = 1.0;
-    bool flipX = false;
-    double scale = 1.0;
-    std::string animType;
-    int animRepeat = 1;
-    double animDuration = 0.25;
-    double animStartSec = 0.0;
-  };
-
-  struct SimChoice {
-    std::string id;
-    std::string text;
-    std::string handleId;
-  };
-
-  struct SimInput {
-    std::string prompt;
-    std::string variable;
-    std::string defaultValue;
-    int maxLength = 16;
-  };
-
-  struct SimState {
-    bool showingTitle = false;
-    std::string bgId;
-    std::string bgColor = "#111827";
-    std::string bgTransition = "none";
-    double bgStartSec = 0.0;
-    std::vector<std::string> charOrder;
-    std::map<std::string, ActiveChar> chars;
-    std::string uiPresetId;
-    std::map<std::string, Json> vars;
-    std::string bgmId;
-    std::string speakerId;
-    std::string dialogueText;
-    bool rawText = false;
-    std::string lineFont;
-    bool nvlMode = false;
-    bool hasChoices = false;
-    std::vector<SimChoice> choices;
-    bool hasInput = false;
-    SimInput input;
-    std::string videoPath;
-    std::string notifyMsg;
-    std::string stageShake;  // "", "vpunch", "hpunch"
-    double shakeStartSec = 0.0;
-    bool stageFlash = false;
-    double flashStartSec = 0.0;
-    double stageZoom = 1.0;
-    std::vector<std::string> callStack;
-    std::string ended;
-    std::string currentNodeId;
-    std::string activePluginScreen;
-    bool activePluginCalled = false;
-    bool activePluginModal = false;
-    std::map<std::string, std::string> activePluginArgs;
-  };
+  // Scene state lives in StageSim so the preview and the playtest replay nodes the same way.
+  using ActiveChar = stagesim::ActiveChar;
+  using SimChoice = stagesim::SimChoice;
+  using SimInput = stagesim::SimInput;
+  using SimState = stagesim::SimState;
 
   struct Hit {
     RectF rect;

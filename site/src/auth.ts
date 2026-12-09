@@ -39,6 +39,25 @@ interface AuthCopy {
   labelNickname: string;
   btnSaveNickname: string;
   rowNickname: string;
+  rowUsername: string;
+  rowEmail: string;
+  licenseHeading: string;
+  rowEdition: string;
+  rowStatus: string;
+  rowIssued: string;
+  licenseActive: string;
+  licenseFree: string;
+  cloudHeading: string;
+  rowCloudPlan: string;
+  rowAllowance: string;
+  rowUsage: string;
+  cloudNone: string;
+  cloudAdmin: string;
+  cloudAllowance: string;
+  cloudUsage: string;
+  cloudLoading: string;
+  cloudLoadFailed: string;
+  cloudNoneNote: string;
   labelEmail: string;
   labelCode: string;
   labelPassword: string;
@@ -91,6 +110,25 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelNickname: '닉네임 (선택, 최대 20자, 중복 불가)',
     btnSaveNickname: '닉네임 저장',
     rowNickname: '닉네임',
+    rowUsername: '아이디',
+    rowEmail: '이메일',
+    licenseHeading: '에디터 라이선스',
+    rowEdition: '에디션',
+    rowStatus: '상태',
+    rowIssued: '발급일',
+    licenseActive: '활성 · 게임 내보내기 시 워터마크 해제',
+    licenseFree: 'Free 플랜 · 게임 내보내기 시 타이틀 워터마크 포함',
+    cloudHeading: '클라우드 구독 서비스',
+    rowCloudPlan: '플랜',
+    rowAllowance: '제공량',
+    rowUsage: '사용량',
+    cloudNone: '구독 안 함',
+    cloudAdmin: 'Cloud Team (관리자 권한)',
+    cloudAllowance: '저장 공간 {storage} · 참여 인원 최대 {members}명',
+    cloudUsage: '{used} / {max} 사용 · 방장 프로젝트 {owned}개 · 참여 {joined}개',
+    cloudLoading: '사용량을 불러오는 중입니다...',
+    cloudLoadFailed: '사용량을 불러오지 못했습니다.',
+    cloudNoneNote: 'Pro 이상 에디션에서 월간 애드온으로 구독할 수 있습니다. 초대받은 팀원은 플랜 없이 참여할 수 있습니다.',
     labelEmail: '이메일 주소',
     labelCode: '이메일 인증번호 (6자리)',
     labelPassword: '비밀번호 (8자 이상)',
@@ -141,6 +179,25 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelNickname: 'Nickname (optional, up to 20 chars, unique)',
     btnSaveNickname: 'Save nickname',
     rowNickname: 'Nickname',
+    rowUsername: 'User ID',
+    rowEmail: 'Email',
+    licenseHeading: 'Editor license',
+    rowEdition: 'Edition',
+    rowStatus: 'Status',
+    rowIssued: 'Issued',
+    licenseActive: 'Active · no watermark on exported games',
+    licenseFree: 'Free plan · exported games include a title watermark',
+    cloudHeading: 'Cloud subscription',
+    rowCloudPlan: 'Plan',
+    rowAllowance: 'Allowance',
+    rowUsage: 'Usage',
+    cloudNone: 'Not subscribed',
+    cloudAdmin: 'Cloud Team (admin)',
+    cloudAllowance: '{storage} storage · up to {members} members',
+    cloudUsage: '{used} / {max} used · {owned} hosted · {joined} joined',
+    cloudLoading: 'Loading usage...',
+    cloudLoadFailed: 'Could not load usage.',
+    cloudNoneNote: 'Available as a monthly add-on for Pro or higher. Invited teammates can join without a plan.',
     labelEmail: 'Email address',
     labelCode: 'Verification code (6 digits)',
     labelPassword: 'Password (8+ chars)',
@@ -191,6 +248,25 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelNickname: 'ニックネーム（任意、最大20文字、重複不可）',
     btnSaveNickname: 'ニックネームを保存',
     rowNickname: 'ニックネーム',
+    rowUsername: 'ID',
+    rowEmail: 'メール',
+    licenseHeading: 'エディターライセンス',
+    rowEdition: 'エディション',
+    rowStatus: '状態',
+    rowIssued: '発行日',
+    licenseActive: '有効・書き出したゲームに透かしなし',
+    licenseFree: 'Freeプラン・書き出したゲームにタイトル透かしあり',
+    cloudHeading: 'クラウドサブスクリプション',
+    rowCloudPlan: 'プラン',
+    rowAllowance: '提供量',
+    rowUsage: '使用量',
+    cloudNone: '未契約',
+    cloudAdmin: 'Cloud Team（管理者権限）',
+    cloudAllowance: 'ストレージ {storage}・参加人数 最大{members}人',
+    cloudUsage: '{used} / {max} 使用・ホスト {owned}件・参加 {joined}件',
+    cloudLoading: '使用量を読み込んでいます...',
+    cloudLoadFailed: '使用量を読み込めませんでした。',
+    cloudNoneNote: 'Pro以上のエディションで月額オプションとして契約できます。招待されたメンバーはプランなしで参加できます。',
     labelEmail: 'メールアドレス',
     labelCode: '認証コード（6桁）',
     labelPassword: 'パスワード（8文字以上）',
@@ -241,6 +317,25 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelNickname: '昵称（可选，最多 20 字，不可重复）',
     btnSaveNickname: '保存昵称',
     rowNickname: '昵称',
+    rowUsername: '账号 ID',
+    rowEmail: '邮箱',
+    licenseHeading: '编辑器授权',
+    rowEdition: '版本',
+    rowStatus: '状态',
+    rowIssued: '签发日期',
+    licenseActive: '有效 · 导出游戏无水印',
+    licenseFree: 'Free 方案 · 导出游戏含标题水印',
+    cloudHeading: '云端订阅服务',
+    rowCloudPlan: '方案',
+    rowAllowance: '额度',
+    rowUsage: '用量',
+    cloudNone: '未订阅',
+    cloudAdmin: 'Cloud Team（管理员权限）',
+    cloudAllowance: '存储空间 {storage} · 最多 {members} 人',
+    cloudUsage: '已用 {used} / {max} · 房主项目 {owned} 个 · 参与 {joined} 个',
+    cloudLoading: '正在加载用量...',
+    cloudLoadFailed: '无法加载用量。',
+    cloudNoneNote: 'Pro 及以上版本可按月加购。受邀成员无需方案即可参与。',
     labelEmail: '电子邮箱',
     labelCode: '邮箱验证码（6位）',
     labelPassword: '密码（至少8位）',
@@ -291,6 +386,25 @@ const COPY: Record<AppLang, AuthCopy> = {
     labelNickname: '暱稱（選填，最多 20 字，不可重複）',
     btnSaveNickname: '儲存暱稱',
     rowNickname: '暱稱',
+    rowUsername: '帳號 ID',
+    rowEmail: '電子郵件',
+    licenseHeading: '編輯器授權',
+    rowEdition: '版本',
+    rowStatus: '狀態',
+    rowIssued: '核發日期',
+    licenseActive: '有效 · 匯出遊戲無浮水印',
+    licenseFree: 'Free 方案 · 匯出遊戲含標題浮水印',
+    cloudHeading: '雲端訂閱服務',
+    rowCloudPlan: '方案',
+    rowAllowance: '額度',
+    rowUsage: '用量',
+    cloudNone: '未訂閱',
+    cloudAdmin: 'Cloud Team（管理員權限）',
+    cloudAllowance: '儲存空間 {storage} · 最多 {members} 人',
+    cloudUsage: '已用 {used} / {max} · 房主專案 {owned} 個 · 參與 {joined} 個',
+    cloudLoading: '正在載入用量...',
+    cloudLoadFailed: '無法載入用量。',
+    cloudNoneNote: 'Pro 以上版本可按月加購。受邀成員無需方案即可參與。',
     labelEmail: '電子郵件',
     labelCode: '電子郵件驗證碼（6位）',
     labelPassword: '密碼（至少8字）',
@@ -364,6 +478,15 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
   let view: ModalView = 'login';
   let statusMessage = '';
   let statusTone: 'info' | 'error' | 'success' = 'info';
+  type CloudSummary = {
+    state: 'idle' | 'loading' | 'ready' | 'error';
+    usedStorageBytes: number;
+    maxStorageBytes: number;
+    maxMembers: number;
+    owned: number;
+    joined: number;
+  };
+  let cloud: CloudSummary = { state: 'idle', usedStorageBytes: 0, maxStorageBytes: 0, maxMembers: 0, owned: 0, joined: 0 };
 
   const navBtn = document.getElementById('auth-nav-btn') as HTMLButtonElement | null;
   if (!navBtn) return { setLang: () => {} };
@@ -384,6 +507,34 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
     if (planCode === 'creator') return 'Creator';
     if (planCode === 'pro') return 'Pro';
     return 'Free';
+  }
+
+  function formatBytes(bytes: number): string {
+    const gb = 1024 ** 3;
+    if (bytes >= gb) return `${Number.isInteger(bytes / gb) ? bytes / gb : (bytes / gb).toFixed(1)} GB`;
+    return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  }
+
+  async function loadCloudSummary(): Promise<void> {
+    cloud = { ...cloud, state: 'loading' };
+    try {
+      const r = await apiJson<{
+        entitlement: { maxMembers: number; maxStorageBytes: number; usedStorageBytes: number };
+        projects: { role: string }[];
+      }>('/api/collab/status');
+      const owned = r.projects.filter((p) => p.role === 'owner').length;
+      cloud = {
+        state: 'ready',
+        usedStorageBytes: Number(r.entitlement.usedStorageBytes || 0),
+        maxStorageBytes: Number(r.entitlement.maxStorageBytes || 0),
+        maxMembers: Number(r.entitlement.maxMembers || 0),
+        owned,
+        joined: r.projects.length - owned,
+      };
+    } catch {
+      cloud = { ...cloud, state: 'error' };
+    }
+    if (view === 'account' && dialog.open) renderDialog();
   }
 
   function updateNavAndPricing(): void {
@@ -758,24 +909,36 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
         body.appendChild(warn);
       }
 
-      const summary = el('dl', 'auth-dl');
-      const addRow = (dtText: string, ddText: string, mono = false) => {
-        const row = el('div', 'auth-dl__row');
-        const dt = el('dt', '', dtText);
-        const dd = el('dd', mono ? 'mono' : '', ddText);
-        row.append(dt, dd);
-        summary.appendChild(row);
+      const makeDl = () => {
+        const dl = el('dl', 'auth-dl');
+        const add = (dtText: string, ddText: string, mono = false, tone?: 'accent' | 'muted') => {
+          const row = el('div', 'auth-dl__row');
+          const dd = el('dd', mono ? 'mono' : '', ddText);
+          if (tone) dd.dataset.tone = tone;
+          row.append(el('dt', '', dtText), dd);
+          dl.appendChild(row);
+        };
+        return { dl, add };
       };
-      addRow('아이디', currentUser.username, true);
-      addRow(copy.rowNickname, currentUser.nickname || '-');
-      addRow('이메일', currentUser.maskedEmail, true);
-      addRow('현재 플랜', planDisplayName(currentUser.planCode));
-      body.appendChild(summary);
 
-      const licBox = el('div', 'auth-license-box');
-      const licLabel = el('div', 'auth-label', copy.licenseLabel);
-      licBox.appendChild(licLabel);
-      if (currentUser.license?.licenseKey) {
+      const profile = makeDl();
+      profile.add(copy.rowUsername, currentUser.username, true);
+      profile.add(copy.rowNickname, currentUser.nickname || '-');
+      profile.add(copy.rowEmail, currentUser.maskedEmail, true);
+      body.appendChild(profile.dl);
+
+      // Editor license (one-time purchase, perpetual)
+      const licBox = el('section', 'auth-license-box');
+      licBox.appendChild(el('h3', 'auth-box-heading', copy.licenseHeading));
+      const paid = currentUser.planCode !== 'free' && Boolean(currentUser.license?.licenseKey);
+      const lic = makeDl();
+      lic.add(copy.rowEdition, planDisplayName(currentUser.planCode), false, paid ? 'accent' : undefined);
+      lic.add(copy.rowStatus, paid ? copy.licenseActive : copy.licenseFree, false, paid ? undefined : 'muted');
+      const issued = currentUser.license?.issuedAt || currentUser.planPurchasedAt;
+      if (paid && issued) lic.add(copy.rowIssued, String(issued).slice(0, 10), true);
+      licBox.appendChild(lic.dl);
+      if (paid && currentUser.license) {
+        licBox.appendChild(el('div', 'auth-label', copy.licenseLabel));
         const keyRow = el('div', 'auth-license-row');
         const codeEl = el('code', 'mono auth-license-key', currentUser.license.licenseKey);
         const copyBtn = el('button', 'btn-inline', copy.btnCopyKey);
@@ -797,6 +960,52 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
         licBox.appendChild(el('p', 'auth-muted', copy.noLicense));
       }
       body.appendChild(licBox);
+
+      // Cloud subscription (monthly add-on, only the project host needs one)
+      const cloudBox = el('section', 'auth-license-box');
+      cloudBox.appendChild(el('h3', 'auth-box-heading', copy.cloudHeading));
+      const addon = currentUser.cloudAddon;
+      const hosting = addon === 'cloud_basic' || addon === 'cloud_team' || currentUser.role === 'admin';
+      const planName =
+        addon === 'cloud_team' ? 'Cloud Team' : addon === 'cloud_basic' ? 'Cloud Basic' : currentUser.role === 'admin' ? copy.cloudAdmin : copy.cloudNone;
+      const cl = makeDl();
+      cl.add(copy.rowCloudPlan, planName, false, hosting ? 'accent' : undefined);
+      if (hosting) {
+        const members = cloud.state === 'ready' ? cloud.maxMembers : addon === 'cloud_basic' ? 2 : 5;
+        const maxBytes = cloud.state === 'ready' ? cloud.maxStorageBytes : (addon === 'cloud_basic' ? 20 : 60) * 1024 ** 3;
+        cl.add(copy.rowAllowance, copy.cloudAllowance.replace('{storage}', formatBytes(maxBytes)).replace('{members}', String(members)));
+        const usageText =
+          cloud.state === 'ready'
+            ? copy.cloudUsage
+                .replace('{used}', formatBytes(cloud.usedStorageBytes))
+                .replace('{max}', formatBytes(maxBytes))
+                .replace('{owned}', String(cloud.owned))
+                .replace('{joined}', String(cloud.joined))
+            : cloud.state === 'error'
+              ? copy.cloudLoadFailed
+              : copy.cloudLoading;
+        cl.add(copy.rowUsage, usageText, false, cloud.state === 'ready' ? undefined : 'muted');
+        cloudBox.appendChild(cl.dl);
+        if (cloud.state === 'ready' && maxBytes > 0) {
+          const meter = el('div', 'auth-meter');
+          const fill = el('div', 'auth-meter__fill');
+          const frac = Math.min(1, Math.max(0, cloud.usedStorageBytes / maxBytes));
+          fill.style.width = `${(frac * 100).toFixed(1)}%`;
+          if (frac > 0.9) fill.dataset.tone = 'warn';
+          meter.setAttribute('role', 'meter');
+          meter.setAttribute('aria-valuemin', '0');
+          meter.setAttribute('aria-valuemax', String(maxBytes));
+          meter.setAttribute('aria-valuenow', String(cloud.usedStorageBytes));
+          meter.setAttribute('aria-label', copy.rowUsage);
+          meter.appendChild(fill);
+          cloudBox.appendChild(meter);
+        }
+        if (cloud.state === 'idle') void loadCloudSummary();
+      } else {
+        cloudBox.appendChild(cl.dl);
+        cloudBox.appendChild(el('p', 'auth-muted', copy.cloudNoneNote));
+      }
+      body.appendChild(cloudBox);
 
       // Nickname section (unique, up to 20 characters; empty clears it)
       const nickForm = el('form', 'auth-form auth-section');
@@ -959,8 +1168,9 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
   navBtn.addEventListener('click', () => {
     view = currentUser ? 'account' : 'login';
     setStatus('');
-    renderDialog();
+    if (cloud.state !== 'loading') cloud = { ...cloud, state: 'idle' };  // refresh usage on every open
     dialog.showModal();
+    renderDialog();
   });
 
   dialog.addEventListener('click', (e) => {

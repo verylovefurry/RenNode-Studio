@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "CollabClient.h"
 #include "Sdk.h"
 #include "Theme.h"
 #include "Utf.h"
@@ -47,6 +48,25 @@ std::wstring PlanDisplayW(const std::string& planCode) {
   if (planCode == "pro") return tx("Pro (영구 라이선스 · 상업 이용 가능)");
   return tx("Free (비상업 전용 · 타이틀 워터마크 포함)");
 }
+
+std::wstring CloudPlanNameW(const AccountState& acc) {
+  if (acc.cloudAddon == "cloud_team") return L"Cloud Team";
+  if (acc.cloudAddon == "cloud_basic") return L"Cloud Basic";
+  if (acc.role == "admin") return tx("Cloud Team (관리자 권한)");
+  return tx("구독 안 함");
+}
+
+std::wstring FormatBytesW(int64_t bytes) {
+  constexpr double kMb = 1024.0 * 1024.0, kGb = kMb * 1024.0;
+  wchar_t buf[32];
+  if (bytes >= static_cast<int64_t>(kGb) && bytes % static_cast<int64_t>(kGb) == 0) swprintf_s(buf, L"%.0f GB", bytes / kGb);
+  else if (bytes >= static_cast<int64_t>(kGb)) swprintf_s(buf, L"%.1f GB", bytes / kGb);
+  else swprintf_s(buf, L"%.1f MB", bytes / kMb);
+  return buf;
+}
+
+// "2026-12-09T05:15:12.000Z" -> "2026-12-09"
+std::wstring DatePartW(const std::string& iso) { return Widen(iso.size() >= 10 ? iso.substr(0, 10) : iso); }
 }  // namespace
 
 std::wstring AccountDialog::title() const {
@@ -66,7 +86,7 @@ std::wstring AccountDialog::subtitle() const {
     case View::Register: return tx("이메일 인증번호를 확인한 뒤 새 계정을 만듭니다.");
     case View::FindId: return tx("가입한 이메일로 아이디를 발송합니다.");
     case View::ResetPw: return tx("이메일 인증 후 임시 비밀번호를 발송합니다.");
-    case View::Account: return tx("현재 로그인된 계정과 부여된 고유 라이선스 상태입니다.");
+    case View::Account: return tx("계정 정보와 에디터 라이선스, 클라우드 구독 상태입니다.");
   }
   return L"";
 }
@@ -81,6 +101,34 @@ void AccountDialog::show() {
   nickname_ = (h_.account && h_.account->loggedIn) ? Widen(h_.account->nickname) : L"";
   view_ = (h_.account && h_.account->loggedIn) ? View::Account : View::Login;
   ModalDialog::show();
+  if (view_ == View::Account) fetchCloudSummary();
+}
+
+void AccountDialog::fetchCloudSummary() {
+  if (!h_.account || !h_.account->loggedIn || !h_.paths || h_.account->token.empty()) return;
+  std::wstring baseUrl = ResolveApiBaseUrl(*h_.paths);
+  std::string token = h_.account->token;
+  unsigned gen = ++cloudFetchGen_;
+  cloudLoading_ = true;
+  cloudError_.clear();
+  RunInBackground(h_.window, [this, baseUrl, token, gen]() -> std::function<void()> {
+    CloudStatusInfo st = CollabFetchStatus(baseUrl, token);
+    return [this, st = std::move(st), gen] {
+      if (gen != cloudFetchGen_) return;  // a newer fetch superseded this one
+      cloudLoading_ = false;
+      cloudLoaded_ = st.ok;
+      cloudError_ = st.ok ? L"" : st.error;
+      if (st.ok) {
+        cloudUsedBytes_ = st.usedStorageBytes;
+        cloudMaxBytes_ = st.maxStorageBytes;
+        cloudMaxMembers_ = st.maxMembers;
+        cloudOwnedProjects_ = 0;
+        cloudJoinedProjects_ = 0;
+        for (const CloudProjectInfo& p : st.projects) (p.role == "owner" ? cloudOwnedProjects_ : cloudJoinedProjects_)++;
+      }
+      if (invalidate_) invalidate_();
+    };
+  });
 }
 
 bool AccountDialog::key(UINT vk) {
@@ -332,47 +380,44 @@ void AccountDialog::paintBody() {
     gap(12);
   }
 
-  // Profile & Plan summary card
+  auto card = [&](float h, const std::wstring& heading) {
+    RectF box = take(h);
+    gap(12);
+    g.fillRound(box, theme::radiusCard, theme::paper);
+    g.strokeRound({box.x + 0.5f, box.y + 0.5f, box.w - 1, box.h - 1}, theme::radiusCard, theme::rule);
+    if (!heading.empty())
+      g.text(heading, {box.x + 14, box.y + 10, box.w - 28, 18}, {12.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::muted);
+    return box;
+  };
+  auto row = [&](const RectF& box, float y, const std::wstring& label, const std::wstring& value, TextStyle st, uint32_t color) {
+    g.text(label, {box.x + 14, y, 92, 20}, {12.5f}, theme::muted);
+    g.text(value, {box.x + 108, y, box.w - 122, 20}, st, color);
+  };
+
+  // Profile
   {
-    RectF cardBox = take(144);
-    gap(14);
-    g.fillRound(cardBox, theme::radiusCard, theme::paper);
-    g.strokeRound({cardBox.x + 0.5f, cardBox.y + 0.5f, cardBox.w - 1, cardBox.h - 1}, theme::radiusCard, theme::rule);
-
-    float tx0 = cardBox.x + 14;
-    float tw = cardBox.w - 28;
-    g.text(tx("아이디"), {tx0, cardBox.y + 12, 86, 20}, {12.5f}, theme::muted);
-    g.text(Widen(acc.username), {tx0 + 88, cardBox.y + 12, tw - 88, 20}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true}, theme::ink);
-
-    g.text(tx("닉네임"), {tx0, cardBox.y + 38, 86, 20}, {12.5f}, theme::muted);
-    g.text(acc.nickname.empty() ? tx("설정 안 됨") : Widen(acc.nickname), {tx0 + 88, cardBox.y + 38, tw - 88, 20},
-           {13.0f, acc.nickname.empty() ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_SEMI_BOLD},
-           acc.nickname.empty() ? theme::muted : theme::ink);
-
-    g.text(tx("이메일"), {tx0, cardBox.y + 64, 86, 20}, {12.5f}, theme::muted);
-    g.text(Widen(acc.maskedEmail), {tx0 + 88, cardBox.y + 64, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::ink2);
-
-    g.text(tx("플랜"), {tx0, cardBox.y + 90, 86, 20}, {12.5f}, theme::muted);
-    uint32_t planColor = acc.hasPaidLicense() ? theme::accent : theme::ink;
-    g.text(PlanDisplayW(acc.planCode), {tx0 + 88, cardBox.y + 90, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, planColor);
-
-    std::wstring wmText = acc.hasPaidLicense()
-                              ? tx("라이선스 서명 검증됨 · 게임 내보내기 시 Free 워터마크 자동 해제")
-                              : tx("Free 플랜 · 게임 내보내기 시 타이틀 워터마크 포함");
-    g.text(wmText, {tx0, cardBox.y + 116, tw, 18}, {12.0f}, acc.hasPaidLicense() ? theme::accent : theme::muted);
+    RectF box = card(92, L"");
+    row(box, box.y + 12, tx("아이디"), Widen(acc.username), {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true}, theme::ink);
+    row(box, box.y + 38, tx("닉네임"), acc.nickname.empty() ? tx("설정 안 됨") : Widen(acc.nickname),
+        {13.0f, acc.nickname.empty() ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_SEMI_BOLD},
+        acc.nickname.empty() ? theme::muted : theme::ink);
+    row(box, box.y + 64, tx("이메일"), Widen(acc.maskedEmail), {13.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::ink2);
   }
 
-  // Unique License Key box
+  // Editor license (one-time, perpetual)
   {
-    RectF licBox = take(68);
-    gap(14);
-    g.fillRound(licBox, theme::radiusCard, theme::paper);
-    g.strokeRound({licBox.x + 0.5f, licBox.y + 0.5f, licBox.w - 1, licBox.h - 1}, theme::radiusCard, theme::rule);
-    g.text(tx("고유 라이선스 키"), {licBox.x + 14, licBox.y + 10, licBox.w - 28, 18}, {12.0f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::muted);
-    if (!acc.licenseKey.empty()) {
-      RectF copyBtn{licBox.right() - 82, licBox.y + 28, 68, 28};
-      g.text(Widen(acc.licenseKey), {licBox.x + 14, licBox.y + 30, licBox.w - 104, 24},
-             {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true}, theme::ink);
+    bool paid = acc.hasPaidLicense();
+    RectF box = card(paid ? 168.0f : 110.0f, tx("에디터 라이선스"));
+    row(box, box.y + 34, tx("에디션"), PlanDisplayW(acc.planCode), {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, paid ? theme::accent : theme::ink);
+    row(box, box.y + 60, tx("상태"),
+        paid ? tx("활성 · 서명 검증됨 · 내보내기 워터마크 해제") : tx("Free 플랜 · 내보내기 시 타이틀 워터마크 포함"),
+        {12.5f}, paid ? theme::accent : theme::muted);
+    if (paid) {
+      row(box, box.y + 86, tx("발급일"), acc.licenseIssuedAt.empty() ? L"-" : DatePartW(acc.licenseIssuedAt),
+          {13.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::ink2);
+      g.text(tx("고유 라이선스 키"), {box.x + 14, box.y + 116, 92, 20}, {12.5f}, theme::muted);
+      RectF copyBtn{box.right() - 82, box.y + 126, 68, 28};
+      g.text(Widen(acc.licenseKey), {box.x + 14, box.y + 136, box.w - 104, 24}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true}, theme::ink);
       button(copyBtn, tx("복사"), Btn::Ghost, true, [this] {
         if (h_.account && !h_.account->licenseKey.empty()) {
           CopyToClipboardW(h_.window, Widen(h_.account->licenseKey));
@@ -380,7 +425,38 @@ void AccountDialog::paintBody() {
         }
       }, Glyph::Copy, false, 12.0f);
     } else {
-      g.text(tx("아직 부여된 유료 라이선스가 없습니다."), {licBox.x + 14, licBox.y + 32, licBox.w - 28, 22}, {12.5f}, theme::muted);
+      g.text(tx("아직 부여된 유료 라이선스가 없습니다."), {box.x + 14, box.y + 84, box.w - 28, 20}, {12.5f}, theme::muted);
+    }
+  }
+
+  // Cloud subscription (monthly add-on, needed only by the project host)
+  {
+    bool hosting = acc.canHostCloud();
+    RectF box = card(hosting ? 138.0f : 104.0f, tx("클라우드 구독 서비스"));
+    row(box, box.y + 34, tx("플랜"), CloudPlanNameW(acc), {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, hosting ? theme::accent : theme::ink);
+    if (hosting) {
+      int members = cloudLoaded_ ? cloudMaxMembers_ : acc.maxCloudMembers();
+      int64_t maxBytes = cloudLoaded_ ? cloudMaxBytes_ : (members >= 5 ? 60LL : 20LL) * 1024 * 1024 * 1024;
+      row(box, box.y + 60, tx("제공량"), tx("저장 공간 {0} · 참여 인원 최대 {1}명", {FormatBytesW(maxBytes), std::to_wstring(members)}),
+          {12.5f}, theme::ink2);
+      std::wstring usage;
+      if (cloudLoaded_)
+        usage = tx("{0} / {1} 사용 · 방장 프로젝트 {2}개 · 참여 {3}개", {FormatBytesW(cloudUsedBytes_), FormatBytesW(maxBytes),
+                        std::to_wstring(cloudOwnedProjects_), std::to_wstring(cloudJoinedProjects_)});
+      else if (cloudLoading_)
+        usage = tx("사용량을 불러오는 중입니다...");
+      else
+        usage = cloudError_.empty() ? L"-" : cloudError_;
+      row(box, box.y + 86, tx("사용량"), usage, {12.5f}, cloudLoaded_ ? theme::ink2 : theme::muted);
+      RectF bar{box.x + 108, box.y + 116, box.w - 122, 8};
+      g.fillRound(bar, 4.0f, theme::paper3);
+      if (cloudLoaded_ && maxBytes > 0) {
+        float frac = std::clamp(static_cast<float>(static_cast<double>(cloudUsedBytes_) / static_cast<double>(maxBytes)), 0.0f, 1.0f);
+        if (frac > 0.0f) g.fillRound({bar.x, bar.y, std::max(8.0f, bar.w * frac), bar.h}, 4.0f, frac > 0.9f ? theme::rose : theme::accent);
+      }
+    } else {
+      g.text(tx("Pro 이상 에디션에서 월간 애드온으로 구독할 수 있습니다. 초대받은 팀원은 플랜 없이 참여할 수 있습니다."),
+             {box.x + 14, box.y + 60, box.w - 28, 36}, {12.0f}, theme::muted);
     }
   }
 
@@ -451,6 +527,7 @@ void AccountDialog::paintBody() {
         [this](const AccountApiResult& res) {
           if (res.ok) {
             setStatus(tx("서버에서 최신 플랜과 라이선스를 동기화했습니다."), false);
+            fetchCloudSummary();
           } else if (res.httpStatus == 401 && h_.account && h_.paths) {
             ClearAccountState(*h_.paths, *h_.account);
             if (onAccountChanged) onAccountChanged();

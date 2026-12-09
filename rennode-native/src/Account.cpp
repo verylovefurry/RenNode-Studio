@@ -101,7 +101,9 @@ void PopulateStateFromUserJson(const Json& user, const std::string& token, Accou
   const Json& lic = user["license"];
   if (lic.isObject()) {
     out.licenseKey = lic["licenseKey"].str();
+    out.licenseIssuedAt = lic["issuedAt"].str();
   }
+  if (out.licenseIssuedAt.empty()) out.licenseIssuedAt = user["planPurchasedAt"].str();
   RefreshAccountCertVerification(out);
 }
 
@@ -220,6 +222,7 @@ bool SaveAccountState(const AppPaths& paths, const AccountState& state) {
   j.set("planCode", Json::String(state.planCode));
   j.set("cloudAddon", Json::String(state.cloudAddon));
   j.set("licenseKey", Json::String(state.licenseKey));
+  j.set("licenseIssuedAt", Json::String(state.licenseIssuedAt));
   j.set("mustChangePassword", Json::Bool(state.mustChangePassword));
   j.set("licenseCert", Json::String(state.licenseCert));
   j.set("token", Json::String(state.token));
@@ -287,6 +290,7 @@ bool LoadAccountState(const AppPaths& paths, AccountState& out) {
   out.planCode = j["planCode"].str("free");
   out.cloudAddon = j["cloudAddon"].str("none");
   out.licenseKey = j["licenseKey"].str();
+  out.licenseIssuedAt = j["licenseIssuedAt"].str();
   out.mustChangePassword = j["mustChangePassword"].asBool(false);
   out.licenseCert = j["licenseCert"].str();
   out.token = tok;

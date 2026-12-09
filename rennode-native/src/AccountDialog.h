@@ -24,6 +24,7 @@ class AccountDialog : public ModalDialog {
   void paintBody() override;
 
   void setView(View v);
+  void fetchCloudSummary();
   void setStatus(const std::wstring& msg, bool isError);
   void runAsync(std::function<AccountApiResult(const std::wstring& baseUrl)> fn,
                 std::function<void(const AccountApiResult&)> onDone = nullptr);
@@ -42,4 +43,15 @@ class AccountDialog : public ModalDialog {
   std::wstring curPassword_;
   std::wstring newPassword_;
   std::wstring nickname_;
+
+  // Cloud subscription usage, loaded in the background each time the account view opens.
+  bool cloudLoading_ = false;
+  bool cloudLoaded_ = false;
+  std::wstring cloudError_;
+  int64_t cloudUsedBytes_ = 0;
+  int64_t cloudMaxBytes_ = 0;
+  int cloudMaxMembers_ = 0;
+  int cloudOwnedProjects_ = 0;
+  int cloudJoinedProjects_ = 0;
+  unsigned cloudFetchGen_ = 0;
 };

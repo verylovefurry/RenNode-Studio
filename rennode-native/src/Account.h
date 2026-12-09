@@ -28,6 +28,7 @@ struct AccountState {
   std::string planCode = "free";  // "free" | "pro" | "creator"
   std::string cloudAddon = "none";  // "none" | "cloud_basic" | "cloud_team"
   std::string licenseKey;
+  std::string licenseIssuedAt;  // ISO-8601 time the active paid license was issued (empty = none)
   bool mustChangePassword = false;
   std::string licenseCert;
   bool certVerified = false;

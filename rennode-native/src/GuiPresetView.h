@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "CollabClient.h"
+#include "CursorMotion.h"
 #include "Form.h"
 #include "GameScreens.h"
 #include "GuiModel.h"
@@ -50,14 +51,17 @@ class GuiPresetView : public Form {
   bool keyUp(UINT vk);
   bool capturing() const { return drag_ != Drag::None || Form::capturing(); }
   LPCWSTR cursor(float x, float y) const;
-  void setRemotePeers(std::vector<RemotePeer> peers) { remotePeers_ = std::move(peers); }
+  void setRemotePeers(std::vector<RemotePeer> peers);
+  // Called on the collab timer: sends a held-back move, and a final zero-velocity sample once the pointer rests.
+  void flushPresence();
+  bool cursorsAnimating() const { return cursors_.animating(PeerCursorSmoother::NowMs()); }
   // Current location, for collab presence and the team panel.
   std::string currentPresetId() { return presetIdOf(); }
   const std::string& currentScreen() const { return screen_; }
   // Jumps to a preset and screen (a teammate's location); unknown ids keep the current ones.
   void showScreen(const std::string& presetId, const std::string& screen);
   std::function<void(const std::string& presetId, const std::string& screen, const std::string& selectedId,
-                     float gx, float gy, bool hasCursor)> onLocalPresence;
+                     float gx, float gy, float vx, float vy, bool hasCursor)> onLocalPresence;  // velocity: stage units/s
 
  private:
   enum class Drag { None, Move, Resize, Guide, ScrollX, ScrollY };
@@ -191,6 +195,14 @@ class GuiPresetView : public Form {
   bool dragGroup_ = false;
   bool firstSection_ = true;
   std::vector<RemotePeer> remotePeers_;
-  unsigned long long lastPresenceTick_ = 0;
+  void sendPresence(double nowMs, bool stopped);
+  double lastPresenceMs_ = 0.0;
   std::string lastSentSel_;
+  std::string presSel_;
+  PointerVelocity pointerVel_;
+  float presX_ = 0.0f, presY_ = 0.0f;
+  bool presOver_ = false;
+  bool presPending_ = false;
+  bool presStopped_ = true;
+  PeerCursorSmoother cursors_;
 };

@@ -152,13 +152,15 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     stage_.playFromNode(nid);
     invalidate();
   };
-  graph_.onLocalPresence = [this](float wx, float wy, bool hasCursor, const std::string& selId) {
+  graph_.onLocalPresence = [this](float wx, float wy, float vx, float vy, bool hasCursor, const std::string& selId) {
     if (!hasActiveCloudLink_ || !collabWs_.isConnected()) return;
     Json p = Json::Object();
     p.set("tab", Json::String("graph"));
     p.set("scriptId", Json::String(graph_.scriptId()));
     p.set("cursorX", Json::Number(wx));
     p.set("cursorY", Json::Number(wy));
+    p.set("cursorVX", Json::Number(vx));
+    p.set("cursorVY", Json::Number(vy));
     p.set("hasCursor", Json::Bool(hasCursor));
     p.set("selectedNodeId", Json::String(selId));
     collabWs_.sendPresence(p);
@@ -244,7 +246,8 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     openSystemFontPicker(title, std::move(cb));
   };
   gui_.attach(gh);
-  gui_.onLocalPresence = [this](const std::string& presetId, const std::string& screen, const std::string& selId, float gx, float gy, bool hasCursor) {
+  gui_.onLocalPresence = [this](const std::string& presetId, const std::string& screen, const std::string& selId, float gx, float gy, float vx, float vy,
+                                bool hasCursor) {
     if (!hasActiveCloudLink_ || !collabWs_.isConnected()) return;
     Json p = Json::Object();
     p.set("tab", Json::String("gui"));
@@ -253,6 +256,8 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     p.set("guiSelectedId", Json::String(selId));
     p.set("cursorX", Json::Number(gx));
     p.set("cursorY", Json::Number(gy));
+    p.set("cursorVX", Json::Number(vx));
+    p.set("cursorVY", Json::Number(vy));
     p.set("hasCursor", Json::Bool(hasCursor));
     collabWs_.sendPresence(p);
   };
@@ -686,6 +691,8 @@ void MainWindow::collabTick() {
   // (and drag other elements at the same time) instead of waiting for the save.
   if (gui_.capturing() || graph_.capturing()) pushCloudOps();
   if (playHosting_) broadcastPlayState(false);
+  if (tab_ == Tab::Graph) graph_.flushPresence();
+  else if (tab_ == Tab::Gui) gui_.flushPresence();
   expirePrompts();
   if (!prompts_.empty()) invalidate();  // countdown bars
   updateCollabTimer();
@@ -2184,7 +2191,10 @@ void MainWindow::paint() {
                   ((ProjectHasAnimations(doc_.json()) && (tab_ == Tab::Graph || tab_ == Tab::Assets || tab_ == Tab::Gui)) ||
                    audio_.needsUiTick() || (tab_ == Tab::Assets && assets_.needsUiTick()) ||
                    ((tab_ == Tab::Graph || stage_.expanded()) && stage_.needsUiTick()));
-  if (needAnim) SetTimer(hwnd_, kAnimTimer, 33, nullptr);
+  // Teammates' cursors glide along their curves between presence samples: repaint at display rate meanwhile.
+  bool cursorAnim = doc_.isOpen() && ((tab_ == Tab::Graph && graph_.cursorsAnimating()) || (tab_ == Tab::Gui && gui_.cursorsAnimating()));
+  if (cursorAnim) SetTimer(hwnd_, kAnimTimer, 15, nullptr);
+  else if (needAnim) SetTimer(hwnd_, kAnimTimer, 33, nullptr);
   else KillTimer(hwnd_, kAnimTimer);
   popup_.paint(gfx_, width_, height_, mouseX_, mouseY_);
   if (paletteDragging_) {

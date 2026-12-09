@@ -763,10 +763,13 @@ void GraphView::paint() {
     }
     g.resetTransform();
     // Live teammate cursors + nicknames in screen coordinates
+    double nowMs = PeerCursorSmoother::NowMs();
     for (const RemotePeer& rp : remotePeers_) {
       if (rp.tab != "graph" || rp.scriptId != scriptId_ || !rp.hasCursor) continue;
-      float sx = canvasRect_.x + panX_ + rp.cursorX * zoom_;
-      float sy = canvasRect_.y + panY_ + rp.cursorY * zoom_;
+      float cx = rp.cursorX, cy = rp.cursorY;
+      cursors_.position(rp.userId, nowMs, cx, cy);
+      float sx = canvasRect_.x + panX_ + cx * zoom_;
+      float sy = canvasRect_.y + panY_ + cy * zoom_;
       if (sx < canvasRect_.x - 40 || sx > canvasRect_.right() + 40 || sy < canvasRect_.y - 40 || sy > canvasRect_.bottom() + 40) continue;
       DrawPeerCursor(g, sx, sy, rp.color, rp.displayName());
     }
@@ -1046,17 +1049,48 @@ bool GraphView::mouseDown(float x, float y, int button, bool shift, bool ctrl) {
   return false;
 }
 
+void GraphView::setRemotePeers(std::vector<RemotePeer> peers) {
+  remotePeers_ = std::move(peers);
+  double now = PeerCursorSmoother::NowMs();
+  cursors_.beginFeed();
+  for (const RemotePeer& rp : remotePeers_)
+    if (rp.tab == "graph" && rp.hasCursor)
+      cursors_.feed(rp.userId, rp.scriptId, rp.cursorX, rp.cursorY, rp.cursorVX, rp.cursorVY, rp.hasVelocity, now);
+  cursors_.endFeed();
+}
+
+void GraphView::sendPresence(double nowMs, bool stopped) {
+  lastPresenceMs_ = nowMs;
+  lastSentPrimary_ = primary_;
+  presPending_ = false;
+  float vx = stopped ? 0.0f : pointerVel_.vx(), vy = stopped ? 0.0f : pointerVel_.vy();
+  onLocalPresence(presX_, presY_, vx, vy, presOver_, primary_);
+}
+
+void GraphView::flushPresence() {
+  if (!onLocalPresence) return;
+  double now = PeerCursorSmoother::NowMs();
+  if (!presStopped_ && now - pointerVel_.lastMoveMs() >= kPresenceRestMs) {
+    pointerVel_.stop();
+    presStopped_ = true;
+    sendPresence(now, true);
+  } else if (presPending_ && now - lastPresenceMs_ >= kPresenceIntervalMs) {
+    sendPresence(now, false);
+  }
+}
+
 bool GraphView::mouseMove(float x, float y) {
   curX_ = x;
   curY_ = y;
   if (onLocalPresence) {
-    unsigned long long now = GetTickCount64();
-    bool over = canvasRect_.contains(x, y) && viewMode_ != ViewMode::Code;
-    if (now - lastPresenceTick_ >= 80 || primary_ != lastSentPrimary_) {
-      lastPresenceTick_ = now;
-      lastSentPrimary_ = primary_;
-      onLocalPresence(toWorldX(x), toWorldY(y), over, primary_);
-    }
+    double now = PeerCursorSmoother::NowMs();
+    presX_ = toWorldX(x);
+    presY_ = toWorldY(y);
+    presOver_ = canvasRect_.contains(x, y) && viewMode_ != ViewMode::Code;
+    pointerVel_.move(presX_, presY_, now);
+    presStopped_ = false;
+    if (now - lastPresenceMs_ >= kPresenceIntervalMs || primary_ != lastSentPrimary_) sendPresence(now, false);
+    else presPending_ = true;
   }
   if (std::hypot(x - downX_, y - downY_) > 3) moved_ = true;
   switch (mode_) {
@@ -1160,8 +1194,10 @@ bool GraphView::mouseUp(float x, float y, int button) {
       }
       selEdge_.clear();
       if (onLocalPresence) {
-        lastSentPrimary_ = primary_;
-        onLocalPresence(toWorldX(x), toWorldY(y), canvasRect_.contains(x, y), primary_);
+        presX_ = toWorldX(x);
+        presY_ = toWorldY(y);
+        presOver_ = canvasRect_.contains(x, y);
+        sendPresence(PeerCursorSmoother::NowMs(), false);
       }
       return true;
     }

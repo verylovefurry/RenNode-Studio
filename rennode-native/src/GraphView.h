@@ -9,6 +9,7 @@
 
 #include "Cards.h"
 #include "CollabClient.h"
+#include "CursorMotion.h"
 #include "Gfx.h"
 #include "Project.h"
 #include "RenpyCompiler.h"
@@ -95,8 +96,12 @@ class GraphView {
   std::function<bool(const std::string&, float&, float&, float&)> onViewportLoad;
   std::function<void()> onPrefsChanged;
   std::function<void(const std::string&)> onPlayFromNode;
-  void setRemotePeers(std::vector<RemotePeer> peers) { remotePeers_ = std::move(peers); }
-  std::function<void(float wx, float wy, bool hasCursor, const std::string& selectedNodeId)> onLocalPresence;
+  void setRemotePeers(std::vector<RemotePeer> peers);
+  // Velocity is in world units per second; it shapes the curve teammates draw between samples.
+  std::function<void(float wx, float wy, float vx, float vy, bool hasCursor, const std::string& selectedNodeId)> onLocalPresence;
+  // Called on the collab timer: sends a held-back move, and a final zero-velocity sample once the pointer rests.
+  void flushPresence();
+  bool cursorsAnimating() const { return cursors_.animating(PeerCursorSmoother::NowMs()); }
 
  private:
   enum class Mode { None, Pan, Box, Drag, Connect, Rewire, MinimapPan, MinimapResize, SplitResize };
@@ -197,6 +202,13 @@ class GraphView {
   RectF codeBodyRect_;
 
   std::vector<RemotePeer> remotePeers_;
-  unsigned long long lastPresenceTick_ = 0;
+  void sendPresence(double nowMs, bool stopped);
+  double lastPresenceMs_ = 0.0;
   std::string lastSentPrimary_;
+  PointerVelocity pointerVel_;
+  float presX_ = 0.0f, presY_ = 0.0f;
+  bool presOver_ = false;
+  bool presPending_ = false;
+  bool presStopped_ = true;
+  PeerCursorSmoother cursors_;
 };

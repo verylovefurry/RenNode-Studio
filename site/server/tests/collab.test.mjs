@@ -679,6 +679,8 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
           scriptId: 's_main',
           cursorX: 320,
           cursorY: 210,
+          cursorVX: 450.5,
+          cursorVY: -120,
           hasCursor: true,
           selectedNodeId: 'n_start',
         }),
@@ -686,6 +688,14 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       const pMsg = await wsHost.nextMsg((m) => m.type === 'presence');
       assert.equal(pMsg.peer.selectedNodeId, 'n_start');
       assert.equal(pMsg.peer.cursorX, 320);
+      assert.equal(pMsg.peer.cursorVX, 450.5, 'pointer velocity is relayed for curve smoothing');
+      assert.equal(pMsg.peer.cursorVY, -120);
+
+      // An older sender without velocity clears it, so receivers estimate instead of reusing a stale one.
+      wsFree.send(JSON.stringify({ type: 'presence', projectId: 'proj_cloud_1', cursorX: 330, cursorY: 212, hasCursor: true }));
+      const pOld = await wsHost.nextMsg((m) => m.type === 'presence' && m.peer.cursorX === 330);
+      assert.equal(pOld.peer.cursorVX, undefined);
+      assert.equal(pOld.peer.cursorVY, undefined);
 
       // A nickname change while connected reaches teammates without reconnecting.
       const renamed = await api('POST', '/api/auth/nickname', teammate.token, { nickname: 'Live Name' });

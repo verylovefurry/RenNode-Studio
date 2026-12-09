@@ -26,6 +26,9 @@ struct RemotePeer {
   float cursorX = 0.0f;
   float cursorY = 0.0f;
   bool hasCursor = false;
+  float cursorVX = 0.0f;  // sender's pointer velocity, units per second
+  float cursorVY = 0.0f;
+  bool hasVelocity = false;  // false for senders or servers that predate velocity
   std::string selectedNodeId;
   std::string guiPresetId;
   std::string guiScreen;

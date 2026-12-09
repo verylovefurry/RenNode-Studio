@@ -315,6 +315,16 @@ export function createCollabHub({ pool, storage }) {
           if (typeof msg.cursorX === 'number' && Number.isFinite(msg.cursorX)) peer.cursorX = msg.cursorX;
           if (typeof msg.cursorY === 'number' && Number.isFinite(msg.cursorY)) peer.cursorY = msg.cursorY;
           if (typeof msg.hasCursor === 'boolean') peer.hasCursor = msg.hasCursor;
+          // Pointer velocity shapes the curve teammates draw between samples. Senders that omit it get the
+          // fields cleared, so receivers fall back to estimating velocity instead of using a stale one.
+          const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+          if (finite(msg.cursorVX) && finite(msg.cursorVY)) {
+            peer.cursorVX = Math.max(-1e6, Math.min(1e6, msg.cursorVX));
+            peer.cursorVY = Math.max(-1e6, Math.min(1e6, msg.cursorVY));
+          } else {
+            delete peer.cursorVX;
+            delete peer.cursorVY;
+          }
           if (typeof msg.selectedNodeId === 'string') peer.selectedNodeId = msg.selectedNodeId.slice(0, 128);
           if (typeof msg.guiPresetId === 'string') peer.guiPresetId = msg.guiPresetId.slice(0, 128);
           if (typeof msg.guiScreen === 'string') peer.guiScreen = msg.guiScreen.slice(0, 64);

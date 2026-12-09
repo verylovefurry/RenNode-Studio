@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <string>
@@ -5,6 +6,7 @@
 #include "../src/Account.h"
 #include "../src/App.h"
 #include "../src/CollabClient.h"
+#include "../src/CursorMotion.h"
 #include "../src/Json.h"
 
 namespace fs = std::filesystem;
@@ -182,8 +184,80 @@ int main() {
     fs::remove_all(tmpDir, ec);
   }
 
+  // 5. Teammate cursor smoothing: velocity-based cubic Bezier between presence samples
+  {
+    auto approx = [](double a, double b, double eps = 0.01) { return std::fabs(a - b) <= eps; };
+    CursorTrack t;
+    t.reset({0, 0}, 1000.0);
+    t.push({100, 0}, {1000, 0}, true, 1000.0);  // from rest towards (100,0), still moving right on arrival
+    Check(approx(t.position(1000.0).x, 0.0), "Cursor curve starts where the cursor was drawn");
+    double mid = t.position(1040.0).x;
+    Check(mid > 0.0 && mid < 100.0, "Cursor glides between samples");
+    Check(t.animating(1040.0), "Cursor is animating mid-segment");
+    Check(approx(t.position(1000.0 + CursorTrack::kMaxDurationMs).x, 100.0), "Cursor lands on the sample");
+    Check(!t.animating(2000.0), "Cursor rests after the segment");
+
+    // A sample arriving mid-curve continues from the drawn position and velocity (no jump, no kink).
+    CursorTrack c;
+    c.reset({0, 0}, 0.0);
+    c.push({100, 0}, {1200, 0}, true, 0.0);
+    c.push({200, 0}, {1200, 0}, true, 80.0);  // establishes an 80 ms rhythm
+    CursorVec before = c.position(120.0);
+    CursorVec vBefore = c.velocity(120.0);
+    c.push({200, 100}, {0, 1500}, true, 120.0);
+    CursorVec after = c.position(120.0);
+    CursorVec vAfter = c.velocity(120.0);
+    Check(approx(before.x, after.x) && approx(before.y, after.y), "New sample keeps the cursor position continuous");
+    Check(std::hypot(vBefore.x - vAfter.x, vBefore.y - vAfter.y) < std::hypot(vBefore.x, vBefore.y) * 0.05 + 1.0,
+          "New sample keeps the cursor velocity continuous");
+    // The velocity handle bends the path: shortly after the turn the cursor still drifts in its old direction.
+    Check(c.position(130.0).x > after.x, "Velocity handle carries the motion into the turn");
+
+    // An absurd velocity must not fling the cursor past the target (handles are capped at the chord).
+    CursorTrack o;
+    o.reset({0, 0}, 0.0);
+    o.push({50, 0}, {1e6, 0}, true, 0.0);
+    bool inside = true;
+    for (double ms = 0.0; ms <= CursorTrack::kMaxDurationMs; ms += 4.0) {
+      CursorVec p = o.position(ms);
+      if (p.x < -0.01 || p.x > 50.01) inside = false;
+    }
+    Check(inside, "Huge velocity does not overshoot the target");
+
+    // Senders without velocity still get a smooth path that reaches each sample.
+    CursorTrack f;
+    f.reset({0, 0}, 0.0);
+    f.push({40, 0}, {}, false, 80.0);
+    f.push({80, 0}, {}, false, 160.0);
+    Check(f.velocity(170.0).x > 0.0, "Estimated velocity keeps the cursor moving");
+    Check(approx(f.position(160.0 + CursorTrack::kMaxDurationMs).x, 80.0), "Fallback path reaches the sample");
+
+    // Smoother: repeats are ignored, a new canvas snaps, and absent peers are dropped.
+    PeerCursorSmoother s;
+    s.beginFeed();
+    s.feed(7, "s_main", 10, 10, 0, 0, true, 0.0);
+    s.endFeed();
+    float x = 0, y = 0;
+    Check(s.position(7, 0.0, x, y) && x == 10.0f && y == 10.0f, "First sample shows the cursor in place");
+    s.beginFeed();
+    s.feed(7, "s_main", 110, 10, 900, 0, true, 10.0);
+    s.endFeed();
+    Check(s.animating(20.0), "Moved cursor animates");
+    s.beginFeed();
+    s.feed(7, "s_main", 110, 10, 900, 0, true, 400.0);  // re-push of the same presence
+    s.endFeed();
+    Check(!s.animating(400.0), "Repeated presence does not restart the curve");
+    s.beginFeed();
+    s.feed(7, "s_other", 500, 500, 0, 0, true, 410.0);
+    s.endFeed();
+    Check(s.position(7, 410.0, x, y) && x == 500.0f && y == 500.0f, "Another canvas snaps instead of sweeping across");
+    s.beginFeed();
+    s.endFeed();
+    Check(!s.position(7, 420.0, x, y), "Peers that left are dropped");
+  }
+
   if (g_fail == 0) {
-    std::printf("PASS Collab: entitlements, entity-level conflict-free merge, and CloudLink persistence ok\n");
+    std::printf("PASS Collab: entitlements, entity-level conflict-free merge, CloudLink persistence, and cursor smoothing ok\n");
     return 0;
   }
   return 1;

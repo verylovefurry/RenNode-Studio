@@ -1027,8 +1027,10 @@ void GuiPresetView::paintStageOverlay() {
     if (!rp.guiSelectedId.empty())
       if (const ScreenItem* rit = itemById(rp.guiSelectedId)) DrawPeerEditGlow(g, screenRect(rit->rect), 2.0f, rp.color, rp.displayName());
     if (rp.hasCursor && scale_ > 0.0f) {
-      float sx = stage_.x + rp.cursorX * scale_;
-      float sy = stage_.y + rp.cursorY * scale_;
+      float cx = rp.cursorX, cy = rp.cursorY;
+      cursors_.position(rp.userId, PeerCursorSmoother::NowMs(), cx, cy);
+      float sx = stage_.x + cx * scale_;
+      float sy = stage_.y + cy * scale_;
       if (canvas_.contains(sx, sy)) DrawPeerCursor(g, sx, sy, rp.color, rp.displayName());
     }
   }
@@ -1180,18 +1182,48 @@ void GuiPresetView::applyDrag(float x, float y, bool shift) {
   onChange(dragId_, box);
 }
 
+void GuiPresetView::setRemotePeers(std::vector<RemotePeer> peers) {
+  remotePeers_ = std::move(peers);
+  double now = PeerCursorSmoother::NowMs();
+  cursors_.beginFeed();
+  for (const RemotePeer& rp : remotePeers_)
+    if (rp.tab == "gui" && rp.hasCursor)
+      cursors_.feed(rp.userId, rp.guiPresetId + "|" + rp.guiScreen, rp.cursorX, rp.cursorY, rp.cursorVX, rp.cursorVY, rp.hasVelocity, now);
+  cursors_.endFeed();
+}
+
+void GuiPresetView::sendPresence(double nowMs, bool stopped) {
+  lastPresenceMs_ = nowMs;
+  lastSentSel_ = presSel_;
+  presPending_ = false;
+  float vx = stopped ? 0.0f : pointerVel_.vx(), vy = stopped ? 0.0f : pointerVel_.vy();
+  onLocalPresence(presetId_, screen_, presSel_, presX_, presY_, vx, vy, presOver_);
+}
+
+void GuiPresetView::flushPresence() {
+  if (!onLocalPresence) return;
+  double now = PeerCursorSmoother::NowMs();
+  if (!presStopped_ && now - pointerVel_.lastMoveMs() >= kPresenceRestMs) {
+    pointerVel_.stop();
+    presStopped_ = true;
+    sendPresence(now, true);
+  } else if (presPending_ && now - lastPresenceMs_ >= kPresenceIntervalMs) {
+    sendPresence(now, false);
+  }
+}
+
 bool GuiPresetView::mouseMove(float x, float y, bool shift) {
   if (onLocalPresence && scale_ > 0.0f) {
-    unsigned long long now = GetTickCount64();
+    double now = PeerCursorSmoother::NowMs();
     std::vector<std::string> live = liveSel();
-    std::string curSel = live.empty() ? "" : live.back();
-    if (now - lastPresenceTick_ >= 80 || curSel != lastSentSel_) {
-      lastPresenceTick_ = now;
-      lastSentSel_ = curSel;
-      float gx = (x - stage_.x) / scale_;
-      float gy = (y - stage_.y) / scale_;
-      onLocalPresence(presetId_, screen_, curSel, gx, gy, canvas_.contains(x, y));
-    }
+    presSel_ = live.empty() ? "" : live.back();
+    presX_ = (x - stage_.x) / scale_;
+    presY_ = (y - stage_.y) / scale_;
+    presOver_ = canvas_.contains(x, y);
+    pointerVel_.move(presX_, presY_, now);
+    presStopped_ = false;
+    if (now - lastPresenceMs_ >= kPresenceIntervalMs || presSel_ != lastSentSel_) sendPresence(now, false);
+    else presPending_ = true;
   }
   if (Form::capturing()) return formMouseMove(x, y);
   formMouseMove(x, y);

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <unordered_map>
 #include <unordered_set>
@@ -51,6 +52,13 @@ RemotePeer ParsePeer(const Json& j) {
   p.cursorX = static_cast<float>(j["cursorX"].asNumber(0));
   p.cursorY = static_cast<float>(j["cursorY"].asNumber(0));
   p.hasCursor = j["hasCursor"].asBool(false);
+  const Json* jvx = j.find("cursorVX");
+  const Json* jvy = j.find("cursorVY");
+  if (jvx && jvy && jvx->type() == Json::Type::Number && jvy->type() == Json::Type::Number) {
+    p.cursorVX = static_cast<float>(jvx->asNumber());
+    p.cursorVY = static_cast<float>(jvy->asNumber());
+    p.hasVelocity = std::isfinite(p.cursorVX) && std::isfinite(p.cursorVY);
+  }
   p.selectedNodeId = j["selectedNodeId"].str();
   p.guiPresetId = j["guiPresetId"].str();
   p.guiScreen = j["guiScreen"].str();

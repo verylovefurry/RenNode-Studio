@@ -32,7 +32,7 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr wchar_t kAppName[] = L"RenNode Studio";
-constexpr wchar_t kAppVersion[] = L"1.1.1";
+constexpr wchar_t kAppVersion[] = L"1.1.2";
 constexpr wchar_t kPublisher[] = L"RenNode Studio";
 constexpr wchar_t kAppExe[] = L"RenNodeStudio.exe";
 constexpr wchar_t kUninstExe[] = L"Uninstall.exe";
@@ -88,7 +88,7 @@ struct Strings {
 const Strings& GetStrings(Lang l) {
   static const Strings kKo = {
       L"RenNode Studio 설치",
-      L"버전 1.1.1",
+      L"버전 1.1.2",
       L"RenNode Studio 설치",
       L"코딩 없이 Ren'Py 비주얼 노벨을 제작하는 네이티브 스튜디오를 설치합니다.",
       L"설치 경로",
@@ -121,7 +121,7 @@ const Strings& GetStrings(Lang l) {
   };
   static const Strings kEn = {
       L"RenNode Studio Setup",
-      L"Version 1.1.1",
+      L"Version 1.1.2",
       L"Install RenNode Studio",
       L"Set up the native visual node studio for Ren'Py games on Windows.",
       L"Install location",
@@ -154,7 +154,7 @@ const Strings& GetStrings(Lang l) {
   };
   static const Strings kJa = {
       L"RenNode Studio インストール",
-      L"バージョン 1.1.1",
+      L"バージョン 1.1.2",
       L"RenNode Studio をインストール",
       L"ノーコードで Ren'Py ビジュアルノベルを制作できるネイティブスタジオを導入します。",
       L"インストール先フォルダ",
@@ -187,7 +187,7 @@ const Strings& GetStrings(Lang l) {
   };
   static const Strings kZhCN = {
       L"RenNode Studio 安装",
-      L"版本 1.1.1",
+      L"版本 1.1.2",
       L"安装 RenNode Studio",
       L"安装原生 Windows 版无代码 Ren'Py 视觉小说制作工具。",
       L"安装目录",
@@ -220,7 +220,7 @@ const Strings& GetStrings(Lang l) {
   };
   static const Strings kZhTW = {
       L"RenNode Studio 安裝",
-      L"版本 1.1.1",
+      L"版本 1.1.2",
       L"安裝 RenNode Studio",
       L"安裝原生 Windows 版無程式碼 Ren'Py 視覺小說製作工具。",
       L"安裝資料夾",

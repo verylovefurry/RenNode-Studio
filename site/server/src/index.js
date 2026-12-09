@@ -2,7 +2,7 @@ import { createApp } from './app.js';
 import { createBrevoMailer } from './brevo.js';
 import { createCollabHub } from './collabWs.js';
 import { loadConfig } from './config.js';
-import { cleanupExpired, createPool, ensureSchema } from './db.js';
+import { applyOwnerAccount, cleanupExpired, createPool, ensureSchema } from './db.js';
 import { createLocalDiskStorage } from './storageService.js';
 
 const cfg = loadConfig(process.env);
@@ -13,6 +13,7 @@ const collabHub = createCollabHub({ pool, storage, cfg });
 
 async function start() {
   await ensureSchema(pool);
+  await applyOwnerAccount(pool, { username: cfg.ownerUsername, nickname: cfg.ownerNickname });
   await cleanupExpired(pool);
 
   const cleanupTimer = setInterval(() => {

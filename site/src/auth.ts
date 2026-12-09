@@ -10,6 +10,7 @@ export interface UserLicense {
 export interface AuthUser {
   id: number;
   username: string;
+  nickname: string | null;
   maskedEmail: string;
   role: 'user' | 'admin';
   planCode: 'free' | 'pro' | 'creator';
@@ -35,6 +36,9 @@ interface AuthCopy {
   titleAccount: string;
   labelIdentifier: string;
   labelUsername: string;
+  labelNickname: string;
+  btnSaveNickname: string;
+  rowNickname: string;
   labelEmail: string;
   labelCode: string;
   labelPassword: string;
@@ -84,6 +88,9 @@ const COPY: Record<AppLang, AuthCopy> = {
     titleAccount: '내 계정 및 라이선스',
     labelIdentifier: '아이디 또는 이메일',
     labelUsername: '아이디 (영문 소문자·숫자·_·-, 4~24자)',
+    labelNickname: '닉네임 (선택, 최대 20자, 중복 불가)',
+    btnSaveNickname: '닉네임 저장',
+    rowNickname: '닉네임',
     labelEmail: '이메일 주소',
     labelCode: '이메일 인증번호 (6자리)',
     labelPassword: '비밀번호 (8자 이상)',
@@ -131,6 +138,9 @@ const COPY: Record<AppLang, AuthCopy> = {
     titleAccount: 'Account & License',
     labelIdentifier: 'Username or email',
     labelUsername: 'Username (a-z, 0-9, _, -, 4–24 chars)',
+    labelNickname: 'Nickname (optional, up to 20 chars, unique)',
+    btnSaveNickname: 'Save nickname',
+    rowNickname: 'Nickname',
     labelEmail: 'Email address',
     labelCode: 'Verification code (6 digits)',
     labelPassword: 'Password (8+ chars)',
@@ -178,6 +188,9 @@ const COPY: Record<AppLang, AuthCopy> = {
     titleAccount: 'アカウントとライセンス',
     labelIdentifier: 'ID またはメールアドレス',
     labelUsername: 'ID（英小文字・数字・_・-、4〜24文字）',
+    labelNickname: 'ニックネーム（任意、最大20文字、重複不可）',
+    btnSaveNickname: 'ニックネームを保存',
+    rowNickname: 'ニックネーム',
     labelEmail: 'メールアドレス',
     labelCode: '認証コード（6桁）',
     labelPassword: 'パスワード（8文字以上）',
@@ -225,6 +238,9 @@ const COPY: Record<AppLang, AuthCopy> = {
     titleAccount: '我的账号与许可证',
     labelIdentifier: '账号或邮箱',
     labelUsername: '账号（小写字母、数字、_、-，4~24位）',
+    labelNickname: '昵称（可选，最多 20 字，不可重复）',
+    btnSaveNickname: '保存昵称',
+    rowNickname: '昵称',
     labelEmail: '电子邮箱',
     labelCode: '邮箱验证码（6位）',
     labelPassword: '密码（至少8位）',
@@ -272,6 +288,9 @@ const COPY: Record<AppLang, AuthCopy> = {
     titleAccount: '我的帳號與授權',
     labelIdentifier: '帳號或電子郵件',
     labelUsername: '帳號（小寫英文、數字、_、-，4~24字）',
+    labelNickname: '暱稱（選填，最多 20 字，不可重複）',
+    btnSaveNickname: '儲存暱稱',
+    rowNickname: '暱稱',
     labelEmail: '電子郵件',
     labelCode: '電子郵件驗證碼（6位）',
     labelPassword: '密碼（至少8字）',
@@ -369,7 +388,7 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
 
   function updateNavAndPricing(): void {
     navBtn!.textContent = currentUser
-      ? `${currentUser.username} · ${planShortBadge(currentUser.planCode)}`
+      ? `${currentUser.nickname || currentUser.username} · ${planShortBadge(currentUser.planCode)}`
       : c().navLogin;
 
     // Reflect active paid plan on pricing cards without enabling disabled checkout buttons
@@ -748,6 +767,7 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
         summary.appendChild(row);
       };
       addRow('아이디', currentUser.username, true);
+      addRow(copy.rowNickname, currentUser.nickname || '-');
       addRow('이메일', currentUser.maskedEmail, true);
       addRow('현재 플랜', planDisplayName(currentUser.planCode));
       body.appendChild(summary);
@@ -777,6 +797,36 @@ export function initAuthUi(initialLang: AppLang): { setLang: (lang: AppLang) => 
         licBox.appendChild(el('p', 'auth-muted', copy.noLicense));
       }
       body.appendChild(licBox);
+
+      // Nickname section (unique, up to 20 characters; empty clears it)
+      const nickForm = el('form', 'auth-form auth-section');
+      const nickF = makeField('auth-nickname', copy.labelNickname, 'text', { autocomplete: 'nickname', maxlength: '20' });
+      nickF.input.value = currentUser.nickname || '';
+      const nickBtn = el('button', 'btn btn--quiet auth-submit', copy.btnSaveNickname);
+      nickBtn.type = 'submit';
+      nickForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        nickBtn.disabled = true;
+        setStatus('');
+        refreshNotice();
+        try {
+          const r = await apiJson<{ user: AuthUser; message: string }>('/api/auth/nickname', {
+            method: 'POST',
+            body: { nickname: nickF.input.value },
+          });
+          currentUser = r.user;
+          updateNavAndPricing();
+          setStatus(r.message, 'success');
+          renderDialog();
+        } catch (err) {
+          setStatus(err instanceof Error ? err.message : '닉네임 변경에 실패했습니다.', 'error');
+          refreshNotice();
+        } finally {
+          nickBtn.disabled = false;
+        }
+      });
+      nickForm.append(nickF.wrap, nickBtn);
+      body.appendChild(nickForm);
 
       // Password change section
       const pwForm = el('form', 'auth-form auth-section');

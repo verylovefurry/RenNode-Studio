@@ -231,22 +231,6 @@ std::wstring PickFolder(HWND owner, const std::wstring& title) {
   return out;
 }
 
-bool PickColor(HWND owner, const std::string& current, std::string& out) {
-  static COLORREF custom[16] = {};
-  unsigned r = 0x86, g = 0xef, b = 0xac;
-  if (current.size() == 7 && current[0] == '#') sscanf_s(current.c_str() + 1, "%02x%02x%02x", &r, &g, &b);
-  CHOOSECOLORW cc{sizeof cc};
-  cc.hwndOwner = owner;
-  cc.rgbResult = RGB(r, g, b);
-  cc.lpCustColors = custom;
-  cc.Flags = CC_RGBINIT | CC_FULLOPEN;
-  if (!ChooseColorW(&cc)) return false;
-  char buf[8];
-  snprintf(buf, sizeof buf, "#%02x%02x%02x", GetRValue(cc.rgbResult), GetGValue(cc.rgbResult), GetBValue(cc.rgbResult));
-  out = buf;  // lower-case, like <input type="color">
-  return true;
-}
-
 bool HasNonEnglishName(const std::string& rel) {
   std::string name = rel.substr(rel.find_last_of('/') == std::string::npos ? 0 : rel.find_last_of('/') + 1);
   for (unsigned char c : name)

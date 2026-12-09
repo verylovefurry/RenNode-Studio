@@ -309,6 +309,17 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   collabDlg_.onOpenCloudProject = [this](const std::string& cloudPid, const std::string& role) {
     syncCloudProjectAsync(cloudPid, role, true);
   };
+  collabPicker_.attach(dh);
+  collabPicker_.onPickLocal = [this](int index) {
+    if (index < 0 || index >= static_cast<int>(projects_.size())) return;
+    if (index != current_ || !doc_.isOpen()) openProject(index);
+    if (current_ != index) return;  // opening failed (a toast already explains)
+    collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
+    collabDlg_.show();
+  };
+  collabPicker_.onPickCloud = [this](const std::string& cloudPid, const std::string& role) {
+    syncCloudProjectAsync(cloudPid, role, true);
+  };
   notifDlg_.attach(dh);
   notifDlg_.onOpenAccount = [this] { accountDlg_.show(); };
   notifDlg_.onUnreadChanged = [this](int cnt) {
@@ -377,6 +388,21 @@ void MainWindow::syncAccountAsync() {
       }
     };
   });
+}
+
+void MainWindow::openCollabProjectPicker() {
+  std::vector<CollabProjectPickerDialog::LocalEntry> locals;
+  locals.reserve(projects_.size());
+  for (size_t i = 0; i < projects_.size(); ++i) {
+    CollabProjectPickerDialog::LocalEntry e;
+    e.index = static_cast<int>(i);
+    e.name = projects_[i].name;
+    CloudLinkInfo link;
+    e.cloudLinked = LoadCloudLink(paths_, Narrow(projects_[i].id), link);
+    e.isCurrent = doc_.isOpen() && static_cast<int>(i) == current_;
+    locals.push_back(std::move(e));
+  }
+  collabPicker_.open(std::move(locals));
 }
 
 void MainWindow::refreshCollabConnection() {
@@ -624,7 +650,7 @@ void MainWindow::handleCollabWsEvents() {
           if (p.userId == ev.peer.userId) { p = ev.peer; found = true; break; }
         }
         if (!found) remotePeers_.push_back(ev.peer);
-        toast(tx("{0}님이 협업에 참여했습니다.", {Widen(ev.peer.username)}));
+        toast(tx("{0}님이 협업에 참여했습니다.", {Widen(ev.peer.displayName())}));
         needPeerPush = true;
         break;
       }
@@ -1092,7 +1118,7 @@ void MainWindow::layout() {
   const float fullSaveW = gfx_.measure(tx("저장 실패"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f;
   const float iconSaveW = 32.0f;
   std::wstring accLabel = account_.loggedIn
-                              ? (Widen(account_.username) + L" · " +
+                              ? (Widen(account_.nickname.empty() ? account_.username : account_.nickname) + L" · " +
                                  (account_.planCode == "creator" ? L"Creator" : account_.planCode == "pro" ? L"Pro" : L"Free"))
                               : tx("로그인");
   const float fullAccountW = std::clamp(gfx_.measure(accLabel, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f, 76.0f, 172.0f);
@@ -1100,25 +1126,31 @@ void MainWindow::layout() {
 
   hdrCompactBrand_ = false;
   hdrIconSave_ = false;
+  hdrIconCollab_ = false;
+  showCollab_ = account_.hasPaidLicense();
+  const float fullCollabW = gfx_.measure(tx("실시간 협업"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 44.0f;
+  const float iconCollabW = 34.0f;
   hdrIconExport_ = false;
   hdrIconTabs_ = false;
 
-  const float extraCollabW = 84.0f;  // collabButton_(34) + 8 + notifButton_(34) + 8
+  // notifButton_(34) + 8, plus the realtime-collab button (+ 8) when the license allows it
+  auto extraCollabW = [&](bool iCollab) { return 42.0f + (showCollab_ ? (iCollab ? iconCollabW : fullCollabW) + 8.0f : 0.0f); };
   const float minPickerCluster = (renaming_ ? 220.0f : 104.0f) + (doc_.isOpen() && !renaming_ ? 92.0f : 32.0f);
-  auto fits = [&](bool cBrand, bool iSave, bool iExport, bool iTabs) {
+  auto fits = [&](bool cBrand, bool iSave, bool iExport, bool iTabs, bool iCollab) {
     float leftW = (cBrand ? compactBrandRight : fullBrandRight) + 10.0f + minPickerCluster;
     float aw = iExport ? iconAccountW : fullAccountW;
     float rightW = doc_.isOpen()
-                       ? (12.0f + (iExport ? iconExportW : fullExportW) + 8.0f + 34.0f + 8.0f + aw + extraCollabW + 8.0f + (iSave ? iconSaveW : fullSaveW))
-                       : (12.0f + aw + extraCollabW);
+                       ? (12.0f + (iExport ? iconExportW : fullExportW) + 8.0f + 34.0f + 8.0f + aw + extraCollabW(iCollab) + 8.0f + (iSave ? iconSaveW : fullSaveW))
+                       : (12.0f + aw + extraCollabW(iCollab));
     float tabsW = iTabs ? iconTabsW : fullTabsW;
     return leftW + 14.0f + tabsW + 14.0f + rightW <= capMin_.x;
   };
 
-  if (!fits(false, false, false, false)) hdrIconSave_ = true;
-  if (!fits(false, hdrIconSave_, false, false)) hdrCompactBrand_ = true;
-  if (!fits(hdrCompactBrand_, hdrIconSave_, false, false)) hdrIconExport_ = true;
-  if (!fits(hdrCompactBrand_, hdrIconSave_, hdrIconExport_, false)) hdrIconTabs_ = true;
+  if (!fits(false, false, false, false, false)) hdrIconSave_ = true;
+  if (!fits(false, hdrIconSave_, false, false, false)) hdrIconCollab_ = true;
+  if (!fits(false, hdrIconSave_, false, false, hdrIconCollab_)) hdrCompactBrand_ = true;
+  if (!fits(hdrCompactBrand_, hdrIconSave_, false, false, hdrIconCollab_)) hdrIconExport_ = true;
+  if (!fits(hdrCompactBrand_, hdrIconSave_, hdrIconExport_, false, hdrIconCollab_)) hdrIconTabs_ = true;
 
   // Right cluster anchored to caption buttons
   float ew = hdrIconExport_ ? iconExportW : fullExportW;
@@ -1128,7 +1160,9 @@ void MainWindow::layout() {
   accountButton_ = doc_.isOpen() ? RectF{settingsButton_.x - 8.0f - aw, (hh - 34.0f) / 2.0f, aw, 34.0f}
                                  : RectF{capMin_.x - 12.0f - aw, (hh - 34.0f) / 2.0f, aw, 34.0f};
   notifButton_ = {accountButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
-  collabButton_ = {notifButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
+  const float cw = hdrIconCollab_ ? iconCollabW : fullCollabW;
+  collabButton_ = showCollab_ ? RectF{notifButton_.x - 8.0f - cw, (hh - 34.0f) / 2.0f, cw, 34.0f}
+                              : RectF{notifButton_.x, (hh - 34.0f) / 2.0f, 0.0f, 0.0f};  // hidden: zero-size, never hit
   std::wstring saveLabel = saveFailed_ ? tx("저장 실패") : doc_.dirty() ? tx("저장") : tx("저장됨");
   float sw = hdrIconSave_ ? iconSaveW : (gfx_.measure(saveLabel, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f);
   saveButton_ = {collabButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
@@ -1912,28 +1946,31 @@ void MainWindow::paintHeader() {
     addButton(exportButton_, [this] { exportDlg_.show(); });
   }
 
-  // Cloud & Realtime Collaboration button
-  {
+  // Realtime Collaboration button (Pro/Creator license only): icon + label, icon alone when the bar is narrow
+  if (showCollab_) {
     bool ch = collabButton_.contains(mouseX_, mouseY_);
     bool activeRoom = hasActiveCloudLink_ && collabWs_.isConnected();
     uint32_t cBg = ch ? theme::paper4 : theme::paper3;
     uint32_t cBd = activeRoom ? theme::accent : (ch ? theme::ruleStrong : theme::rule);
     g.fillRound(collabButton_, theme::radiusInner, cBg);
     g.strokeRound({collabButton_.x + 0.5f, collabButton_.y + 0.5f, collabButton_.w - 1, collabButton_.h - 1}, theme::radiusInner, cBd);
-    DrawGlyph(g, Glyph::Sparkles, collabButton_.x + 17, collabButton_.y + 17, 15,
-              activeRoom ? theme::accent : (ch ? theme::ink : theme::ink2));
+    uint32_t cFg = activeRoom ? theme::accent : (ch ? theme::ink : theme::ink2);
+    if (hdrIconCollab_) {
+      DrawGlyph(g, Glyph::Sparkles, collabButton_.x + 17, collabButton_.y + 17, 15, cFg);
+    } else {
+      DrawGlyph(g, Glyph::Sparkles, collabButton_.x + 18, collabButton_.y + 17, 15, cFg);
+      g.text(tx("실시간 협업"), {collabButton_.x + 31, collabButton_.y, collabButton_.w - 37, collabButton_.h},
+             {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}, activeRoom ? theme::accent : (ch ? theme::ink : theme::ink2));
+    }
     if (activeRoom) {
       g.fillRound({collabButton_.right() - 9, collabButton_.y + 4, 7, 7}, 3.5f, 0xFF68B684);
     }
-    if (ch) {
+    if (ch && (hdrIconCollab_ || hasActiveCloudLink_)) {
       setHoverTip(collabButton_, hasActiveCloudLink_
                                      ? tx("클라우드 협업 (접속 {0}명)", {std::to_wstring(1 + remotePeers_.size())})
                                      : tx("클라우드 및 실시간 협업"));
     }
-    addButton(collabButton_, [this] {
-      collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
-      collabDlg_.show();
-    });
+    addButton(collabButton_, [this] { openCollabProjectPicker(); });
   }
 
   // Notification Bell button (team collaboration invites & status updates)
@@ -1967,7 +2004,7 @@ void MainWindow::paintHeader() {
     g.fillRound(accountButton_, theme::radiusInner, bg);
     g.strokeRound({accountButton_.x + 0.5f, accountButton_.y + 0.5f, accountButton_.w - 1, accountButton_.h - 1}, theme::radiusInner, bd);
     std::wstring al = account_.loggedIn
-                          ? (Widen(account_.username) + L" · " +
+                          ? (Widen(account_.nickname.empty() ? account_.username : account_.nickname) + L" · " +
                              (account_.planCode == "creator" ? L"Creator" : account_.planCode == "pro" ? L"Pro" : L"Free"))
                           : tx("로그인");
     if (hdrIconExport_) {

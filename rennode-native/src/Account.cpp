@@ -90,6 +90,7 @@ void PopulateStateFromUserJson(const Json& user, const std::string& token, Accou
   out.loggedIn = true;
   out.userId = static_cast<int64_t>(user["id"].asNumber(0));
   out.username = user["username"].str();
+  out.nickname = user["nickname"].str();
   out.maskedEmail = user["maskedEmail"].str();
   out.role = user["role"].str("user");
   out.planCode = user["planCode"].str("free");
@@ -213,6 +214,7 @@ bool SaveAccountState(const AppPaths& paths, const AccountState& state) {
   Json j = Json::Object();
   j.set("userId", Json::Number(static_cast<double>(state.userId)));
   j.set("username", Json::String(state.username));
+  j.set("nickname", Json::String(state.nickname));
   j.set("maskedEmail", Json::String(state.maskedEmail));
   j.set("role", Json::String(state.role));
   j.set("planCode", Json::String(state.planCode));
@@ -279,6 +281,7 @@ bool LoadAccountState(const AppPaths& paths, AccountState& out) {
   out.loggedIn = true;
   out.userId = static_cast<int64_t>(j["userId"].asNumber(0));
   out.username = uname;
+  out.nickname = j["nickname"].str();
   out.maskedEmail = j["maskedEmail"].str();
   out.role = j["role"].str("user");
   out.planCode = j["planCode"].str("free");
@@ -454,6 +457,30 @@ AccountApiResult AccountChangePassword(const std::wstring& baseUrl, const std::s
   if (r.httpStatus >= 200 && r.httpStatus < 300) {
     r.ok = true;
     r.message = ExtractServerMessage(resp, tx("비밀번호가 변경되었습니다."));
+  } else {
+    r.message = ExtractServerError(resp, r.httpStatus);
+  }
+  return r;
+}
+
+AccountApiResult AccountSetNickname(const std::wstring& baseUrl, const std::string& token, const std::string& nickname) {
+  AccountApiResult r;
+  Json body = Json::Object();
+  body.set("nickname", Json::String(nickname));
+  std::string resp;
+  std::wstring netErr;
+  if (!HttpJsonRequest(L"POST", baseUrl + L"/api/auth/nickname", body.Dump(-1), token, r.httpStatus, resp, netErr)) {
+    r.message = netErr;
+    return r;
+  }
+  if (r.httpStatus >= 200 && r.httpStatus < 300) {
+    Json j;
+    if (Json::Parse(resp, j) && j.isObject() && j["user"].isObject()) {
+      PopulateStateFromUserJson(j["user"], token, r.state);
+      r.stateUpdated = true;
+    }
+    r.ok = true;
+    r.message = ExtractServerMessage(resp, tx("닉네임이 변경되었습니다."));
   } else {
     r.message = ExtractServerError(resp, r.httpStatus);
   }

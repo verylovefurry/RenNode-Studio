@@ -6,7 +6,7 @@
   "description": "RenNode Studio backend API (Auth, Brevo email, PostgreSQL licenses, static site host)",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test tests/server.test.mjs"
+    "test": "node --test tests/server.test.mjs tests/collab.test.mjs"
   },
   "dependencies": {
     "compression": "^1.8.0",

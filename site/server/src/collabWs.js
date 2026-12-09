@@ -64,7 +64,7 @@ export function createCollabHub({ pool, storage }) {
     const seen = new Map();
     for (const peer of room.peers.values()) {
       if (!seen.has(peer.userId)) {
-        seen.set(peer.userId, { userId: peer.userId, username: peer.username, color: peer.color });
+        seen.set(peer.userId, { userId: peer.userId, username: peer.username, nickname: peer.nickname, color: peer.color });
       }
     }
     return [...seen.values()];
@@ -215,11 +215,12 @@ export function createCollabHub({ pool, storage }) {
     ws.authUser = {
       id: Number(user.id),
       username: user.username,
+      nickname: user.nickname || null,
       color: peerColorForUser(user.id),
     };
     ws.currentProjectId = null;
     addUserSocket(ws.authUser.id, ws);
-    sendJson(ws, { type: 'hello', userId: ws.authUser.id, username: ws.authUser.username, color: ws.authUser.color });
+    sendJson(ws, { type: 'hello', userId: ws.authUser.id, username: ws.authUser.username, nickname: ws.authUser.nickname, color: ws.authUser.color });
 
     ws.on('message', async (raw) => {
       let msg;
@@ -263,6 +264,7 @@ export function createCollabHub({ pool, storage }) {
           const peer = {
             userId: ws.authUser.id,
             username: ws.authUser.username,
+            nickname: ws.authUser.nickname,
             color: ws.authUser.color,
             role: mRes.rows[0].role,
             tab: 'graph',
@@ -388,7 +390,7 @@ export function createCollabHub({ pool, storage }) {
       try {
         const tokenHash = sha256Hex(token);
         const res = await pool.query(
-          `SELECT u.id, u.username
+          `SELECT u.id, u.username, u.nickname
              FROM sessions s
              JOIN users u ON u.id = s.user_id
             WHERE s.token_hash = $1 AND s.expires_at > NOW()

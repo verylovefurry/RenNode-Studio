@@ -18,6 +18,8 @@ inline constexpr UINT kCollabEventMessage = WM_APP + 12;
 struct RemotePeer {
   int64_t userId = 0;
   std::string username;
+  std::string nickname;  // empty when the user has not set one
+  const std::string& displayName() const { return nickname.empty() ? username : nickname; }
   std::string color;  // "#RRGGBB"
   std::string tab;    // "graph" | "gui" | ...
   std::string scriptId;
@@ -35,6 +37,7 @@ struct CloudProjectInfo {
   std::string name;
   std::string role;           // "owner" | "editor"
   std::string ownerUsername;
+  std::string ownerNickname;
   int maxMembers = 2;
   int64_t revision = 1;
   int64_t storageBytes = 0;
@@ -46,6 +49,8 @@ struct CloudProjectInfo {
 struct CloudMemberInfo {
   int64_t userId = 0;
   std::string username;
+  std::string nickname;  // empty when the user has not set one
+  const std::string& displayName() const { return nickname.empty() ? username : nickname; }
   std::string role;
   bool online = false;
 };
@@ -53,6 +58,7 @@ struct CloudMemberInfo {
 struct CloudInvitationInfo {
   int64_t id = 0;
   std::string inviteeUsername;
+  std::string inviteeNickname;
   std::string status;
   std::string createdAt;
 };

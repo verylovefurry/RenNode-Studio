@@ -1015,7 +1015,7 @@ void GuiPresetView::paintStageOverlay() {
       if (const ScreenItem* rit = itemById(rp.guiSelectedId)) {
         RectF rr = screenRect(rit->rect);
         g.strokeRect(outset(rr, 3.5f), col, 2.0f, false);
-        std::wstring tag = Widen(rp.username) + L" " + tx("편집 중");
+        std::wstring tag = Widen(rp.displayName()) + L" " + tx("편집 중");
         TextStyle st{10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
         float tw = g.measure(tag, st) + 12.0f;
         RectF pill{rr.right() - tw, rr.y - 20.0f, tw, 17.0f};
@@ -1031,7 +1031,7 @@ void GuiPresetView::paintStageOverlay() {
         g.line(sx, sy, sx + 12.0f, sy + 8.0f, col, 2.2f);
         g.line(sx + 4.0f, sy + 14.0f, sx + 12.0f, sy + 8.0f, col, 1.8f);
         g.fillRound({sx - 2.5f, sy - 2.5f, 5.0f, 5.0f}, 2.5f, col);
-        std::wstring nick = Widen(rp.username);
+        std::wstring nick = Widen(rp.displayName());
         TextStyle nst{11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
         float nw = g.measure(nick, nst) + 12.0f;
         RectF badge{sx + 10.0f, sy + 12.0f, nw, 19.0f};

@@ -140,3 +140,14 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 
 CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications (user_id, is_read, created_at DESC);
+
+-- Display nickname (v1.2): optional, unique case-insensitively, at most 20 characters.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS nickname TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nickname_lower ON users (LOWER(nickname)) WHERE nickname IS NOT NULL;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_nickname_length') THEN
+    ALTER TABLE users ADD CONSTRAINT users_nickname_length
+      CHECK (nickname IS NULL OR (char_length(nickname) BETWEEN 1 AND 20));
+  END IF;
+END $$;

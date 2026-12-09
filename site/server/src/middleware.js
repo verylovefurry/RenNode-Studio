@@ -140,7 +140,7 @@ export function createRequireAuth(pool, cfg) {
       const result = await pool.query(
         `SELECT s.id AS session_id, s.client_type, s.expires_at,
                 u.id, u.username, u.email, u.role, u.plan_code, u.cloud_addon,
-                u.plan_purchased_at, u.must_change_password, u.created_at
+                u.plan_purchased_at, u.must_change_password, u.created_at, u.nickname
            FROM sessions s
            JOIN users u ON u.id = s.user_id
           WHERE s.token_hash = $1 AND s.expires_at > NOW()
@@ -163,6 +163,7 @@ export function createRequireAuth(pool, cfg) {
         plan_purchased_at: row.plan_purchased_at,
         must_change_password: row.must_change_password,
         created_at: row.created_at,
+        nickname: row.nickname || null,
       };
 
       // Non-blocking last_seen update

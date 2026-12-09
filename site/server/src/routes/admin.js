@@ -47,7 +47,7 @@ export function createAdminRouter({ pool, cfg, mailer }) {
       if (q) {
         const result = await pool.query(
           `SELECT u.id, u.username, u.email, u.role, u.plan_code, u.cloud_addon,
-                  u.plan_purchased_at, u.must_change_password, u.created_at,
+                  u.plan_purchased_at, u.must_change_password, u.created_at, u.nickname,
                   l.license_key, l.plan_code AS license_plan_code, l.status AS license_status, l.issued_at AS license_issued_at
              FROM users u
              LEFT JOIN LATERAL (
@@ -66,7 +66,7 @@ export function createAdminRouter({ pool, cfg, mailer }) {
       } else {
         const result = await pool.query(
           `SELECT u.id, u.username, u.email, u.role, u.plan_code, u.cloud_addon,
-                  u.plan_purchased_at, u.must_change_password, u.created_at,
+                  u.plan_purchased_at, u.must_change_password, u.created_at, u.nickname,
                   l.license_key, l.plan_code AS license_plan_code, l.status AS license_status, l.issued_at AS license_issued_at
              FROM users u
              LEFT JOIN LATERAL (
@@ -183,10 +183,10 @@ export function createAdminRouter({ pool, cfg, mailer }) {
       }
 
       const upd = await pool.query(
-        `UPDATE users SET cloud_addon = $2, updated_at = NOW()
+        `UPDATE users SET cloud_addon = CASE WHEN LOWER(username) = $3 THEN 'cloud_team' ELSE $2 END, updated_at = NOW()
           WHERE id = $1
-          RETURNING id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at`,
-        [Number(targetUserId), data.cloudAddon],
+          RETURNING id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname`,
+        [Number(targetUserId), data.cloudAddon, cfg.ownerUsername || ''],
       );
       const user = upd.rows[0];
       if (!user) {

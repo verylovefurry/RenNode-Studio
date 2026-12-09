@@ -33,6 +33,38 @@ class NotificationDialog : public ModalDialog {
   bool statusError_ = false;
 };
 
+// First step of the realtime-collab button: choose which project to collaborate on.
+// Lists this PC's projects (cloud-linked ones marked) and cloud projects the user joined but has no local copy of.
+class CollabProjectPickerDialog : public ModalDialog {
+ public:
+  struct LocalEntry {
+    int index = -1;            // index into MainWindow::projects_
+    std::wstring name;
+    bool cloudLinked = false;  // already linked to a cloud project (realtime sync)
+    bool isCurrent = false;    // the project open in the editor
+  };
+
+  CollabProjectPickerDialog() { prefix_ = "cpp:"; }
+  void open(std::vector<LocalEntry> locals);
+  bool key(UINT vk) override;
+
+  std::function<void(int localIndex)> onPickLocal;
+  std::function<void(const std::string& cloudProjectId, const std::string& role)> onPickCloud;
+
+ private:
+  float panelWidth() const override { return 540; }
+  std::wstring title() const override { return tx("실시간 협업할 프로젝트 선택"); }
+  std::wstring subtitle() const override { return tx("선택한 프로젝트를 열고 클라우드 연결·팀원 초대 화면으로 이어집니다."); }
+  Glyph titleGlyph() const override { return Glyph::Sparkles; }
+  void paintBody() override;
+  void fetchCloudProjects();
+
+  std::vector<LocalEntry> locals_;
+  std::vector<CloudProjectInfo> cloudOnly_;  // joined cloud projects without a local copy
+  bool cloudLoaded_ = false;
+  std::wstring cloudError_;
+};
+
 // Cloud save & realtime multi-user collaboration dialog:
 // - Shows user's Cloud Basic / Cloud Team plan & storage usage
 // - Uploads current project to cloud or toggles Local Save On/Off

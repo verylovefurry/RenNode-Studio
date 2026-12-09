@@ -329,7 +329,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
 
     pricingTitle: '기본 무료, 유료 플랜은 1회 결제 영구 적용',
     pricingLead:
-      '코어 에디터는 무료이며 유료 에디션은 1회 결제로 영구 적용됩니다. 추후 팀 협업용 선택형 클라우드 구독 서비스가 추가될 예정입니다.',
+      '코어 에디터는 무료이며 유료 에디션은 1회 결제로 영구 적용됩니다. Pro 이상 에디션에서는 선택형 클라우드 구독으로 실시간 팀 협업을 사용할 수 있습니다.',
     pricingNotice:
       '현재 프로토타입 단계에서는 결제를 받지 않습니다. 무료 버전은 비상업 전용(타이틀 워터마크 삽입)이며, 상업 이용은 유료 플랜에서 지원됩니다.',
 
@@ -348,7 +348,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierProItem1: 'Free의 모든 V1.0 코어 에디터 기능 포함',
     tierProItem2: '워터마크 완전 제거 및 상업 이용 가능',
     tierProItem3: '자체 아카이브 스트림 암호화 (On/Off)',
-    tierProItem4: '추후 클라우드, 실시간 팀 협업 구독 자격',
+    tierProItem4: '실시간 팀 협업 (클라우드 구독 시 팀 생성·초대)',
     tierProCta: '결제 기능 구현 전 (결제 불가)',
 
     tierCreatorName: 'Creator Edition',
@@ -360,10 +360,10 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierCreatorItem4: 'Steam SDK 도전과제 및 V2.0 로컬 AI 조수',
     tierCreatorCta: '결제 기능 구현 전 (결제 불가)',
 
-    cloudSubHeading: '추후 추가 예정: 선택형 클라우드 구독 서비스 (Pro / Creator 전용)',
+    cloudSubHeading: '선택형 클라우드 구독 서비스 (Pro / Creator 전용)',
     cloudSubLead:
-      '에디터 영구 라이선스와 별개로, 팀 협업과 클라우드 서버 빌드가 필요한 사용자만 선택해 구독하는 월간 애드온으로 제공될 예정입니다.',
-    cloudTableWrapAria: '추후 추가 예정인 클라우드 구독 플랜 표',
+      '에디터 영구 라이선스와 별개로, 팀 협업이 필요한 방장만 선택해 구독하는 월간 애드온입니다. 클라우드 저장과 실시간 협업은 v1.1부터 제공되며, 초대받은 팀원은 무료 플랜으로도 참여할 수 있습니다. 클라우드 빌드와 결제는 준비 중입니다.',
+    cloudTableWrapAria: '클라우드 구독 플랜 표',
     cloudColPlan: '구독 플랜',
     cloudColPrice: '예정 요금 (연 결제 시 2개월 무료)',
     cloudColStorage: '클라우드 용량',
@@ -373,11 +373,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     cloudBasicPrice: '월 ₩5,900 ($4.99)',
     cloudBasicStorage: '20 GB',
     cloudBasicSeats: '최대 2명',
-    cloudBasicBuild: '월 20회 (로컬 무제한)',
+    cloudBasicBuild: '월 20회 예정 (로컬 무제한)',
     cloudTeamPrice: '월 ₩12,900 ($9.99)',
     cloudTeamStorage: '60 GB',
     cloudTeamSeats: '최대 5명 (방장 1명 구독)',
-    cloudTeamBuild: '월 60회 (로컬 무제한)',
+    cloudTeamBuild: '월 60회 예정 (로컬 무제한)',
 
     downloadTitle: 'Windows 설치파일을 지금 내려받으세요',
     downloadLead:
@@ -543,7 +543,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
 
     pricingTitle: 'Free core editor, lifetime one-time paid plans',
     pricingLead:
-      'The core editor is free. Paid editions require a single one-time payment for perpetual access, and an optional cloud subscription add-on will be introduced later.',
+      'The core editor is free. Paid editions are a single one-time payment for perpetual access, and Pro or higher can add an optional cloud subscription for real-time team collaboration.',
     pricingNotice:
       'Payment checkout is not open yet in this prototype. The Free edition includes a watermark and is limited to non-commercial use; commercial use requires a paid plan.',
 
@@ -562,7 +562,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierProItem1: 'All Free V1.0 core editor capabilities',
     tierProItem2: 'Watermark removed and commercial use allowed',
     tierProItem3: 'Custom archive stream encryption (On/Off)',
-    tierProItem4: 'Eligibility for upcoming cloud collaboration add-on',
+    tierProItem4: 'Real-time team collaboration (create and invite with a cloud plan)',
     tierProCta: 'Checkout not yet open',
 
     tierCreatorName: 'Creator Edition',
@@ -574,10 +574,10 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierCreatorItem4: 'Steam SDK achievements and V2.0 local AI assistant',
     tierCreatorCta: 'Checkout not yet open',
 
-    cloudSubHeading: 'Coming later: Optional Cloud Subscription Add-on (Pro / Creator only)',
+    cloudSubHeading: 'Optional Cloud Subscription Add-on (Pro / Creator only)',
     cloudSubLead:
-      'Separate from lifetime editor licenses, monthly cloud subscriptions will be offered later only for teams needing cloud storage, live co-editing, and server builds.',
-    cloudTableWrapAria: 'Upcoming optional cloud subscription plans table',
+      'Separate from lifetime editor licenses, this is a monthly add-on that only the team host subscribes to. Cloud storage and real-time co-editing are available from v1.1, and invited teammates can join on the Free plan. Cloud builds and checkout are still in preparation.',
+    cloudTableWrapAria: 'Optional cloud subscription plans table',
     cloudColPlan: 'Plan',
     cloudColPrice: 'Planned Price (2 mo free yearly)',
     cloudColStorage: 'Storage',
@@ -587,11 +587,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     cloudBasicPrice: '₩5,900 / mo ($4.99)',
     cloudBasicStorage: '20 GB',
     cloudBasicSeats: 'Up to 2 seats',
-    cloudBasicBuild: '20 / month (local unlimited)',
+    cloudBasicBuild: '20 / month, planned (local unlimited)',
     cloudTeamPrice: '₩12,900 / mo ($9.99)',
     cloudTeamStorage: '60 GB',
     cloudTeamSeats: 'Up to 5 seats (host only pays)',
-    cloudTeamBuild: '60 / month (local unlimited)',
+    cloudTeamBuild: '60 / month, planned (local unlimited)',
 
     downloadTitle: 'Download the Windows installer',
     downloadLead:
@@ -758,7 +758,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
 
     pricingTitle: '基本無料、有料プランは買い切りで永久適用',
     pricingLead:
-      'コアエディターは無料です。有料エディションは1回の購入で永久に利用でき、今後はチーム協業向けの任意クラウド月額プランを追加予定です。',
+      'コアエディターは無料です。有料エディションは1回の購入で永久に利用でき、Pro以上では任意のクラウド月額プランでリアルタイムのチーム共同編集を利用できます。',
     pricingNotice:
       '現在はプロトタイプ段階のため決済機能は未実装です。無料版は透かしが挿入され商用利用不可、商用利用は有料プランで対応します。',
 
@@ -777,7 +777,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierProItem1: 'FreeのすべてのV1.0コア機能を含む',
     tierProItem2: '透かし完全解除・商用利用可能',
     tierProItem3: '独自アーカイブストリーム暗号化 (On/Off)',
-    tierProItem4: '今後のクラウド共同編集サブスク加入資格',
+    tierProItem4: 'リアルタイムのチーム共同編集（クラウドプランでチーム作成・招待）',
     tierProCta: '決済機能は準備中',
 
     tierCreatorName: 'Creator Edition',
@@ -789,10 +789,10 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierCreatorItem4: 'Steam SDK実績連携およびV2.0ローカルAI',
     tierCreatorCta: '決済機能は準備中',
 
-    cloudSubHeading: '今後追加予定: 任意クラウドサブスクリプション (Pro / Creator専用)',
+    cloudSubHeading: '任意クラウドサブスクリプション (Pro / Creator専用)',
     cloudSubLead:
-      '買い切りライセンスとは別に、クラウド保存やリアルタイム共同編集、サーバー自動ビルドが必要な場合のみ契約する月額オプションを追加予定です。',
-    cloudTableWrapAria: '今後追加予定のクラウドサブスクリプション料金表',
+      '買い切りライセンスとは別に、チームのホストだけが契約する月額オプションです。クラウド保存とリアルタイム共同編集はv1.1から提供しており、招待されたメンバーはFreeプランでも参加できます。クラウドビルドと決済は準備中です。',
+    cloudTableWrapAria: 'クラウドサブスクリプション料金表',
     cloudColPlan: 'プラン',
     cloudColPrice: '予定料金 (年払いで2か月無料)',
     cloudColStorage: '容量',
@@ -802,11 +802,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     cloudBasicPrice: '月額 ₩5,900 ($4.99)',
     cloudBasicStorage: '20 GB',
     cloudBasicSeats: '最大2名',
-    cloudBasicBuild: '月20回 (ローカル無制限)',
+    cloudBasicBuild: '月20回 予定 (ローカル無制限)',
     cloudTeamPrice: '月額 ₩12,900 ($9.99)',
     cloudTeamStorage: '60 GB',
     cloudTeamSeats: '最大5名 (ホスト1名契約)',
-    cloudTeamBuild: '月60回 (ローカル無制限)',
+    cloudTeamBuild: '月60回 予定 (ローカル無制限)',
 
     downloadTitle: 'Windowsインストーラーを入手',
     downloadLead:
@@ -972,7 +972,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
 
     pricingTitle: '基础版免费，付费版本一次买断永久有效',
     pricingLead:
-      '核心编辑器免费使用。付费版采用一次性买断永久授权；后续还将推出面向团队协同的可选云端订阅服务。',
+      '核心编辑器免费使用。付费版采用一次性买断永久授权；Pro 及以上版本可选购云端订阅，使用实时团队协作。',
     pricingNotice:
       '当前原型页面暂未开放支付结账。免费版会附加水印且不可商用，商业发行需使用付费版本。',
 
@@ -991,7 +991,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierProItem1: '包含 Free 版全部 V1.0 核心功能',
     tierProItem2: '完全移除水印，允许商业发行',
     tierProItem3: '自定义归档流加密打包 (On/Off)',
-    tierProItem4: '云端多人协作附加订阅开通资格',
+    tierProItem4: '实时团队协作（订阅云端方案后可创建团队并邀请）',
     tierProCta: '支付功能开发中',
 
     tierCreatorName: 'Creator Edition',
@@ -1003,10 +1003,10 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierCreatorItem4: 'Steam SDK 成就联动与 V2.0 本地 AI 助手',
     tierCreatorCta: '支付功能开发中',
 
-    cloudSubHeading: '后续上线：可选云端协作订阅服务（限 Pro / Creator）',
+    cloudSubHeading: '可选云端协作订阅服务（限 Pro / Creator）',
     cloudSubLead:
-      '独立于软件买断授权，未来仅为需要云端存储、实时团队协作与服务器自动打包的创作者提供按月可选订阅。',
-    cloudTableWrapAria: '后续上线的可选云端订阅方案表',
+      '独立于软件买断授权，仅需团队房主按月订阅。云端存储与实时协作自 v1.1 起提供，受邀成员使用免费版也可加入。云端打包与支付功能仍在准备中。',
+    cloudTableWrapAria: '可选云端订阅方案表',
     cloudColPlan: '订阅方案',
     cloudColPrice: '预计价格（年付享 2 个月免费）',
     cloudColStorage: '云存储空间',
@@ -1016,11 +1016,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     cloudBasicPrice: '月付 ₩5,900 ($4.99)',
     cloudBasicStorage: '20 GB',
     cloudBasicSeats: '最多 2 人',
-    cloudBasicBuild: '每月 20 次（本地无限）',
+    cloudBasicBuild: '每月 20 次，计划中（本地无限）',
     cloudTeamPrice: '月付 ₩12,900 ($9.99)',
     cloudTeamStorage: '60 GB',
     cloudTeamSeats: '最多 5 人（仅房主订阅）',
-    cloudTeamBuild: '每月 60 次（本地无限）',
+    cloudTeamBuild: '每月 60 次，计划中（本地无限）',
 
     downloadTitle: '立即下载 Windows 安装包',
     downloadLead:
@@ -1186,7 +1186,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
 
     pricingTitle: '基本免費，付費方案一次買斷永久適用',
     pricingLead:
-      '核心編輯器免費提供。付費版本僅需單次付款即可永久使用，日後亦將另外推出團隊協作專用的選購雲端訂閱服務。',
+      '核心編輯器免費提供。付費版本僅需單次付款即可永久使用；Pro 以上版本可選購雲端訂閱，使用即時團隊協作。',
     pricingNotice:
       '目前原型階段尚未開放付款結帳。免費版會加入浮水印且不可商用，商業發行需使用付費方案。',
 
@@ -1205,7 +1205,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierProItem1: '包含 Free 版所有 V1.0 核心功能',
     tierProItem2: '完全移除浮水印，允許商業發行',
     tierProItem3: '自訂檔案串流加密打包 (On/Off)',
-    tierProItem4: '未來雲端多人協作訂閱開通資格',
+    tierProItem4: '即時團隊協作（訂閱雲端方案後可建立團隊並邀請）',
     tierProCta: '付款功能開發中',
 
     tierCreatorName: 'Creator Edition',
@@ -1217,10 +1217,10 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     tierCreatorItem4: 'Steam SDK 成就連動與 V2.0 本機 AI 助手',
     tierCreatorCta: '付款功能開發中',
 
-    cloudSubHeading: '日後新增：選購型雲端協作訂閱服務（Pro / Creator 專用）',
+    cloudSubHeading: '選購型雲端協作訂閱服務（Pro / Creator 專用）',
     cloudSubLead:
-      '獨立於軟體永久買斷授權之外，未來僅針對需要雲端儲存、即時多人協作與伺服器自動建置的團隊提供月付選購訂閱。',
-    cloudTableWrapAria: '日後新增的選購雲端訂閱方案表',
+      '獨立於軟體永久買斷授權之外，僅需團隊房主按月訂閱。雲端儲存與即時協作自 v1.1 起提供，受邀成員使用免費版亦可加入。雲端建置與付款功能仍在準備中。',
+    cloudTableWrapAria: '選購雲端訂閱方案表',
     cloudColPlan: '訂閱方案',
     cloudColPrice: '預計價格（年繳享 2 個月免費）',
     cloudColStorage: '雲端容量',
@@ -1230,11 +1230,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     cloudBasicPrice: '每月 ₩5,900 ($4.99)',
     cloudBasicStorage: '20 GB',
     cloudBasicSeats: '最多 2 人',
-    cloudBasicBuild: '每月 20 次（本機無限制）',
+    cloudBasicBuild: '每月 20 次，規劃中（本機無限制）',
     cloudTeamPrice: '每月 ₩12,900 ($9.99)',
     cloudTeamStorage: '60 GB',
     cloudTeamSeats: '最多 5 人（僅房主訂閱）',
-    cloudTeamBuild: '每月 60 次（本機無限制）',
+    cloudTeamBuild: '每月 60 次，規劃中（本機無限制）',
 
     downloadTitle: '立即下載 Windows 安裝檔',
     downloadLead:

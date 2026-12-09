@@ -57,6 +57,11 @@ function assetStorageKey(projectId, relPath) {
   return `projects/${projectId}/${relPath}`;
 }
 
+// "Minong(dls1244)" when a nickname is set, otherwise the user ID alone.
+function displayName(user) {
+  return user?.nickname ? `${user.nickname}(${user.username})` : user?.username || '';
+}
+
 export function createCollabRouter({ pool, cfg, storage, hub }) {
   const router = express.Router();
   router.use(noStore);
@@ -70,7 +75,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
     const res = await pool.query(
       `SELECT cp.id, cp.owner_user_id, cp.name, cp.revision, cp.storage_bytes, cp.snapshot_path, cp.created_at, cp.updated_at,
               m.role AS my_role,
-              owner_u.username AS owner_username, owner_u.role AS owner_role, owner_u.cloud_addon AS owner_cloud_addon
+              owner_u.username AS owner_username, owner_u.nickname AS owner_nickname, owner_u.role AS owner_role, owner_u.cloud_addon AS owner_cloud_addon
          FROM cloud_project_members m
          JOIN cloud_projects cp ON cp.id = m.project_id
          JOIN users owner_u ON owner_u.id = cp.owner_user_id
@@ -97,7 +102,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
 
       const projRes = await pool.query(
         `SELECT cp.id, cp.name, cp.revision, cp.storage_bytes, cp.updated_at, cp.created_at,
-                m.role, owner_u.username AS owner_username,
+                m.role, owner_u.username AS owner_username, owner_u.nickname AS owner_nickname,
                 (SELECT COUNT(*)::int FROM cloud_project_members cm WHERE cm.project_id = cp.id) AS member_count
            FROM cloud_project_members m
            JOIN cloud_projects cp ON cp.id = m.project_id
@@ -112,6 +117,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
         name: r.name,
         role: r.role,
         ownerUsername: r.owner_username,
+        ownerNickname: r.owner_nickname || null,
         revision: Number(r.revision || 1),
         storageBytes: Number(r.storage_bytes || 0),
         memberCount: Number(r.member_count || 1),
@@ -222,7 +228,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
       }
 
       const memRes = await pool.query(
-        `SELECT m.user_id, m.role, m.joined_at, u.username, u.plan_code
+        `SELECT m.user_id, m.role, m.joined_at, u.username, u.nickname, u.plan_code
            FROM cloud_project_members m
            JOIN users u ON u.id = m.user_id
           WHERE m.project_id = $1
@@ -233,6 +239,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
       const members = memRes.rows.map((m) => ({
         userId: Number(m.user_id),
         username: m.username,
+        nickname: m.nickname || null,
         role: m.role,
         online: onlineIds.has(Number(m.user_id)),
         joinedAt: m.joined_at,
@@ -241,7 +248,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
       let pendingInvitations = [];
       if (row.my_role === 'owner') {
         const invRes = await pool.query(
-          `SELECT pi.id, pi.invitee_user_id, u.username AS invitee_username, pi.status, pi.created_at
+          `SELECT pi.id, pi.invitee_user_id, u.username AS invitee_username, u.nickname AS invitee_nickname, pi.status, pi.created_at
              FROM project_invitations pi
              JOIN users u ON u.id = pi.invitee_user_id
             WHERE pi.project_id = $1 AND pi.status = 'pending'
@@ -252,6 +259,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
           id: Number(r.id),
           inviteeUserId: Number(r.invitee_user_id),
           inviteeUsername: r.invitee_username,
+          inviteeNickname: r.invitee_nickname || null,
           status: r.status,
           createdAt: r.created_at,
         }));
@@ -278,6 +286,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
           name: row.name,
           role: row.my_role,
           ownerUsername: row.owner_username,
+          ownerNickname: row.owner_nickname || null,
           maxMembers: Math.max(2, ownerEnt.maxMembers),
           revision: Number(row.revision || 1),
           storageBytes: Number(row.storage_bytes || 0),
@@ -500,9 +509,10 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
         projectName: row.name,
         inviterUserId: Number(req.user.id),
         inviterUsername: req.user.username,
+        inviterNickname: req.user.nickname || null,
       };
       const title = '팀 협업 초대';
-      const body = `${req.user.username}님이 '${row.name}' 클라우드 프로젝트에 초대했습니다.`;
+      const body = `${displayName(req.user)}님이 '${row.name}' 클라우드 프로젝트에 초대했습니다.`;
 
       const notifIns = await pool.query(
         `INSERT INTO notifications (user_id, type, title, body, payload, is_read)
@@ -699,7 +709,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
         [
           inv.inviter_user_id,
           '초대 수락됨',
-          `${req.user.username}님이 '${inv.project_name}' 협업 초대를 수락했습니다.`,
+          `${displayName(req.user)}님이 '${inv.project_name}' 협업 초대를 수락했습니다.`,
           JSON.stringify({ projectId: inv.project_id, projectName: inv.project_name, username: req.user.username }),
         ],
       );
@@ -765,7 +775,7 @@ export function createCollabRouter({ pool, cfg, storage, hub }) {
         [
           inv.inviter_user_id,
           '초대 거절됨',
-          `${req.user.username}님이 '${inv.project_name}' 협업 초대를 거절했습니다.`,
+          `${displayName(req.user)}님이 '${inv.project_name}' 협업 초대를 거절했습니다.`,
           JSON.stringify({ projectId: inv.project_id, projectName: inv.project_name, username: req.user.username }),
         ],
       );

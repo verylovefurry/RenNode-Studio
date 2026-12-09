@@ -274,7 +274,7 @@ export const TERMS_EN: TermsLocaleBundle = {
           title: 'Plans and Host-Based Usage',
           paragraphs: [
             {
-              text: 'Cloud Collaboration is an optional add-on used by an account with a Cloud Basic or Cloud Team plan, which creates cloud projects as their owner (host). Plans are currently applied through the operator’s official grant process; if paid subscriptions are introduced, pricing, billing cycles, and cancellation terms will be announced in advance and added to these terms.',
+              text: 'Cloud Collaboration is an optional add-on used by an account with a Cloud Basic or Cloud Team plan, which creates cloud projects as their owner (host). Plans are currently applied through the operator’s official grant process; if paid subscriptions are introduced, pricing, billing cycles, and cancellation terms will be announced in advance and added to these terms. The Realtime Collaboration button at the top of the app appears only for accounts with a Pro or higher license.',
             },
             {
               text: 'Cloud Basic provides up to 20 GB of storage and up to 2 members including the host; Cloud Team provides up to 60 GB and up to 5 members. Storage is calculated as the total of snapshots and asset files across all cloud projects owned by the host, and uploads exceeding the limit are rejected.',
@@ -289,7 +289,7 @@ export const TERMS_EN: TermsLocaleBundle = {
           title: 'Team Invitations and Membership',
           paragraphs: [
             {
-              text: 'The host can invite a user by entering their user ID in the app’s collaboration settings. The invitation is delivered through the invitee’s in-app notification (bell) icon, and the invitee may accept or decline it. Project contents are not accessible before the invitation is accepted.',
+              text: 'After choosing a project from the Realtime Collaboration button, the host can invite a user by entering their user ID in the collaboration settings. The invitation is delivered through the invitee’s in-app notification (bell) icon, and the invitee may accept or decline it. Project contents are not accessible before the invitation is accepted.',
             },
             {
               text: 'Members have editor permissions and can modify project contents and assets. The host can revoke pending invitations or remove members, and members may leave a project at any time. Only the host can delete a cloud project.',
@@ -497,7 +497,7 @@ export const TERMS_EN: TermsLocaleBundle = {
           ],
           bullets: [
             {
-              text: '[Accounts] User ID, email address, email verification history, one-way hashed password, plan and license status, IP address, User-Agent, PC name (app sign-in), session token hashes, and security audit logs.',
+              text: '[Accounts] User ID, nickname (optional), email address, email verification history, one-way hashed password, plan and license status, IP address, User-Agent, PC name (app sign-in), session token hashes, and security audit logs.',
               requires: 'accounts',
             },
             {
@@ -547,7 +547,7 @@ export const TERMS_EN: TermsLocaleBundle = {
               requires: 'cloudCollab',
             },
             {
-              text: 'Showing your user ID (nickname), online status, cursor position, and selected item to members of the same cloud project.',
+              text: 'Showing your user ID and nickname (if set), online status, cursor position, and selected item to members of the same cloud project.',
               requires: 'cloudCollab',
             },
             {

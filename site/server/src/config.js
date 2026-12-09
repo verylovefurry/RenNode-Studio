@@ -24,6 +24,9 @@ export function loadConfig(env = process.env) {
   const sessionSecret = env.SESSION_SECRET || '';
   const codeHmacSecret = env.CODE_HMAC_SECRET || sessionSecret;
   const adminApiKey = env.ADMIN_API_KEY || '';
+  // Operator account: permanent Cloud Team add-on and reserved nickname, applied on every boot.
+  const ownerUsername = (env.OWNER_USERNAME ?? 'dls1244').trim().toLowerCase();
+  const ownerNickname = (env.OWNER_NICKNAME ?? 'Minong').trim();
   const adminEmails = new Set(
     (env.ADMIN_EMAILS || '')
       .split(',')
@@ -63,6 +66,8 @@ export function loadConfig(env = process.env) {
     sessionSecret: sessionSecret || 'dev-only-session-secret-not-for-production-use',
     codeHmacSecret: codeHmacSecret || 'dev-only-code-secret-not-for-production-use',
     adminApiKey,
+    ownerUsername,
+    ownerNickname,
     adminEmails,
     brevo: {
       apiKey: brevoApiKey,

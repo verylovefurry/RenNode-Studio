@@ -41,4 +41,5 @@ class AccountDialog : public ModalDialog {
   std::wstring password2_;
   std::wstring curPassword_;
   std::wstring newPassword_;
+  std::wstring nickname_;
 };

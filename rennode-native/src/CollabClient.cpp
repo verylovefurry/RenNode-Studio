@@ -43,6 +43,7 @@ RemotePeer ParsePeer(const Json& j) {
   RemotePeer p;
   p.userId = static_cast<int64_t>(j["userId"].asNumber(0));
   p.username = j["username"].str();
+  p.nickname = j["nickname"].str();
   p.color = j["color"].str("#4EA8DE");
   p.tab = j["tab"].str("graph");
   p.scriptId = j["scriptId"].str();
@@ -297,6 +298,7 @@ CloudStatusInfo CollabFetchStatus(const std::wstring& baseUrl, const std::string
     cp.name = p["name"].str();
     cp.role = p["role"].str("editor");
     cp.ownerUsername = p["ownerUsername"].str();
+    cp.ownerNickname = p["ownerNickname"].str();
     cp.revision = static_cast<int64_t>(p["revision"].asNumber(1));
     cp.storageBytes = static_cast<int64_t>(p["storageBytes"].asNumber(0));
     cp.memberCount = static_cast<int>(p["memberCount"].asNumber(1));
@@ -353,6 +355,7 @@ CloudProjectDetail CollabFetchProject(const std::wstring& baseUrl, const std::st
   out.project.name = p["name"].str();
   out.project.role = p["role"].str("editor");
   out.project.ownerUsername = p["ownerUsername"].str();
+  out.project.ownerNickname = p["ownerNickname"].str();
   out.project.maxMembers = static_cast<int>(p["maxMembers"].asNumber(2));
   out.project.revision = static_cast<int64_t>(p["revision"].asNumber(1));
   out.project.storageBytes = static_cast<int64_t>(p["storageBytes"].asNumber(0));
@@ -361,6 +364,7 @@ CloudProjectDetail CollabFetchProject(const std::wstring& baseUrl, const std::st
     CloudMemberInfo cm;
     cm.userId = static_cast<int64_t>(m["userId"].asNumber(0));
     cm.username = m["username"].str();
+    cm.nickname = m["nickname"].str();
     cm.role = m["role"].str("editor");
     cm.online = m["online"].asBool(false);
     out.members.push_back(std::move(cm));
@@ -369,6 +373,7 @@ CloudProjectDetail CollabFetchProject(const std::wstring& baseUrl, const std::st
     CloudInvitationInfo ci;
     ci.id = static_cast<int64_t>(inv["id"].asNumber(0));
     ci.inviteeUsername = inv["inviteeUsername"].str();
+    ci.inviteeNickname = inv["inviteeNickname"].str();
     ci.status = inv["status"].str();
     ci.createdAt = inv["createdAt"].str();
     out.pendingInvitations.push_back(std::move(ci));

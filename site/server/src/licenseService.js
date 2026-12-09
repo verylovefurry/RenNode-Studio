@@ -57,6 +57,7 @@ export function buildUserProfile(user, activeLicense, cfg) {
   return {
     id: Number(user.id),
     username: user.username,
+    nickname: user.nickname || null,
     maskedEmail: maskEmail(user.email),
     role,
     planCode: user.plan_code,
@@ -88,7 +89,7 @@ export async function grantPlanToUser(
     await client.query('BEGIN');
 
     const userRes = await client.query(
-      'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at FROM users WHERE id = $1 FOR UPDATE',
+      'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname FROM users WHERE id = $1 FOR UPDATE',
       [userId],
     );
     const user = userRes.rows[0];
@@ -119,7 +120,7 @@ export async function grantPlanToUser(
         if (existingOrder.rows[0]) {
           await client.query('COMMIT');
           const refreshed = await pool.query(
-            'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at FROM users WHERE id = $1',
+            'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname FROM users WHERE id = $1',
             [userId],
           );
           return { user: refreshed.rows[0], license: existingOrder.rows[0], duplicateOrder: true };
@@ -157,7 +158,7 @@ export async function grantPlanToUser(
     }
 
     const updatedRes = await client.query(
-      'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at FROM users WHERE id = $1',
+      'SELECT id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname FROM users WHERE id = $1',
       [userId],
     );
     await client.query('COMMIT');

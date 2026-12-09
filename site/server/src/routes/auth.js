@@ -54,6 +54,15 @@ const ResetPasswordSchema = z.object({
   code: z.string().trim().regex(CODE_RE, '6자리 인증번호를 입력해 주세요.'),
 });
 
+// Display nickname: 1-20 characters (code points), no control/format characters, no surrounding spaces.
+const NicknameSchema = z.object({
+  nickname: z
+    .string()
+    .transform((v) => v.trim().replace(/\s+/g, ' '))
+    .refine((v) => [...v].length <= 20, '닉네임은 최대 20자까지 입력할 수 있습니다.')
+    .refine((v) => !/[\p{C}]/u.test(v), '닉네임에 사용할 수 없는 문자가 포함되어 있습니다.'),
+});
+
 const ChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, '현재 비밀번호를 입력해 주세요.').max(128),
   newPassword: z.string().min(8, '새 비밀번호는 8자 이상이어야 합니다.').max(128, '새 비밀번호는 128자 이하여야 합니다.'),
@@ -244,7 +253,7 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       const ins = await pool.query(
         `INSERT INTO users (username, email, password_hash, email_verified, role, plan_code, last_login_at)
          VALUES ($1, $2, $3, TRUE, $4, 'free', NOW())
-         RETURNING id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at`,
+         RETURNING id, username, email, role, plan_code, cloud_addon, plan_purchased_at, must_change_password, created_at, nickname`,
         [data.username, data.email, passwordHash, role],
       );
       const user = ins.rows[0];
@@ -280,7 +289,7 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       const idLower = data.identifier.toLowerCase();
       const result = await pool.query(
         `SELECT id, username, email, password_hash, role, plan_code, cloud_addon,
-                plan_purchased_at, must_change_password, created_at
+                plan_purchased_at, must_change_password, created_at, nickname
            FROM users
           WHERE LOWER(username) = $1 OR LOWER(email) = $1
           LIMIT 1`,
@@ -453,6 +462,31 @@ export function createAuthRouter({ pool, cfg, mailer, disableRateLimit = false }
       await writeAudit(pool, { userId: req.user.id, event: 'password_change', ip: getClientIp(req) });
 
       return res.json({ ok: true, message: '비밀번호가 변경되었습니다.' });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // 7-1. 닉네임 설정/변경 (중복 불가, 최대 20자, 빈 값이면 해제)
+  router.post('/nickname', requireAuth, async (req, res, next) => {
+    try {
+      const parsed = NicknameSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.issues[0]?.message || '닉네임 형식이 올바르지 않습니다.', code: 'VALIDATION_ERROR' });
+      }
+      const nickname = parsed.data.nickname || null;
+      try {
+        await pool.query('UPDATE users SET nickname = $2, updated_at = NOW() WHERE id = $1', [req.user.id, nickname]);
+      } catch (err) {
+        if (err?.code === '23505') {
+          return res.status(409).json({ error: '이미 사용 중인 닉네임입니다.', code: 'NICKNAME_EXISTS' });
+        }
+        throw err;
+      }
+      await writeAudit(pool, { userId: req.user.id, event: 'nickname_change', ip: getClientIp(req), detail: { nickname } });
+      const activeLicense = await getUserActiveLicense(pool, req.user.id);
+      const profile = buildUserProfile({ ...req.user, nickname }, activeLicense, cfg);
+      return res.json({ ok: true, user: profile, message: nickname ? '닉네임이 변경되었습니다.' : '닉네임을 해제했습니다.' });
     } catch (err) {
       return next(err);
     }

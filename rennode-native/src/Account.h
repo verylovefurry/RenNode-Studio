@@ -22,6 +22,7 @@ struct AccountState {
   bool loggedIn = false;
   int64_t userId = 0;
   std::string username;
+  std::string nickname;  // display name, unique, up to 20 characters (empty = not set)
   std::string maskedEmail;
   std::string role = "user";
   std::string planCode = "free";  // "free" | "pro" | "creator"
@@ -84,4 +85,6 @@ AccountApiResult AccountResetPassword(const std::wstring& baseUrl, const std::st
                                       const std::string& email, const std::string& code);
 AccountApiResult AccountChangePassword(const std::wstring& baseUrl, const std::string& token,
                                        const std::string& currentPassword, const std::string& newPassword);
+// Sets or clears (empty) the display nickname. On success `state` holds the refreshed profile.
+AccountApiResult AccountSetNickname(const std::wstring& baseUrl, const std::string& token, const std::string& nickname);
 AccountApiResult AccountFetchMe(const std::wstring& baseUrl, const std::string& token);

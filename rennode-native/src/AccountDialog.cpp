@@ -78,6 +78,7 @@ void AccountDialog::show() {
   password2_.clear();
   curPassword_.clear();
   newPassword_.clear();
+  nickname_ = (h_.account && h_.account->loggedIn) ? Widen(h_.account->nickname) : L"";
   view_ = (h_.account && h_.account->loggedIn) ? View::Account : View::Login;
   ModalDialog::show();
 }
@@ -333,7 +334,7 @@ void AccountDialog::paintBody() {
 
   // Profile & Plan summary card
   {
-    RectF cardBox = take(118);
+    RectF cardBox = take(144);
     gap(14);
     g.fillRound(cardBox, theme::radiusCard, theme::paper);
     g.strokeRound({cardBox.x + 0.5f, cardBox.y + 0.5f, cardBox.w - 1, cardBox.h - 1}, theme::radiusCard, theme::rule);
@@ -343,17 +344,22 @@ void AccountDialog::paintBody() {
     g.text(tx("아이디"), {tx0, cardBox.y + 12, 86, 20}, {12.5f}, theme::muted);
     g.text(Widen(acc.username), {tx0 + 88, cardBox.y + 12, tw - 88, 20}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, true}, theme::ink);
 
-    g.text(tx("이메일"), {tx0, cardBox.y + 38, 86, 20}, {12.5f}, theme::muted);
-    g.text(Widen(acc.maskedEmail), {tx0 + 88, cardBox.y + 38, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::ink2);
+    g.text(tx("닉네임"), {tx0, cardBox.y + 38, 86, 20}, {12.5f}, theme::muted);
+    g.text(acc.nickname.empty() ? tx("설정 안 됨") : Widen(acc.nickname), {tx0 + 88, cardBox.y + 38, tw - 88, 20},
+           {13.0f, acc.nickname.empty() ? DWRITE_FONT_WEIGHT_NORMAL : DWRITE_FONT_WEIGHT_SEMI_BOLD},
+           acc.nickname.empty() ? theme::muted : theme::ink);
 
-    g.text(tx("플랜"), {tx0, cardBox.y + 64, 86, 20}, {12.5f}, theme::muted);
+    g.text(tx("이메일"), {tx0, cardBox.y + 64, 86, 20}, {12.5f}, theme::muted);
+    g.text(Widen(acc.maskedEmail), {tx0 + 88, cardBox.y + 64, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_NORMAL, true}, theme::ink2);
+
+    g.text(tx("플랜"), {tx0, cardBox.y + 90, 86, 20}, {12.5f}, theme::muted);
     uint32_t planColor = acc.hasPaidLicense() ? theme::accent : theme::ink;
-    g.text(PlanDisplayW(acc.planCode), {tx0 + 88, cardBox.y + 64, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, planColor);
+    g.text(PlanDisplayW(acc.planCode), {tx0 + 88, cardBox.y + 90, tw - 88, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, planColor);
 
     std::wstring wmText = acc.hasPaidLicense()
                               ? tx("라이선스 서명 검증됨 · 게임 내보내기 시 Free 워터마크 자동 해제")
                               : tx("Free 플랜 · 게임 내보내기 시 타이틀 워터마크 포함");
-    g.text(wmText, {tx0, cardBox.y + 90, tw, 18}, {12.0f}, acc.hasPaidLicense() ? theme::accent : theme::muted);
+    g.text(wmText, {tx0, cardBox.y + 116, tw, 18}, {12.0f}, acc.hasPaidLicense() ? theme::accent : theme::muted);
   }
 
   // Unique License Key box
@@ -376,6 +382,34 @@ void AccountDialog::paintBody() {
     } else {
       g.text(tx("아직 부여된 유료 라이선스가 없습니다."), {licBox.x + 14, licBox.y + 32, licBox.w - 28, 22}, {12.5f}, theme::muted);
     }
+  }
+
+  // Nickname section (unique, up to 20 characters; saving an empty value clears it)
+  {
+    auto ncols = fieldRow({tx("닉네임 (최대 20자, 중복 불가)")}, kInputH);
+    RectF nickBox{ncols[0].x, ncols[0].y, ncols[0].w - 112, ncols[0].h};
+    RectF nickBtn{ncols[0].right() - 104, ncols[0].y, 104, ncols[0].h};
+    textInput("acc:nickname", nickBox, nickname_, [this](const std::wstring& s) { nickname_ = s.size() > 40 ? s.substr(0, 40) : s; },
+              false, nullptr, L"Minong");
+    button(nickBtn, tx("닉네임 저장"), Btn::Ghost, !busy_, [this] {
+      std::wstring trimmed = nickname_;
+      while (!trimmed.empty() && iswspace(trimmed.back())) trimmed.pop_back();
+      while (!trimmed.empty() && iswspace(trimmed.front())) trimmed.erase(trimmed.begin());
+      size_t codePoints = 0;
+      for (wchar_t c : trimmed)
+        if (c < 0xDC00 || c > 0xDFFF) ++codePoints;  // a surrogate pair counts as one character, like the server
+      if (codePoints > 20) {
+        setStatus(tx("닉네임은 최대 20자까지 입력할 수 있습니다."), true);
+        return;
+      }
+      std::string tok = h_.account ? h_.account->token : "";
+      std::string nick = Narrow(trimmed);
+      runAsync([tok, nick](const std::wstring& base) { return AccountSetNickname(base, tok, nick); },
+               [this](const AccountApiResult& res) {
+                 if (res.ok && h_.account) nickname_ = Widen(h_.account->nickname);
+               });
+    }, Glyph::User, false, 12.5f);
+    gap(14);
   }
 
   // Password change section

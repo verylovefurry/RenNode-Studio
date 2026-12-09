@@ -53,16 +53,17 @@ function createCollabMockPool() {
             plan_purchased_at: u.plan_purchased_at,
             must_change_password: u.must_change_password,
             created_at: u.created_at,
+            nickname: u.nickname || null,
           },
         ],
       };
     }
 
-    if (q.startsWith('SELECT u.id, u.username FROM sessions s JOIN users u')) {
+    if (q.startsWith('SELECT u.id, u.username, u.nickname FROM sessions s JOIN users u')) {
       const s = sessions.find((x) => x.token_hash === params[0] && x.expires_at.getTime() > Date.now());
       if (!s) return { rows: [] };
       const u = users.find((x) => x.id === s.user_id);
-      return { rows: u ? [{ id: u.id, username: u.username }] : [] };
+      return { rows: u ? [{ id: u.id, username: u.username, nickname: u.nickname || null }] : [] };
     }
 
     if (q.startsWith('SELECT id FROM users WHERE LOWER(username) = LOWER($1)')) {
@@ -72,13 +73,25 @@ function createCollabMockPool() {
 
     if (q.startsWith('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)')) {
       const u = users.find((x) => x.username.toLowerCase() === params[0].toLowerCase());
-      return { rows: u ? [{ id: u.id, username: u.username }] : [] };
+      return { rows: u ? [{ id: u.id, username: u.username, nickname: u.nickname || null }] : [] };
     }
 
-    if (q.startsWith('UPDATE users SET cloud_addon = $2')) {
+    if (q.startsWith('UPDATE users SET nickname = $2')) {
+      const nick = params[1];
+      if (nick && users.some((x) => x.id !== Number(params[0]) && (x.nickname || '').toLowerCase() === nick.toLowerCase())) {
+        const err = new Error('duplicate key value violates unique constraint "idx_users_nickname_lower"');
+        err.code = '23505';
+        throw err;
+      }
+      const u = users.find((x) => x.id === Number(params[0]));
+      if (u) u.nickname = nick;
+      return { rows: [], rowCount: u ? 1 : 0 };
+    }
+
+    if (q.startsWith('UPDATE users SET cloud_addon = CASE WHEN LOWER(username) = $3')) {
       const u = users.find((x) => x.id === Number(params[0]));
       if (!u) return { rows: [] };
-      u.cloud_addon = params[1];
+      u.cloud_addon = u.username.toLowerCase() === params[2] ? 'cloud_team' : params[1];
       return { rows: [{ ...u }] };
     }
 
@@ -190,7 +203,7 @@ function createCollabMockPool() {
       return { rows };
     }
 
-    if (q.startsWith('SELECT pi.id, pi.invitee_user_id, u.username AS invitee_username, pi.status')) {
+    if (q.startsWith('SELECT pi.id, pi.invitee_user_id, u.username AS invitee_username, u.nickname AS invitee_nickname, pi.status')) {
       const rows = invitations
         .filter((i) => i.project_id === params[0] && i.status === 'pending')
         .map((i) => {
@@ -566,6 +579,20 @@ describe('Cloud Collaboration & Team Invitation Suite', () => {
       const helloF = await wsFree.nextMsg((m) => m.type === 'hello');
       assert.equal(helloH.username, 'host_creator');
       assert.equal(helloF.username, 'free_helper');
+
+      // 4-1. Nicknames: unique (case-insensitive), at most 20 characters, shown in WebSocket hello
+      const nickOk = await api('POST', '/api/auth/nickname', host.token, { nickname: '  Host  Maker ' });
+      assert.equal(nickOk.status, 200);
+      assert.equal(nickOk.json.user.nickname, 'Host Maker');
+      const nickDup = await api('POST', '/api/auth/nickname', teammate.token, { nickname: 'host maker' });
+      assert.equal(nickDup.status, 409);
+      assert.equal(nickDup.json.code, 'NICKNAME_EXISTS');
+      const nickLong = await api('POST', '/api/auth/nickname', teammate.token, { nickname: '가'.repeat(21) });
+      assert.equal(nickLong.status, 400);
+      const nick20 = await api('POST', '/api/auth/nickname', teammate.token, { nickname: '가'.repeat(20) });
+      assert.equal(nick20.status, 200);
+      const meHost = await api('GET', '/api/auth/me', host.token);
+      assert.equal(meHost.json.user.nickname, 'Host Maker');
 
       // 5. Host invites Free-plan teammate by username -> real-time notification arrives on wsFree!
       const invRes = await api('POST', '/api/collab/projects/proj_cloud_1/invitations', host.token, {

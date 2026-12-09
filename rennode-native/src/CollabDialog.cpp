@@ -40,6 +40,119 @@ std::wstring CloudPlanLabelW(const CloudStatusInfo& st) {
 }  // namespace
 
 // ---------------------------------------------------------------------------------------------------
+// CollabProjectPickerDialog
+
+void CollabProjectPickerDialog::open(std::vector<LocalEntry> locals) {
+  locals_ = std::move(locals);
+  // Current project first, then cloud-linked ones, keeping the recent-first order otherwise.
+  std::stable_sort(locals_.begin(), locals_.end(), [](const LocalEntry& a, const LocalEntry& b) {
+    if (a.isCurrent != b.isCurrent) return a.isCurrent;
+    return a.cloudLinked && !b.cloudLinked;
+  });
+  cloudOnly_.clear();
+  cloudLoaded_ = false;
+  cloudError_.clear();
+  ModalDialog::show();
+  fetchCloudProjects();
+}
+
+bool CollabProjectPickerDialog::key(UINT vk) {
+  if (!open_) return false;
+  if (vk == VK_ESCAPE) {
+    close();
+    return true;
+  }
+  return ModalDialog::key(vk);
+}
+
+void CollabProjectPickerDialog::fetchCloudProjects() {
+  if (!h_.paths || !h_.account || !h_.account->loggedIn || h_.account->token.empty()) {
+    cloudLoaded_ = true;
+    return;
+  }
+  busy_ = true;
+  std::wstring baseUrl = ResolveApiBaseUrl(*h_.paths);
+  std::string token = h_.account->token;
+  AppPaths paths = *h_.paths;
+  RunInBackground(h_.window, [this, baseUrl, token, paths]() -> std::function<void()> {
+    CloudStatusInfo st = CollabFetchStatus(baseUrl, token);
+    std::vector<CloudProjectInfo> missing;
+    if (st.ok)
+      for (const CloudProjectInfo& cp : st.projects)
+        if (FindLocalProjectByCloudId(paths, cp.id).empty()) missing.push_back(cp);
+    return [this, ok = st.ok, err = st.error, missing = std::move(missing)]() mutable {
+      busy_ = false;
+      cloudLoaded_ = true;
+      cloudOnly_ = std::move(missing);
+      cloudError_ = ok ? L"" : err;
+      if (invalidate_) invalidate_();
+    };
+  });
+}
+
+void CollabProjectPickerDialog::paintBody() {
+  Gfx& g = *gfx_;
+
+  g.text(tx("이 PC의 프로젝트 ({0})", {std::to_wstring(locals_.size())}), take(20), {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+  gap(6);
+  if (locals_.empty()) {
+    note(tx("아직 프로젝트가 없습니다. 새 프로젝트를 만든 뒤 협업을 시작하세요."), theme::paper2, theme::muted, theme::rule);
+  }
+  for (const LocalEntry& e : locals_) {
+    RectF r = take(52);
+    bool hover = r.contains(mouseX_, mouseY_);
+    g.fillRound(r, theme::radiusInner, hover ? theme::paper3 : theme::paper2);
+    g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner,
+                  e.cloudLinked ? theme::accent : (hover ? theme::ruleStrong : theme::rule));
+    DrawGlyph(g, e.cloudLinked ? Glyph::Sparkles : Glyph::Folder, r.x + 22, r.y + 26, 15,
+              e.cloudLinked ? theme::accent : theme::ink2);
+    g.text(e.name, {r.x + 40, r.y + 7, r.w - 150, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+    std::wstring sub = e.cloudLinked ? tx("클라우드 연결됨 · 바로 실시간 협업") : tx("로컬 전용 · 클라우드에 올려 협업 시작");
+    if (e.isCurrent) sub = tx("현재 열린 프로젝트") + L" · " + sub;
+    g.text(sub, {r.x + 40, r.y + 27, r.w - 150, 18}, {11.5f}, e.cloudLinked ? theme::accent : theme::muted);
+    int idx = e.index;
+    button({r.right() - 96, r.y + 10, 86, 32}, tx("선택"), e.cloudLinked ? Btn::Primary : Btn::Ghost, !busy_, [this, idx] {
+      close();
+      if (onPickLocal) onPickLocal(idx);
+    }, Glyph::Check, false, 12.5f);
+    gap(6);
+  }
+
+  gap(10);
+  g.text(tx("참여 중인 클라우드 프로젝트"), take(20), {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+  gap(6);
+  if (!cloudLoaded_) {
+    note(tx("클라우드 프로젝트 목록을 불러오는 중입니다..."), theme::paper2, theme::muted, theme::rule);
+    return;
+  }
+  if (!cloudError_.empty()) {
+    note(cloudError_, 0x22E06C75, theme::rose);
+    return;
+  }
+  if (cloudOnly_.empty()) {
+    note(tx("이 PC에 없는 클라우드 프로젝트가 없습니다. 팀원의 초대를 수락하면 여기에 표시됩니다."), theme::paper2, theme::muted, theme::rule);
+    return;
+  }
+  for (const CloudProjectInfo& cp : cloudOnly_) {
+    RectF r = take(52);
+    g.fillRound(r, theme::radiusInner, theme::paper2);
+    g.strokeRound({r.x + 0.5f, r.y + 0.5f, r.w - 1, r.h - 1}, theme::radiusInner, theme::rule);
+    DrawGlyph(g, Glyph::Download, r.x + 22, r.y + 26, 15, theme::ink2);
+    g.text(Widen(cp.name), {r.x + 40, r.y + 7, r.w - 150, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
+    g.text(tx("방장: {0} · 멤버 {1}명 · 접속 {2}명",
+              {Widen(cp.ownerNickname.empty() ? cp.ownerUsername : cp.ownerNickname), std::to_wstring(cp.memberCount),
+               std::to_wstring(cp.onlineCount)}),
+           {r.x + 40, r.y + 27, r.w - 150, 18}, {11.5f}, theme::muted);
+    std::string pid = cp.id, role = cp.role;
+    button({r.right() - 96, r.y + 10, 86, 32}, tx("가져오기"), Btn::Primary, !busy_, [this, pid, role] {
+      close();
+      if (onPickCloud) onPickCloud(pid, role);
+    }, Glyph::Download, false, 12.5f);
+    gap(6);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
 // NotificationDialog
 
 void NotificationDialog::show() {
@@ -401,7 +514,7 @@ void CollabDialog::paintBody() {
     RectF card = take(68);
     g.fillRound(card, theme::radiusInner, theme::paper2);
     g.strokeRound({card.x + 0.5f, card.y + 0.5f, card.w - 1, card.h - 1}, theme::radiusInner, theme::rule);
-    g.text(Widen(h_.account->username) + L" · " + CloudPlanLabelW(statusInfo_),
+    g.text(Widen(h_.account->nickname.empty() ? h_.account->username : h_.account->nickname) + L" · " + CloudPlanLabelW(statusInfo_),
            {card.x + 14, card.y + 11, card.w - 120, 20}, {13.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
 
     std::wstring wsLbl = wsConnected_ ? tx("실시간 연결됨") : tx("연결 대기 중");
@@ -505,7 +618,7 @@ void CollabDialog::paintBody() {
           g.fillRound(mr, 6, theme::paper2);
           uint32_t dotCol = m.online ? 0xFF68B684 : theme::ruleStrong;
           g.fillRound({mr.x + 12, mr.y + 14, 8, 8}, 4, dotCol);
-          std::wstring lbl = Widen(m.username) + L"  ·  " + (m.role == "owner" ? tx("방장") : tx("팀원")) +
+          std::wstring lbl = (m.nickname.empty() ? Widen(m.username) : Widen(m.nickname) + L" (" + Widen(m.username) + L")") + L"  ·  " + (m.role == "owner" ? tx("방장") : tx("팀원")) +
                              (m.online ? (L" (" + tx("접속 중") + L")") : L"");
           g.text(lbl, {mr.x + 28, mr.y, mr.w - 110, mr.h}, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}, theme::ink);
           bool canKick = isOwner && m.role != "owner";
@@ -520,7 +633,7 @@ void CollabDialog::paintBody() {
         for (const CloudInvitationInfo& inv : detail_.pendingInvitations) {
           RectF ir = take(34);
           g.fillRound(ir, 6, theme::paper2);
-          g.text(Widen(inv.inviteeUsername) + L"  ·  " + tx("초대 수락 대기 중"),
+          g.text((inv.inviteeNickname.empty() ? Widen(inv.inviteeUsername) : Widen(inv.inviteeNickname) + L" (" + Widen(inv.inviteeUsername) + L")") + L"  ·  " + tx("초대 수락 대기 중"),
                  {ir.x + 12, ir.y, ir.w - 96, ir.h}, {12.0f}, theme::muted);
           int64_t iid = inv.id;
           button({ir.right() - 78, ir.y + 3, 70, 28}, tx("취소"), Btn::Ghost, false,
@@ -548,7 +661,7 @@ void CollabDialog::paintBody() {
     g.strokeRound({pr.x + 0.5f, pr.y + 0.5f, pr.w - 1, pr.h - 1}, theme::radiusInner, isCurrent ? theme::accent : theme::rule);
     g.text(Widen(cp.name), {pr.x + 12, pr.y + 7, pr.w - 104, 20}, {13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::ink);
     g.text(tx("방장: {0} · 멤버 {1}명 · 접속 {2}명",
-              {Widen(cp.ownerUsername), std::to_wstring(cp.memberCount), std::to_wstring(cp.onlineCount)}),
+              {Widen(cp.ownerNickname.empty() ? cp.ownerUsername : cp.ownerNickname), std::to_wstring(cp.memberCount), std::to_wstring(cp.onlineCount)}),
            {pr.x + 12, pr.y + 27, pr.w - 104, 18}, {11.5f}, theme::muted);
     if (!isCurrent) {
       std::string pid = cp.id;

@@ -748,7 +748,7 @@
               기본 무료, 유료 플랜은 1회 결제 영구 적용
             </h2>
             <p class="lead section-head__lead" data-i18n="pricingLead">
-              코어 에디터는 무료이며 유료 에디션은 1회 결제로 영구 적용됩니다. 추후 팀 협업용 선택형 클라우드 구독 서비스가 추가될 예정입니다.
+              코어 에디터는 무료이며 유료 에디션은 1회 결제로 영구 적용됩니다. Pro 이상 에디션에서는 선택형 클라우드 구독으로 실시간 팀 협업을 사용할 수 있습니다.
             </p>
             <p class="pricing-notice" data-i18n="pricingNotice">
               현재 프로토타입 단계에서는 결제를 받지 않습니다. 무료 버전은 비상업 전용(타이틀 워터마크 삽입)이며, 상업 이용은 유료 플랜에서 지원됩니다.
@@ -777,7 +777,7 @@
                 </li>
                 <li>
                   <span data-i18n="tierFreeItem4">타이틀 화면 워터마크 삽입 및 상업 이용 불가</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
                 </li>
               </ul>
               <div class="tier-plate__foot">
@@ -805,15 +805,15 @@
                 </li>
                 <li>
                   <span data-i18n="tierProItem2">워터마크 완전 제거 및 상업 이용 가능</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
                 </li>
                 <li>
                   <span data-i18n="tierProItem3">자체 아카이브 스트림 암호화 (On/Off)</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
                 </li>
                 <li>
-                  <span data-i18n="tierProItem4">추후 클라우드, 실시간 팀 협업 구독 자격</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span data-i18n="tierProItem4">실시간 팀 협업 (클라우드 구독 시 팀 생성·초대)</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
                 </li>
               </ul>
               <div class="tier-plate__foot">
@@ -838,19 +838,19 @@
               <ul class="tier-list">
                 <li>
                   <span data-i18n="tierCreatorItem1">Pro 전체 기능 포함 (워터마크 제거, 상업 이용 가능)</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span>
                 </li>
                 <li>
                   <span data-i18n="tierCreatorItem2">다국어 로컬라이징 매니저 (.csv/.xlsx)</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
                 </li>
                 <li>
                   <span data-i18n="tierCreatorItem3">원클릭 멀티 빌드 및 체험판/DLC 패키저</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
                 </li>
                 <li>
                   <span data-i18n="tierCreatorItem4">Steam SDK 도전과제 및 V2.0 로컬 AI 조수</span>
-                  <span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span>
+                  <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
                 </li>
               </ul>
               <div class="tier-plate__foot">
@@ -870,10 +870,10 @@
           <div class="cloud-addon">
             <div class="cloud-addon__head">
               <h3 data-i18n="cloudSubHeading">
-                추후 추가 예정: 선택형 클라우드 구독 서비스 (Pro / Creator 전용)
+                선택형 클라우드 구독 서비스 (Pro / Creator 전용)
               </h3>
               <p data-i18n="cloudSubLead">
-                에디터 영구 라이선스와 별개로, 팀 협업과 클라우드 서버 빌드가 필요한 사용자만 선택해 구독하는 월간 애드온으로 제공될 예정입니다.
+                에디터 영구 라이선스와 별개로, 팀 협업이 필요한 방장만 선택해 구독하는 월간 애드온입니다. 클라우드 저장과 실시간 협업은 v1.1부터 제공되며, 초대받은 팀원은 무료 플랜으로도 참여할 수 있습니다. 클라우드 빌드와 결제는 준비 중입니다.
               </p>
             </div>
 
@@ -881,7 +881,7 @@
               class="table-wrap"
               tabindex="0"
               role="region"
-              aria-label="추후 추가 예정인 클라우드 구독 플랜 표"
+              aria-label="클라우드 구독 플랜 표"
               data-i18n-aria="cloudTableWrapAria"
             >
               <table class="cloud-table">
@@ -901,16 +901,16 @@
                     <td class="num" data-i18n="cloudBasicPrice">월 ₩5,900 ($4.99)</td>
                     <td class="num" data-i18n="cloudBasicStorage">20 GB</td>
                     <td data-i18n="cloudBasicSeats">최대 2명</td>
-                    <td data-i18n="cloudBasicBuild">월 20회 (로컬 무제한)</td>
-                    <td><span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span></td>
+                    <td data-i18n="cloudBasicBuild">월 20회 예정 (로컬 무제한)</td>
+                    <td><span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span></td>
                   </tr>
                   <tr>
                     <td class="cloud-table__name">Cloud Team</td>
                     <td class="num" data-i18n="cloudTeamPrice">월 ₩12,900 ($9.99)</td>
                     <td class="num" data-i18n="cloudTeamStorage">60 GB</td>
                     <td data-i18n="cloudTeamSeats">최대 5명 (방장 1명 구독)</td>
-                    <td data-i18n="cloudTeamBuild">월 60회 (로컬 무제한)</td>
-                    <td><span class="stamp stamp--wip" data-i18n="statusInProgress">구현 중</span></td>
+                    <td data-i18n="cloudTeamBuild">월 60회 예정 (로컬 무제한)</td>
+                    <td><span class="stamp stamp--done" data-i18n="statusDone">구현 완료</span></td>
                   </tr>
                 </tbody>
               </table>

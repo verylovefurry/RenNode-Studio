@@ -109,17 +109,19 @@ class MainWindow {
   UpdateDialog updateDlg_;
   SearchDialog searchDlg_;
   CollabDialog collabDlg_;
+  CollabProjectPickerDialog collabPicker_;
   NotificationDialog notifDlg_;
   ModalDialog* modal() {
     for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&searchDlg_),
                            static_cast<ModalDialog*>(&fontPicker_), static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_),
                            static_cast<ModalDialog*>(&exportDlg_), static_cast<ModalDialog*>(&settingsDlg_), static_cast<ModalDialog*>(&accountDlg_),
-                           static_cast<ModalDialog*>(&collabDlg_), static_cast<ModalDialog*>(&notifDlg_)})
+                           static_cast<ModalDialog*>(&collabDlg_), static_cast<ModalDialog*>(&collabPicker_), static_cast<ModalDialog*>(&notifDlg_)})
       if (m->isOpen()) return m;
     return nullptr;
   }
   void syncAccountAsync();
   void refreshCollabConnection();
+  void openCollabProjectPicker();  // realtime-collab button: choose the project, then the collab dialog
   void handleCollabWsEvents();
   void syncCloudProjectAsync(const std::string& cloudProjectId, const std::string& role, bool openAfter);
   void uploadCurrentProjectToCloud();
@@ -150,6 +152,8 @@ class MainWindow {
   RectF hoverTipAnchor_;
   bool hdrCompactBrand_ = false;
   bool hdrIconSave_ = false;
+  bool hdrIconCollab_ = false;  // realtime-collab button shows only its icon when the title bar is narrow
+  bool showCollab_ = false;     // realtime-collab button exists only with a verified Pro/Creator license
   bool hdrIconExport_ = false;
   bool hdrIconTabs_ = false;
 

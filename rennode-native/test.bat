@@ -57,9 +57,9 @@ echo == Plugin Manifest, Nodes and GUI Layers
 build\tests\plugin_manifest_test.exe || set FAILED=1
 echo == GitHub Auto-Updater
 build\tests\updater_test.exe || set FAILED=1
-echo == Account, ECDSA License & Watermark Gating
+echo == Account, ECDSA License ^& Watermark Gating
 build\tests\account_test.exe || set FAILED=1
-echo == Cloud Collaboration & Entity Merge
+echo == Cloud Collaboration ^& Entity Merge
 build\tests\collab_test.exe || set FAILED=1
 rem The import golden (tests\golden\gen_import.mts) was made from the reference SDK next to this folder.
 set "SDK="

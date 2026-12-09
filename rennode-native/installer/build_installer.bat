@@ -1,6 +1,6 @@
 @echo off
 rem Builds RenNode Studio (native), builds the native Win32 Uninstall.exe and
-rem RenNodeStudio-Setup-1.1.0.exe (zero external installer tools required),
+rem RenNodeStudio-Setup-1.1.1.exe (zero external installer tools required),
 rem and Authenticode-signs all binaries when a certificate is configured.
 rem
 rem Code signing environment variables (optional):
@@ -71,21 +71,21 @@ del /f /q build\installer_payload.zip 2>nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path 'build\inst_stage').Path, (Join-Path (Resolve-Path 'build').Path 'installer_payload.zip'), [System.IO.Compression.CompressionLevel]::Optimal, $false)"
 if errorlevel 1 exit /b 1
 
-echo [4/5] Building native RenNodeStudio-Setup-1.1.0.exe...
+echo [4/5] Building native RenNodeStudio-Setup-1.1.1.exe...
 rc /nologo /d EMBED_PAYLOAD /fo build\installer.res installer\installer.rc
 if errorlevel 1 exit /b 1
 cl /nologo /std:c++20 /utf-8 /EHsc /W4 /permissive- /O2 /DNDEBUG ^
   /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN ^
-  /Fobuild\ /Fdbuild\ /Fedist\RenNodeStudio-Setup-1.1.0.exe installer\Installer.cpp src\Gfx.cpp src\Icons.cpp src\Zip.cpp src\Utf.cpp build\installer.res ^
+  /Fobuild\ /Fdbuild\ /Fedist\RenNodeStudio-Setup-1.1.1.exe installer\Installer.cpp src\Gfx.cpp src\Icons.cpp src\Zip.cpp src\Utf.cpp build\installer.res ^
   /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED /MANIFESTINPUT:installer\installer.manifest ^
   d2d1.lib dwrite.lib windowscodecs.lib dwmapi.lib user32.lib gdi32.lib shell32.lib ole32.lib advapi32.lib uuid.lib
 if errorlevel 1 exit /b 1
 
 echo [5/5] Signing installer...
-call :sign_file "dist\RenNodeStudio-Setup-1.1.0.exe"
+call :sign_file "dist\RenNodeStudio-Setup-1.1.1.exe"
 if errorlevel 1 exit /b 1
 
-echo [done] dist\RenNodeStudio-Setup-1.1.0.exe
+echo [done] dist\RenNodeStudio-Setup-1.1.1.exe
 exit /b 0
 
 :sign_file

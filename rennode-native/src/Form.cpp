@@ -123,6 +123,29 @@ void Form::textInput(const std::string& k, const RectF& box, const std::wstring&
   fields_.push_back({spec, clip_});
 }
 
+void Form::passwordInput(const std::string& k, const RectF& box, const std::wstring& value, std::function<void(const std::wstring&)> onChange,
+                         const std::wstring& placeholder) {
+  bool editing = editor_->active() && editor_->key() == k;
+  bool hover = box.contains(mouseX_, mouseY_);
+  drawFrame(box, editing, hover);
+  if (!editing) {
+    TextStyle st{14.0f, DWRITE_FONT_WEIGHT_NORMAL, false};
+    if (value.empty() && !placeholder.empty()) {
+      gfx_->text(placeholder, {box.x + 10, box.y, box.w - 20, box.h}, st, theme::faint);
+    } else {
+      std::wstring masked(value.size(), L'•');
+      gfx_->text(masked, {box.x + 10, box.y, box.w - 20, box.h}, st, theme::ink);
+    }
+  }
+  TextEditor::Spec spec;
+  spec.key = k;
+  spec.box = box;
+  spec.text = value;
+  spec.password = true;
+  spec.onChange = std::move(onChange);
+  fields_.push_back({spec, clip_});
+}
+
 void Form::textArea(const std::string& k, const RectF& box, const std::wstring& value, std::function<void(const std::wstring&)> onChange, bool mono, bool code,
                          float fontSize, float lineHeight, const std::wstring& placeholder) {
   bool editing = editor_->active() && editor_->key() == k;

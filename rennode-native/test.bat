@@ -24,6 +24,8 @@ cl %CL_OPTS% /Febuild\tests\doctor_fonts_test.exe tests\doctor_fonts_test.cpp sr
 cl %CL_OPTS% /Febuild\tests\watermark_test.exe tests\watermark_test.cpp src\Watermark.cpp src\Exporter.cpp src\SystemMessages.cpp src\Sdk.cpp src\App.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\Zip.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib bcrypt.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\plugin_manifest_test.exe tests\plugin_manifest_test.cpp src\PluginManifest.cpp src\GuiModel.cpp src\NodeDefaults.cpp src\RenpyCompiler.cpp src\Project.cpp src\ProjectDefaults.cpp src\App.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
 cl %CL_OPTS% /Febuild\tests\updater_test.exe tests\updater_test.cpp src\Updater.cpp src\Net.cpp src\Sdk.cpp src\App.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
+cl %CL_OPTS% /Febuild\tests\account_test.exe tests\account_test.cpp src\Account.cpp src\Net.cpp src\Exporter.cpp src\SystemMessages.cpp src\Watermark.cpp src\Sdk.cpp src\App.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\Zip.cpp src\Js.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib crypt32.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
+cl %CL_OPTS% /Febuild\tests\collab_test.exe tests\collab_test.cpp src\CollabClient.cpp src\Account.cpp src\Net.cpp src\Sdk.cpp src\App.cpp src\Json.cpp src\Utf.cpp winhttp.lib bcrypt.lib crypt32.lib shell32.lib ole32.lib user32.lib advapi32.lib || exit /b 1
 rem install_run: real SDK install into a folder (network, ~180 MB; run by hand)
 cl %CL_OPTS% /Febuild\tests\install_run.exe tests\install_run.cpp src\SdkInstaller.cpp src\Net.cpp src\Zip.cpp src\Exporter.cpp src\SystemMessages.cpp src\Watermark.cpp src\Sdk.cpp src\Project.cpp src\App.cpp src\RenpyCompiler.cpp src\PluginManifest.cpp src\ProjectDefaults.cpp src\Js.cpp src\Json.cpp src\Utf.cpp shell32.lib ole32.lib user32.lib advapi32.lib winhttp.lib bcrypt.lib || exit /b 1
 rem export_run: native exporter, compared with the TypeScript one by tests\golden\export_run.mts + export_compare.mjs
@@ -55,6 +57,10 @@ echo == Plugin Manifest, Nodes and GUI Layers
 build\tests\plugin_manifest_test.exe || set FAILED=1
 echo == GitHub Auto-Updater
 build\tests\updater_test.exe || set FAILED=1
+echo == Account, ECDSA License & Watermark Gating
+build\tests\account_test.exe || set FAILED=1
+echo == Cloud Collaboration & Entity Merge
+build\tests\collab_test.exe || set FAILED=1
 rem The import golden (tests\golden\gen_import.mts) was made from the reference SDK next to this folder.
 set "SDK="
 for /d %%d in ("%~dp0..\*renpy-8.6.1-sdk") do set "SDK=%%~fd"

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko" data-type="software" data-radius="sharp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>사용 설명서 - RenNode Studio</title>
+    <meta
+      name="description"
+      content="RenNode Studio 사용 설명서. 프로젝트 만들기, 노드 사용법, 에셋 관리, GUI 프리셋, 변수 및 설정, 내보내기, 안드로이드 빌드까지 화면과 함께 차근차근 설명합니다."
+    />
+    <meta name="theme-color" content="#f5f3ef" />
+    <meta property="og:title" content="사용 설명서 - RenNode Studio" />
+    <meta property="og:description" content="화면과 함께 차근차근 따라 하는 RenNode Studio 사용 설명서." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/styles/manual.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body class="manual-page">
+    <a class="skip" href="#doc">본문으로 건너뛰기</a>
+
+    <header class="slab-nav">
+      <div class="container slab-nav__inner">
+        <a class="brand" href="./index.html" aria-label="RenNode Studio 홈">
+          <svg class="brand__mark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <path d="M10 6.5h4.5v11H14" />
+          </svg>
+          <span>RenNode Studio</span>
+        </a>
+
+        <div class="slab-nav__controls">
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="메뉴 열기">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="slab-nav__links" id="primary-nav" aria-label="주요 메뉴">
+          <a class="slab-nav__link" href="./index.html#product">제품 설명</a>
+          <a class="slab-nav__link" href="./index.html#download">다운로드</a>
+          <a class="slab-nav__link" href="./index.html#pricing">요금</a>
+          <a class="slab-nav__link" href="./manual.html" aria-current="page">사용법</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="manual" id="main">
+      <div class="container manual__layout">
+        <aside class="toc" aria-label="설명서 목차">
+          <button type="button" class="toc__toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-panel">
+            <span class="toc__toggle-label">목차</span>
+            <span class="toc__toggle-current" id="toc-current"></span>
+          </button>
+          <div class="toc__panel" id="toc-panel">
+            <p class="toc__title">사용 설명서</p>
+            <nav id="toc-nav" aria-label="주제 목록"></nav>
+          </div>
+        </aside>
+
+        <article class="doc" id="doc" tabindex="-1" aria-labelledby="doc-title">
+          <noscript>
+            <p>설명서를 보려면 브라우저에서 JavaScript를 켜 주세요.</p>
+          </noscript>
+        </article>
+      </div>
+    </main>
+
+    <footer class="mast-footer">
+      <div class="container">
+        <div class="mast-footer__top">
+          <p class="mast-footer__mark">RenNode Studio</p>
+          <div class="mast-footer__links">
+            <a href="./index.html#product">제품 설명</a>
+            <a href="./index.html#download">다운로드</a>
+            <a href="./index.html#pricing">요금</a>
+            <a href="./manual.html">사용법</a>
+            <a href="./terms.html#service-terms">이용약관</a>
+            <a href="./terms.html#privacy-policy">개인정보 처리방침</a>
+          </div>
+        </div>
+        <div class="mast-footer__colophon">
+          <p>설명서의 화면은 RenNode Studio v1.0.1 기준입니다. 버전에 따라 화면이 조금 다를 수 있습니다.</p>
+          <p>Ren’Py SDK는 앱에 포함되지 않으며 사용자 선택에 따라 공식 GitHub 릴리스에서 내려받습니다.</p>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="zoom" id="zoom" aria-label="스크린샷 크게 보기">
+      <div class="zoom__bar">
+        <p class="zoom__caption" id="zoom-caption"></p>
+        <button type="button" class="zoom__close" id="zoom-close">닫기</button>
+      </div>
+      <div class="zoom__stage" id="zoom-stage"></div>
+    </dialog>
+
+    <script type="module" src="./src/manual/main.ts"></script>
+  </body>
+</html>

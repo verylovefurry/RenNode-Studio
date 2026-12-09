@@ -63,6 +63,10 @@
         </a>
 
         <div class="slab-nav__controls">
+          <button type="button" class="auth-nav-btn" id="auth-nav-btn">
+            로그인
+          </button>
+
           <select
             class="lang-select"
             id="lang-select"
@@ -120,6 +124,7 @@
           </button>
           <a class="slab-nav__link" href="#download" data-i18n="navDownload">다운로드</a>
           <a class="slab-nav__link" href="#pricing" data-i18n="navPricing">요금</a>
+          <a class="slab-nav__link" href="./manual.html" data-i18n="navManual">사용법</a>
         </nav>
       </div>
     </header>
@@ -138,8 +143,8 @@
             <div class="hero__actions hero-enter-item" style="--enter-i: 2">
               <a
                 class="btn btn--ink"
-                href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
-                download="RenNodeStudio-Setup-1.0.0.exe"
+                href="https://github.com/verylovefurry/RenNode-Studio/releases/latest"
+                data-release-link
                 data-i18n="heroDownloadBtn"
               >
                 Windows 설치파일 다운로드
@@ -149,7 +154,7 @@
               </a>
             </div>
             <p class="hero__meta hero-enter-item" style="--enter-i: 3" data-i18n="heroMeta">
-              Windows 10/11 (64-bit), 2.17 MB, 무료 V1.0 (설치 시 GitHub Ren’Py SDK 연결)
+              Windows 10/11 (64-bit), 무료 (설치 시 GitHub Ren’Py SDK 연결)
             </p>
           </div>
 
@@ -598,7 +603,7 @@
 
             <div class="feature-group feature-group--planned" id="feature-group-planned">
               <div class="feature-group__head">
-                <h3 data-i18n="groupPlannedHeading">앞으로 구현할 기능 (V1.0 잔여, V2.0, V3.0)</h3>
+                <h3 data-i18n="groupPlannedHeading">앞으로 구현할 기능 (V1.0 잔여, V2.0)</h3>
                 <p data-i18n="groupPlannedNote">기획안 로드맵에 포함된 향후 업데이트 항목입니다.</p>
               </div>
               <ul class="feature-rows">
@@ -632,10 +637,10 @@
                 <li class="feature-row">
                   <div class="feature-row__name">
                     <span class="stamp stamp--planned" data-i18n="statusPlanned">구현 예정</span>
-                    <strong data-i18n="plan4Title">아카이브 암호화, 워크숍 및 유통 런처 (V3.0)</strong>
+                    <strong data-i18n="plan4Title">아카이브 암호화 및 에셋 스토어 (V2.0)</strong>
                   </div>
                   <p class="feature-row__desc" data-i18n="plan4Desc">
-                    자체 스트림 암호화(Pro 이상), 8:2 에셋 워크숍, 분산 워터마킹과 오프라인 인증 전용 런처를 구현할 예정입니다.
+                    자체 스트림 암호화(Pro 이상), 등록비 0원 글로벌 에셋 스토어(성적 요소 원천 금지), 봉투 암호화와 자체 미디어 뷰어를 구현할 예정입니다.
                   </p>
                 </li>
               </ul>
@@ -657,11 +662,11 @@
             <div class="download-band__action">
               <a
                 class="btn btn--on-board"
-                href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
-                download="RenNodeStudio-Setup-1.0.0.exe"
+                href="https://github.com/verylovefurry/RenNode-Studio/releases/latest"
+                data-release-link
                 data-i18n="downloadBtn"
               >
-                RenNodeStudio-Setup-1.0.0.exe 다운로드
+                최신 설치파일 다운로드
               </a>
             </div>
           </div>
@@ -671,11 +676,11 @@
             <dl class="spec-dl">
               <div class="spec-dl__row">
                 <dt data-i18n="specLabelFile">설치 파일</dt>
-                <dd class="mono">RenNodeStudio-Setup-1.0.0.exe</dd>
+                <dd class="mono" data-release-file>RenNodeStudio-Setup.exe</dd>
               </div>
               <div class="spec-dl__row">
                 <dt data-i18n="specLabelVersion">버전 및 용량</dt>
-                <dd class="mono num" data-i18n="specValueVersion">1.0.0 (2.17 MB)</dd>
+                <dd class="mono num" data-i18n="specValueVersion">GitHub 최신 릴리스</dd>
               </div>
               <div class="spec-dl__row">
                 <dt data-i18n="specLabelOs">지원 운영체제</dt>
@@ -692,7 +697,7 @@
               <div class="spec-dl__row spec-dl__row--sha">
                 <dt data-i18n="specLabelSha">SHA-256</dt>
                 <dd class="sha-box">
-                  <code class="sha-code">47D67F6EDCC0D7B2224984D42EFF9BCFB4EC85B37C6017B92BAC4365F57AC328</code>
+                  <code class="sha-code" data-release-sha></code>
                   <button
                     type="button"
                     class="btn-inline"
@@ -776,8 +781,8 @@
               <div class="tier-plate__foot">
                 <a
                   class="btn btn--ink"
-                  href="./downloads/RenNodeStudio-Setup-1.0.0.exe"
-                  download="RenNodeStudio-Setup-1.0.0.exe"
+                  href="https://github.com/verylovefurry/RenNode-Studio/releases/latest"
+                  data-release-link
                   data-i18n="tierFreeCta"
                 >
                   무료 다운로드
@@ -922,6 +927,9 @@
             <a href="#product" data-i18n="navProduct">제품 설명</a>
             <a href="#download" data-i18n="navDownload">다운로드</a>
             <a href="#pricing" data-i18n="navPricing">요금</a>
+            <a href="./manual.html" data-i18n="navManual">사용법</a>
+            <a href="./terms.html#service-terms" data-terms-link="service-terms" data-i18n="navTerms">이용약관</a>
+            <a href="./terms.html#privacy-policy" data-terms-link="privacy-policy" data-i18n="navPrivacy">개인정보 처리방침</a>
           </div>
         </div>
 

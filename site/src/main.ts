@@ -1,10 +1,9 @@
 import { applyLanguage, detectInitialLang, isAppLang } from './i18n';
 import { AppLang, TranslationDict } from './data/translations';
+import { BUILD_RELEASE, ReleaseInfo, fetchLatestRelease, formatSize } from './release';
+import { initAuthUi } from './auth';
 
 type HeroNodeKey = 'scene' | 'show' | 'dialogue' | 'choice';
-
-const INSTALLER_SHA256 =
-  '47D67F6EDCC0D7B2224984D42EFF9BCFB4EC85B37C6017B92BAC4365F57AC328';
 
 const NODE_READOUT_KEY: Record<HeroNodeKey, keyof TranslationDict> = {
   scene: 'nodeReadoutScene',
@@ -18,6 +17,36 @@ let currentDict: TranslationDict = applyLanguage(currentLang, false);
 let selectedHeroNode: HeroNodeKey = 'scene';
 let copyTimer: number | undefined;
 let lastCopyState: 'none' | 'done' | 'fail' = 'none';
+let release: ReleaseInfo = BUILD_RELEASE;
+
+/** Fills the download links, file name, size and checksum from the current release. */
+function applyRelease(): void {
+  const vars: Record<string, string> = { version: release.version, file: release.file, size: formatSize(release.size) };
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    const template = currentDict[el.dataset.i18n as keyof TranslationDict];
+    if (typeof template === 'string' && template.includes('{')) {
+      el.textContent = template.replace(/\{(\w+)\}/g, (match, name: string) => vars[name] ?? match);
+    }
+  });
+  document.querySelectorAll<HTMLAnchorElement>('a[data-release-link]').forEach((link) => {
+    link.href = release.url;
+  });
+  document.querySelectorAll<HTMLElement>('[data-release-file]').forEach((el) => {
+    el.textContent = release.file;
+  });
+  document.querySelectorAll<HTMLElement>('[data-release-sha]').forEach((el) => {
+    el.textContent = release.sha256;
+    const row = el.closest<HTMLElement>('.spec-dl__row');
+    if (row) row.hidden = !release.sha256;
+  });
+}
+
+async function refreshRelease(): Promise<void> {
+  const latest = await fetchLatestRelease();
+  if (!latest) return;
+  release = latest;
+  applyRelease();
+}
 
 function updateHeroReadout(): void {
   const readout = document.getElementById('hero-stage-readout');
@@ -229,7 +258,7 @@ function initCopySha(): void {
 
   btn.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(INSTALLER_SHA256);
+      await navigator.clipboard.writeText(release.sha256);
       lastCopyState = 'done';
       updateCopyStatus();
       btn.dataset.copied = 'true';
@@ -244,13 +273,23 @@ function initCopySha(): void {
   });
 }
 
+function updateTermsLinks(lang: AppLang): void {
+  document.querySelectorAll<HTMLAnchorElement>('[data-terms-link]').forEach((link) => {
+    const hash = link.dataset.termsLink || 'service-terms';
+    link.href = `./terms.html?lang=${encodeURIComponent(lang)}#${hash}`;
+  });
+}
+
 function initLanguageControls(): void {
   const select = document.getElementById('lang-select') as HTMLSelectElement | null;
   const switchLang = (nextLang: AppLang) => {
     currentLang = nextLang;
     currentDict = applyLanguage(nextLang, true);
+    applyRelease();
     updateHeroReadout();
     updateCopyStatus();
+    updateTermsLinks(nextLang);
+    authUi.setLang(nextLang);
     const url = new URL(window.location.href);
     url.searchParams.set('lang', nextLang);
     window.history.replaceState({}, '', url.toString());
@@ -276,6 +315,9 @@ function initLanguageControls(): void {
   });
 }
 
+const authUi = initAuthUi(currentLang);
+applyRelease();
+void refreshRelease();
 initHeroNodes();
 initTabSwitchers();
 initFeatureFilter();
@@ -283,4 +325,5 @@ initSoonTooltip();
 initMobileNav();
 initCopySha();
 initLanguageControls();
+updateTermsLinks(currentLang);
 updateHeroReadout();

@@ -12,7 +12,8 @@ struct ExportResult {
   std::wstring exportDir, gameDir;
   std::vector<std::wstring> filesWritten;
 };
-bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDir, const RenpySdkInfo& sdk, ExportResult& out, std::wstring& error);
+bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDir, const RenpySdkInfo& sdk, ExportResult& out, std::wstring& error,
+                              bool paidLicense = false);
 
 // ---- file helpers (core/fsUtils.ts)
 using SkipFn = bool (*)(const std::wstring& rel, bool isDir);

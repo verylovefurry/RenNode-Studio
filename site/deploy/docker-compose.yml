@@ -1,0 +1,42 @@
+services:
+  web:
+    build: .
+    image: rennode-site:latest
+    container_name: rennode
+    restart: unless-stopped
+    privileged: false
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    environment:
+      - CLOUD_STORAGE_DIR=/data/cloud
+    volumes:
+      - rennode-cloud-data:/data/cloud
+    env_file:
+      - path: .env
+        required: true
+    # No host ports: Nginx Proxy Manager reaches rennode:8080 over web-proxy.
+    expose:
+      - "8080"
+    networks:
+      - web-proxy
+      - db-internal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  rennode-cloud-data:
+
+networks:
+  web-proxy:
+    external: true
+  db-internal:
+    external: true

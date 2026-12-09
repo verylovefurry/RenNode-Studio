@@ -5,11 +5,15 @@
 #include <string>
 #include <vector>
 
+#include "Account.h"
+#include "AccountDialog.h"
 #include "App.h"
 #include "AssetView.h"
 #include "CodeDoctorPanel.h"
 #include "GuiPresetView.h"
 #include "ChapterPanel.h"
+#include "CollabClient.h"
+#include "CollabDialog.h"
 #include "Dialogs.h"
 #include "Gfx.h"
 #include "GraphView.h"
@@ -97,19 +101,39 @@ class MainWindow {
   ChapterPanel chapters_;
   ExportDialog exportDlg_;
   SettingsDialog settingsDlg_;
+  AccountDialog accountDlg_;
   NewProjectDialog newDlg_;
   NoticeDialog notice_;
   FontChangeDialog fontDlg_;
   FontPickerDialog fontPicker_;
   UpdateDialog updateDlg_;
   SearchDialog searchDlg_;
+  CollabDialog collabDlg_;
+  NotificationDialog notifDlg_;
   ModalDialog* modal() {
     for (ModalDialog* m : {static_cast<ModalDialog*>(&notice_), static_cast<ModalDialog*>(&updateDlg_), static_cast<ModalDialog*>(&searchDlg_),
                            static_cast<ModalDialog*>(&fontPicker_), static_cast<ModalDialog*>(&fontDlg_), static_cast<ModalDialog*>(&newDlg_),
-                           static_cast<ModalDialog*>(&exportDlg_), static_cast<ModalDialog*>(&settingsDlg_)})
+                           static_cast<ModalDialog*>(&exportDlg_), static_cast<ModalDialog*>(&settingsDlg_), static_cast<ModalDialog*>(&accountDlg_),
+                           static_cast<ModalDialog*>(&collabDlg_), static_cast<ModalDialog*>(&notifDlg_)})
       if (m->isOpen()) return m;
     return nullptr;
   }
+  void syncAccountAsync();
+  void refreshCollabConnection();
+  void handleCollabWsEvents();
+  void syncCloudProjectAsync(const std::string& cloudProjectId, const std::string& role, bool openAfter);
+  void uploadCurrentProjectToCloud();
+  void pushCloudChanges();
+  void distributeRemotePeers();
+  void collectAssetRelPaths(std::vector<std::string>& out) const;
+  AccountState account_;
+  CollabWsClient collabWs_;
+  CloudLinkInfo activeCloudLink_;
+  bool hasActiveCloudLink_ = false;
+  bool applyingRemoteOp_ = false;
+  Json lastSyncedJson_;
+  std::vector<RemotePeer> remotePeers_;
+  int unreadNotifCount_ = 0;
   void openSystemFontPicker(const std::wstring& title, std::function<void(const std::string& fontId)> onPicked);
   void checkForUpdatesAsync(bool manual);
   void launchUpdaterAndExit(const std::wstring& installerPath);
@@ -157,7 +181,7 @@ class MainWindow {
   bool trackingClient_ = false;
 
   // Laid-out regions
-  RectF capMin_, capMax_, capClose_, projectPicker_, renameButton_, deleteButton_, newButton_, saveButton_, exportButton_, settingsButton_;
+  RectF capMin_, capMax_, capClose_, projectPicker_, renameButton_, deleteButton_, newButton_, saveButton_, collabButton_, notifButton_, accountButton_, exportButton_, settingsButton_;
   std::vector<RectF> tabRects_;
   std::vector<Button> buttons_;
 };

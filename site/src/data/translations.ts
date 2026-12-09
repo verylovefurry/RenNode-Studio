@@ -23,6 +23,9 @@ export interface TranslationDict {
   navCasesTip: string;
   navDownload: string;
   navPricing: string;
+  navManual: string;
+  navTerms: string;
+  navPrivacy: string;
 
   heroTitle: string;
   heroLead: string;
@@ -204,13 +207,16 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     navCasesTip: '사용 사례는 아직 등록되지 않았습니다',
     navDownload: '다운로드',
     navPricing: '요금',
+    navManual: '사용법',
+    navTerms: '이용약관',
+    navPrivacy: '개인정보 처리방침',
 
     heroTitle: '순정 렌파이로 내보내는 노드 에디터.',
     heroLead:
       'C++20 네이티브 Windows 에디터에서 대사, 스테이지 배치, GUI를 시각적으로 편집합니다.',
     heroDownloadBtn: 'Windows 설치파일 다운로드',
     heroExploreBtn: '구현 기능 보기',
-    heroMeta: 'Windows 10/11 (64-bit), 2.17 MB, 무료 V1.0 (설치 시 GitHub Ren’Py SDK 연결)',
+    heroMeta: 'Windows 10/11 (64-bit), {size}, 무료 v{version} (설치 시 GitHub Ren’Py SDK 연결)',
     heroGraphAria: '노드 그래프 예시',
     heroGraphLabel: '챕터 1 노드 흐름',
     heroGraphCount: '4개 노드',
@@ -282,7 +288,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     filterPlanned: '구현 예정',
     groupDoneHeading: '현재 구현 완료 (V1.0 코어 에디터)',
     groupDoneNote: '설치파일에서 바로 실행하고 검증할 수 있는 기능입니다.',
-    groupPlannedHeading: '앞으로 구현할 기능 (V1.0 잔여, V2.0, V3.0)',
+    groupPlannedHeading: '앞으로 구현할 기능 (V1.0 잔여, V2.0)',
     groupPlannedNote: '기획안 로드맵에 포함된 향후 업데이트 항목입니다.',
     statusDone: '구현 완료',
     statusPlanned: '구현 예정',
@@ -316,9 +322,9 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     plan3Title: '프라이버시 기반 로컬 AI 조수 (V2.0)',
     plan3Desc:
       '원문을 외부 전송하지 않는 Zero-Text 통계와 경량 로컬 모델 기반 오타 QA, 연출 추천을 추가할 예정입니다.',
-    plan4Title: '아카이브 암호화, 워크숍 및 유통 런처 (V3.0)',
+    plan4Title: '아카이브 암호화 및 에셋 스토어 (V2.0)',
     plan4Desc:
-      '자체 스트림 암호화(Pro 이상), 8:2 에셋 워크숍, 분산 워터마킹과 오프라인 인증 전용 런처를 구현할 예정입니다.',
+      '자체 스트림 암호화(Pro 이상), 등록비 0원 글로벌 에셋 스토어(성적 요소 원천 금지), 봉투 암호화와 자체 미디어 뷰어를 구현할 예정입니다.',
 
     pricingTitle: '기본 무료, 유료 플랜은 1회 결제 영구 적용',
     pricingLead:
@@ -375,11 +381,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     downloadTitle: 'Windows 설치파일을 지금 내려받으세요',
     downloadLead:
       'RenNode Studio는 Ren’Py SDK를 내장하지 않습니다. 설치 중 또는 앱 설정에서 GitHub 공식 릴리스를 SHA-256 검증 후 연결합니다.',
-    downloadBtn: 'RenNodeStudio-Setup-1.0.0.exe 다운로드',
+    downloadBtn: '{file} 다운로드',
     specHeading: '빌드 배포 사양',
     specLabelFile: '설치 파일',
     specLabelVersion: '버전 및 용량',
-    specValueVersion: '1.0.0 (2.17 MB)',
+    specValueVersion: '{version} ({size})',
     specLabelOs: '지원 운영체제',
     specValueOs: 'Windows 10 / 11 (64-bit)',
     specLabelEngine: '네이티브 엔진',
@@ -413,13 +419,16 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     navCasesTip: 'Use cases are not published yet',
     navDownload: 'Download',
     navPricing: 'Pricing',
+    navManual: 'User Guide',
+    navTerms: 'Terms',
+    navPrivacy: 'Privacy',
 
     heroTitle: 'Node editor for clean Ren’Py games.',
     heroLead:
       'Edit dialogue, stage placement, and GUI layouts visually inside a C++20 native Windows editor.',
     heroDownloadBtn: 'Download Windows Installer',
     heroExploreBtn: 'See features',
-    heroMeta: 'Windows 10/11 (64-bit), 2.17 MB, Free V1.0 (links GitHub Ren’Py SDK on setup)',
+    heroMeta: 'Windows 10/11 (64-bit), {size}, Free v{version} (links GitHub Ren’Py SDK on setup)',
     heroGraphAria: 'Interactive node graph sample',
     heroGraphLabel: 'Chapter 1 node flow',
     heroGraphCount: '4 nodes',
@@ -492,7 +501,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     filterPlanned: 'Planned',
     groupDoneHeading: 'Implemented now (V1.0 Core Editor)',
     groupDoneNote: 'Included and ready to run in the current Windows installer.',
-    groupPlannedHeading: 'Planned roadmap (Remaining V1.0, V2.0, V3.0)',
+    groupPlannedHeading: 'Planned roadmap (Remaining V1.0, V2.0)',
     groupPlannedNote: 'Scheduled items tracked in the product checklist.',
     statusDone: 'Implemented',
     statusPlanned: 'Planned',
@@ -526,9 +535,9 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     plan3Title: 'Privacy-First Local AI Assistant (V2.0)',
     plan3Desc:
       'Adds opt-in Zero-Text staging telemetry and an optional local model for terminology QA, pacing hints, and manual help.',
-    plan4Title: 'Archive Encryption, Workshop, and Store Launcher (V3.0)',
+    plan4Title: 'Archive Encryption and Asset Store (V2.0)',
     plan4Desc:
-      'Adds custom stream archive encryption (Pro+), an 80/20 asset workshop, and a launcher with distributed watermarking.',
+      'Adds custom stream archive encryption (Pro+), a zero-listing-fee global Asset Store (sexual content prohibited), envelope encryption, and a built-in media viewer.',
 
     pricingTitle: 'Free core editor, lifetime one-time paid plans',
     pricingLead:
@@ -585,11 +594,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     downloadTitle: 'Download the Windows installer',
     downloadLead:
       'RenNode Studio does not bundle the Ren’Py SDK. Connect an official GitHub release with SHA-256 verification during setup or in app settings.',
-    downloadBtn: 'Download RenNodeStudio-Setup-1.0.0.exe',
+    downloadBtn: 'Download {file}',
     specHeading: 'Release Build Details',
     specLabelFile: 'Installer file',
     specLabelVersion: 'Version and size',
-    specValueVersion: '1.0.0 (2.17 MB)',
+    specValueVersion: '{version} ({size})',
     specLabelOs: 'Operating system',
     specValueOs: 'Windows 10 / 11 (64-bit)',
     specLabelEngine: 'Native stack',
@@ -624,13 +633,16 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     navCasesTip: '導入事例はまだ公開されていません',
     navDownload: 'ダウンロード',
     navPricing: '料金',
+    navManual: '使い方',
+    navTerms: '利用規約',
+    navPrivacy: 'プライバシーポリシー',
 
     heroTitle: '純正Ren’Py対応のノード制作エディター。',
     heroLead:
       'C++20ネイティブのWindowsエディターで、セリフ・ステージ配置・GUIを視覚的に編集します。',
     heroDownloadBtn: 'Windowsインストーラーをダウンロード',
     heroExploreBtn: '実装機能を見る',
-    heroMeta: 'Windows 10/11 (64-bit), 2.17 MB, V1.0 無料 (導入時にGitHubのRen’Py SDKを連携)',
+    heroMeta: 'Windows 10/11 (64-bit), {size}, v{version} 無料 (導入時にGitHubのRen’Py SDKを連携)',
     heroGraphAria: 'ノードグラフの例',
     heroGraphLabel: 'チャプター1 ノードフロー',
     heroGraphCount: '4ノード',
@@ -703,7 +715,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     filterPlanned: '実装予定',
     groupDoneHeading: '現在実装済み (V1.0 コアエディター)',
     groupDoneNote: '配布中のインストーラーですぐに利用できる機能です。',
-    groupPlannedHeading: '今後実装予定 (V1.0残項目, V2.0, V3.0)',
+    groupPlannedHeading: '今後実装予定 (V1.0残項目, V2.0)',
     groupPlannedNote: 'ロードマップ上で計画されている機能です。',
     statusDone: '実装済み',
     statusPlanned: '実装予定',
@@ -737,9 +749,9 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     plan3Title: 'プライバシー保護型ローカルAIアシスタント (V2.0)',
     plan3Desc:
       '本文を外部送信しないZero-Text統計と、軽量ローカルモデルによる誤字QA・演出提案を搭載予定です。',
-    plan4Title: '独自アーカイブ暗号化・ワークショップ・配信ランチャー (V3.0)',
+    plan4Title: '独自アーカイブ暗号化とアセットストア (V2.0)',
     plan4Desc:
-      'Pro以上のストリーム暗号化、8:2アセットワークショップ、分散透かし・オフライン認証対応ランチャーを開発予定です。',
+      'Pro以上のストリーム暗号化、登録料0円のグローバルアセットストア（性的要素原則禁止）、エンベロープ暗号化と独自メディアビューアを搭載予定です。',
 
     pricingTitle: '基本無料、有料プランは買い切りで永久適用',
     pricingLead:
@@ -796,11 +808,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     downloadTitle: 'Windowsインストーラーを入手',
     downloadLead:
       'RenNode StudioはRen’Py SDKを内蔵していません。セットアップ時またはアプリ設定から公式GitHubリリースをSHA-256検証して接続します。',
-    downloadBtn: 'RenNodeStudio-Setup-1.0.0.exe をダウンロード',
+    downloadBtn: '{file} をダウンロード',
     specHeading: 'ビルド配布情報',
     specLabelFile: 'インストーラー',
     specLabelVersion: 'バージョンとサイズ',
-    specValueVersion: '1.0.0 (2.17 MB)',
+    specValueVersion: '{version} ({size})',
     specLabelOs: '対応OS',
     specValueOs: 'Windows 10 / 11 (64-bit)',
     specLabelEngine: 'ネイティブ構成',
@@ -835,13 +847,16 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     navCasesTip: '使用案例暂未开放',
     navDownload: '下载',
     navPricing: '价格',
+    navManual: '使用指南',
+    navTerms: '服务条款',
+    navPrivacy: '隐私政策',
 
     heroTitle: '导出纯净 Ren’Py 的节点编辑器。',
     heroLead:
       '在 C++20 原生 Windows 编辑器中可视化编辑对白、舞台站位与 GUI 布局。',
     heroDownloadBtn: '下载 Windows 安装包',
     heroExploreBtn: '查看已实现功能',
-    heroMeta: 'Windows 10/11 (64-bit), 2.17 MB, 免费 V1.0 (安装时引导连接 GitHub Ren’Py SDK)',
+    heroMeta: 'Windows 10/11 (64-bit), {size}, 免费 v{version} (安装时引导连接 GitHub Ren’Py SDK)',
     heroGraphAria: '节点流程图示例',
     heroGraphLabel: '第 1 章节点流程',
     heroGraphCount: '4 个节点',
@@ -913,7 +928,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     filterPlanned: '计划实现',
     groupDoneHeading: '当前已实现 (V1.0 核心编辑器)',
     groupDoneNote: '当前安装包中即可直接运行体验的功能。',
-    groupPlannedHeading: '计划实现 (V1.0 剩余项, V2.0, V3.0)',
+    groupPlannedHeading: '计划实现 (V1.0 剩余项, V2.0)',
     groupPlannedNote: '产品路线图中后续开发的功能模块。',
     statusDone: '已实现',
     statusPlanned: '计划中',
@@ -947,9 +962,9 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     plan3Title: '隐私优先的本地 AI 助手 (V2.0)',
     plan3Desc:
       '计划新增不上传剧本原文的 Zero-Text 统计与轻量本地模型提供的术语质检和演出建议。',
-    plan4Title: '归档加密、创意工坊与发行启动器 (V3.0)',
+    plan4Title: '归档加密与素材商店 (V2.0)',
     plan4Desc:
-      '计划实现 Pro 以上流加密打包、8:2 分成素材工坊及支持分布式水印与离线验证的专属启动器。',
+      '计划实现 Pro 以上流加密打包、0 上架费全球素材商店（严禁涉性内容）、信封加密与自带媒体预览器。',
 
     pricingTitle: '基础版免费，付费版本一次买断永久有效',
     pricingLead:
@@ -1006,11 +1021,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     downloadTitle: '立即下载 Windows 安装包',
     downloadLead:
       'RenNode Studio 不内置 Ren’Py SDK，可在安装引导或软件设置中通过 SHA-256 校验连接 GitHub 官方 SDK。',
-    downloadBtn: '下载 RenNodeStudio-Setup-1.0.0.exe',
+    downloadBtn: '下载 {file}',
     specHeading: '安装包校验信息',
     specLabelFile: '安装文件',
     specLabelVersion: '版本与体积',
-    specValueVersion: '1.0.0 (2.17 MB)',
+    specValueVersion: '{version} ({size})',
     specLabelOs: '支持系统',
     specValueOs: 'Windows 10 / 11 (64-bit)',
     specLabelEngine: '原生技术栈',
@@ -1045,13 +1060,16 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     navCasesTip: '使用案例尚未開放',
     navDownload: '下載',
     navPricing: '方案價格',
+    navManual: '使用指南',
+    navTerms: '服務條款',
+    navPrivacy: '隱私權政策',
 
     heroTitle: '匯出純淨 Ren’Py 的節點編輯器。',
     heroLead:
       '在 C++20 原生 Windows 編輯器中視覺化編輯對白、舞台站位與 GUI 配置。',
     heroDownloadBtn: '下載 Windows 安裝檔',
     heroExploreBtn: '檢視已實作功能',
-    heroMeta: 'Windows 10/11 (64-bit), 2.17 MB, 免費 V1.0 (安裝時引導連線 GitHub Ren’Py SDK)',
+    heroMeta: 'Windows 10/11 (64-bit), {size}, 免費 v{version} (安裝時引導連線 GitHub Ren’Py SDK)',
     heroGraphAria: '節點流程圖範例',
     heroGraphLabel: '第 1 章節點流程',
     heroGraphCount: '4 個節點',
@@ -1123,7 +1141,7 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     filterPlanned: '規劃實作',
     groupDoneHeading: '目前已實作 (V1.0 核心編輯器)',
     groupDoneNote: '目前安裝檔內即可直接執行使用的功能。',
-    groupPlannedHeading: '未來將實作 (V1.0 剩餘項, V2.0, V3.0)',
+    groupPlannedHeading: '未來將實作 (V1.0 剩餘項, V2.0)',
     groupPlannedNote: '產品藍圖中規劃於後續版本加入的功能。',
     statusDone: '已實作',
     statusPlanned: '規劃中',
@@ -1157,9 +1175,9 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     plan3Title: '隱私無虞的本機 AI 助手 (V2.0)',
     plan3Desc:
       '預計新增不外傳劇本原文的 Zero-Text 統計與輕量本機模型提供的用語質檢及演出建議。',
-    plan4Title: '檔案加密、工作坊與發行啟動器 (V3.0)',
+    plan4Title: '檔案加密與素材商店 (V2.0)',
     plan4Desc:
-      '預計實作 Pro 以上串流加密打包、8:2 分潤素材工作坊及支援分散式浮水印與離線驗證的專屬啟動器。',
+      '預計實作 Pro 以上串流加密打包、0 上架費全球素材商店（嚴禁性元素）、信封加密與內建媒體檢視器。',
 
     pricingTitle: '基本免費，付費方案一次買斷永久適用',
     pricingLead:
@@ -1216,11 +1234,11 @@ export const TRANSLATIONS: Record<AppLang, TranslationDict> = {
     downloadTitle: '立即下載 Windows 安裝檔',
     downloadLead:
       'RenNode Studio 不內建 Ren’Py SDK，可在安裝導引或應用程式設定中透過 SHA-256 驗證連線 GitHub 官方 SDK。',
-    downloadBtn: '下載 RenNodeStudio-Setup-1.0.0.exe',
+    downloadBtn: '下載 {file}',
     specHeading: '安裝檔驗證資訊',
     specLabelFile: '安裝檔案',
     specLabelVersion: '版本與大小',
-    specValueVersion: '1.0.0 (2.17 MB)',
+    specValueVersion: '{version} ({size})',
     specLabelOs: '支援作業系統',
     specValueOs: 'Windows 10 / 11 (64-bit)',
     specLabelEngine: '原生技術架構',

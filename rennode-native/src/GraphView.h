@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Cards.h"
+#include "CollabClient.h"
 #include "Gfx.h"
 #include "Project.h"
 #include "RenpyCompiler.h"
@@ -92,6 +93,8 @@ class GraphView {
   std::function<bool(const std::string&, float&, float&, float&)> onViewportLoad;
   std::function<void()> onPrefsChanged;
   std::function<void(const std::string&)> onPlayFromNode;
+  void setRemotePeers(std::vector<RemotePeer> peers) { remotePeers_ = std::move(peers); }
+  std::function<void(float wx, float wy, bool hasCursor, const std::string& selectedNodeId)> onLocalPresence;
 
  private:
   enum class Mode { None, Pan, Box, Drag, Connect, Rewire, MinimapPan, MinimapResize, SplitResize };
@@ -190,4 +193,8 @@ class GraphView {
   float codeScrollY_ = 0.0f;
   float codeContentH_ = 0.0f;
   RectF codeBodyRect_;
+
+  std::vector<RemotePeer> remotePeers_;
+  unsigned long long lastPresenceTick_ = 0;
+  std::string lastSentPrimary_;
 };

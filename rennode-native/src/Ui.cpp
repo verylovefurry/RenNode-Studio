@@ -98,6 +98,7 @@ void TextEditor::begin(const Spec& spec) {
     if (spec.code) style |= ES_AUTOHSCROLL | WS_HSCROLL;
   } else {
     style |= ES_AUTOHSCROLL;
+    if (spec.password) style |= ES_PASSWORD;
   }
   RECT r = innerRect(spec.box);
   edit_ = CreateWindowExW(0, L"EDIT", nullptr, style, r.left, r.top, r.right - r.left, r.bottom - r.top, parent_, nullptr,

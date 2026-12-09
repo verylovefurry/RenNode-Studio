@@ -21,7 +21,7 @@ cl /nologo /std:c++20 /utf-8 /EHsc /W4 /permissive- %OPT% ^
   /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN ^
   /Fobuild\ /Fdbuild\ /Febuild\RenNodeStudio.exe src\*.cpp ^
   /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED /MANIFESTINPUT:src\app.manifest ^
-  d2d1.lib dwrite.lib windowscodecs.lib dwmapi.lib user32.lib gdi32.lib shell32.lib ole32.lib uxtheme.lib advapi32.lib psapi.lib comdlg32.lib winhttp.lib bcrypt.lib mfplat.lib mfreadwrite.lib mfuuid.lib winmm.lib
+  d2d1.lib dwrite.lib windowscodecs.lib dwmapi.lib user32.lib gdi32.lib shell32.lib ole32.lib uxtheme.lib advapi32.lib psapi.lib comdlg32.lib winhttp.lib bcrypt.lib crypt32.lib mfplat.lib mfreadwrite.lib mfuuid.lib winmm.lib
 if errorlevel 1 exit /b 1
 
 rem UI language tables and third-party license notice.

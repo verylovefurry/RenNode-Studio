@@ -254,7 +254,8 @@ void EmptyDirExcept(const std::wstring& dir, const std::vector<std::wstring>& ke
 // ---------------------------------------------------------------------------------------------------
 // Export
 
-bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDir, const RenpySdkInfo& sdk, ExportResult& out, std::wstring& error) {
+bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDir, const RenpySdkInfo& sdk, ExportResult& out, std::wstring& error,
+                              bool paidLicense) {
   JV p(project);
   out = {};
   out.exportDir = projectDir + L"\\exported\\renpy-game";
@@ -379,7 +380,9 @@ bool ExportRenpyProjectFolder(const Json& project, const std::wstring& projectDi
     out.filesWritten.push_back(L"game/rennode_system_messages.rpy");
   }
 
-  // Embed multi-layer Free Edition watermark & forensic attribution across exported scripts & PNGs.
-  ApplyFreeEditionWatermark(gameDir, project, out.filesWritten, error);
+  // Embed multi-layer Free Edition watermark & forensic attribution only for Free / unlicensed exports.
+  if (!paidLicense) {
+    ApplyFreeEditionWatermark(gameDir, project, out.filesWritten, error);
+  }
   return true;
 }

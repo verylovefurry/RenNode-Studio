@@ -169,6 +169,16 @@ void ExportDialog::paintBody() {
     textInput("exp:build", cells[1], W(st["buildName"].str()), [this](const std::wstring& s) { setting("buildName", s); }, true);
     textInput("exp:version", cells[2], W(st["version"].str()), [this](const std::wstring& s) { setting("version", s); }, true);
   }
+  // ---- license status banner
+  {
+    bool paid = h_.account && h_.account->hasPaidLicense();
+    std::wstring licNote = paid
+                               ? tx("유료 라이선스 적용됨 ({0} · {1}) — Free 워터마크 없이 상업용으로 내보냅니다.",
+                                    {W(h_.account->planCode), W(h_.account->licenseKey)})
+                               : tx("Free 플랜 (비상업 전용) — 내보내기 시 타이틀 워터마크가 포함됩니다. 유료 플랜 계정은 상단 계정 버튼에서 로그인하세요.");
+    note(licNote, paid ? 0x2238B27A : theme::paper, paid ? theme::accent : theme::muted, paid ? 0x5538B27A : theme::rule);
+    gap(12);
+  }
   // ---- SDK status
   {
     RectF box = take(58);
@@ -320,6 +330,7 @@ void ExportDialog::start(const std::string& action) {
   std::wstring dir = h_.doc->dir();
   AppPaths paths = *h_.paths;
   std::vector<std::string> plats = platforms_;
+  bool paidLicense = h_.account && h_.account->hasPaidLicense();
   busy_ = true;
   action_ = action;
   logScroll_ = 0;
@@ -332,7 +343,7 @@ void ExportDialog::start(const std::string& action) {
     logs_ = {tx("선택 플랫폼({0}) 배포 빌드를 시작합니다...", {list})};
   }
   if (invalidate_) invalidate_();
-  RunInBackground(h_.window, [this, action, project, dir, paths, plats]() -> std::function<void()> {
+  RunInBackground(h_.window, [this, action, project, dir, paths, plats, paidLicense]() -> std::function<void()> {
     std::vector<std::wstring> logs;
     std::wstring outDir, toastText;
     RenpySdkInfo sdk = CurrentSdk(paths);
@@ -340,7 +351,7 @@ void ExportDialog::start(const std::string& action) {
     std::wstring err;
     if (!sdk.found) {
       logs = {tx("오류: {0}", {NoSdkMessage(sdk)})};
-    } else if (!ExportRenpyProjectFolder(project, dir, sdk, ex, err)) {
+    } else if (!ExportRenpyProjectFolder(project, dir, sdk, ex, err, paidLicense)) {
       logs = {tx("오류: {0}", {err})};
     } else if (action == "export") {
       outDir = ex.exportDir;

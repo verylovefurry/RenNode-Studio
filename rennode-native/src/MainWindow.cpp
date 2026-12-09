@@ -5,11 +5,15 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <set>
 
 #include "AnimatedImages.h"
 #include "AssetFiles.h"
 #include "Icons.h"
+#include "Net.h"
 #include "PluginManifest.h"
 #include "ProjectService.h"
 #include "Sdk.h"
@@ -148,6 +152,17 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     stage_.playFromNode(nid);
     invalidate();
   };
+  graph_.onLocalPresence = [this](float wx, float wy, bool hasCursor, const std::string& selId) {
+    if (!hasActiveCloudLink_ || !collabWs_.isConnected()) return;
+    Json p = Json::Object();
+    p.set("tab", Json::String("graph"));
+    p.set("scriptId", Json::String(graph_.scriptId()));
+    p.set("cursorX", Json::Number(wx));
+    p.set("cursorY", Json::Number(wy));
+    p.set("hasCursor", Json::Bool(hasCursor));
+    p.set("selectedNodeId", Json::String(selId));
+    collabWs_.sendPresence(p);
+  };
   Inspector::Host host;
   host.gfx = &gfx_;
   host.editor = &editor_;
@@ -224,6 +239,18 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
     openSystemFontPicker(title, std::move(cb));
   };
   gui_.attach(gh);
+  gui_.onLocalPresence = [this](const std::string& presetId, const std::string& screen, const std::string& selId, float gx, float gy, bool hasCursor) {
+    if (!hasActiveCloudLink_ || !collabWs_.isConnected()) return;
+    Json p = Json::Object();
+    p.set("tab", Json::String("gui"));
+    p.set("guiPresetId", Json::String(presetId));
+    p.set("guiScreen", Json::String(screen));
+    p.set("guiSelectedId", Json::String(selId));
+    p.set("cursorX", Json::Number(gx));
+    p.set("cursorY", Json::Number(gy));
+    p.set("hasCursor", Json::Bool(hasCursor));
+    collabWs_.sendPresence(p);
+  };
   VariablesView::Host vh;
   vh.gfx = &gfx_;
   vh.editor = &editor_;
@@ -242,6 +269,7 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   dh.popup = &popup_;
   dh.doc = &doc_;
   dh.paths = &paths_;
+  dh.account = &account_;
   dh.window = hwnd_;
   dh.invalidate = [this] { invalidate(); };
   dh.changed = [this] { scheduleSave(); };
@@ -249,6 +277,47 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
   dh.toast = [this](const std::wstring& s) { toast(s); };
   exportDlg_.attach(dh);
   settingsDlg_.attach(dh);
+  accountDlg_.attach(dh);
+  accountDlg_.onAccountChanged = [this] {
+    refreshCollabConnection();
+    invalidate();
+  };
+  collabDlg_.attach(dh);
+  collabDlg_.onOpenAccount = [this] { accountDlg_.show(); };
+  collabDlg_.onUploadCurrentProject = [this] { uploadCurrentProjectToCloud(); };
+  collabDlg_.onToggleLocalSave = [this](bool enabled) {
+    if (!hasActiveCloudLink_ || !doc_.isOpen()) return;
+    activeCloudLink_.localSaveEnabled = enabled;
+    SaveCloudLink(paths_, doc_.json()["id"].str(), activeCloudLink_);
+    toast(enabled ? tx("로컬 저장을 함께 사용합니다.") : tx("로컬 저장을 끄고 클라우드에만 저장합니다."));
+    invalidate();
+  };
+  collabDlg_.onSyncNow = [this] {
+    saveNow();
+    toast(tx("클라우드와 동기화했습니다."));
+  };
+  collabDlg_.onUnlinkCurrentProject = [this] {
+    if (!doc_.isOpen()) return;
+    collabWs_.leaveRoom();
+    RemoveCloudLink(paths_, doc_.json()["id"].str());
+    hasActiveCloudLink_ = false;
+    activeCloudLink_ = CloudLinkInfo{};
+    remotePeers_.clear();
+    distributeRemotePeers();
+    invalidate();
+  };
+  collabDlg_.onOpenCloudProject = [this](const std::string& cloudPid, const std::string& role) {
+    syncCloudProjectAsync(cloudPid, role, true);
+  };
+  notifDlg_.attach(dh);
+  notifDlg_.onOpenAccount = [this] { accountDlg_.show(); };
+  notifDlg_.onUnreadChanged = [this](int cnt) {
+    unreadNotifCount_ = cnt;
+    invalidate();
+  };
+  notifDlg_.onAcceptedProject = [this](const std::string& cloudPid, const std::string&) {
+    syncCloudProjectAsync(cloudPid, "editor", true);
+  };
   newDlg_.attach(dh);
   notice_.attach(dh);
   fontDlg_.attach(dh);
@@ -282,8 +351,370 @@ bool MainWindow::create(HINSTANCE inst, const AppPaths& paths) {
 
   // Opens maximized, like the Electron app.
   ShowWindow(hwnd_, SW_SHOWMAXIMIZED);
+  LoadAccountState(paths_, account_);
+  refreshCollabConnection();
+  syncAccountAsync();
   checkForUpdatesAsync(false);
   return true;
+}
+
+void MainWindow::syncAccountAsync() {
+  if (!account_.loggedIn || account_.token.empty()) return;
+  std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+  std::string token = account_.token;
+  RunInBackground(hwnd_, [this, baseUrl, token]() -> std::function<void()> {
+    AccountApiResult res = AccountFetchMe(baseUrl, token);
+    return [this, res = std::move(res)] {
+      if (res.ok && res.stateUpdated) {
+        account_ = res.state;
+        SaveAccountState(paths_, account_);
+        refreshCollabConnection();
+        invalidate();
+      } else if (res.httpStatus == 401) {
+        ClearAccountState(paths_, account_);
+        refreshCollabConnection();
+        invalidate();
+      }
+    };
+  });
+}
+
+void MainWindow::refreshCollabConnection() {
+  if (!account_.loggedIn || account_.token.empty()) {
+    collabWs_.stop();
+    unreadNotifCount_ = 0;
+    remotePeers_.clear();
+    distributeRemotePeers();
+    return;
+  }
+  std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+  collabWs_.start(hwnd_, baseUrl, account_.token);
+  if (hasActiveCloudLink_ && !activeCloudLink_.cloudProjectId.empty()) {
+    collabWs_.joinRoom(activeCloudLink_.cloudProjectId);
+  }
+  std::string token = account_.token;
+  RunInBackground(hwnd_, [this, baseUrl, token]() -> std::function<void()> {
+    CollabNotificationsResult res = CollabFetchNotifications(baseUrl, token);
+    return [this, res = std::move(res)] {
+      if (res.ok) {
+        unreadNotifCount_ = res.unreadCount;
+        invalidate();
+      }
+    };
+  });
+}
+
+void MainWindow::distributeRemotePeers() {
+  graph_.setRemotePeers(remotePeers_);
+  gui_.setRemotePeers(remotePeers_);
+  collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
+}
+
+void MainWindow::collectAssetRelPaths(std::vector<std::string>& out) const {
+  out.clear();
+  if (!doc_.isOpen()) return;
+  std::error_code ec;
+  std::filesystem::path assetsDir = std::filesystem::path(doc_.dir()) / L"assets";
+  if (!std::filesystem::exists(assetsDir, ec)) return;
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(assetsDir, ec)) {
+    if (!entry.is_regular_file(ec)) continue;
+    std::string rel = Narrow(std::filesystem::relative(entry.path(), doc_.dir(), ec).wstring());
+    std::replace(rel.begin(), rel.end(), '\\', '/');
+    if (rel.rfind("assets/", 0) == 0) out.push_back(std::move(rel));
+  }
+}
+
+void MainWindow::uploadCurrentProjectToCloud() {
+  if (!doc_.isOpen() || !account_.loggedIn) return;
+  if (!account_.canHostCloud()) {
+    toast(tx("클라우드 프로젝트 업로드에는 Cloud Basic 또는 Cloud Team 플랜이 필요합니다."));
+    return;
+  }
+  std::string localId = doc_.json()["id"].str();
+  std::string name = doc_.json()["name"].str();
+  Json snapshot = doc_.json();
+  std::wstring projDir = doc_.dir();
+  std::vector<std::string> rels;
+  collectAssetRelPaths(rels);
+
+  std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+  std::string token = account_.token;
+  toast(tx("클라우드에 프로젝트를 업로드하는 중..."));
+
+  RunInBackground(hwnd_, [this, baseUrl, token, localId, name, snapshot = std::move(snapshot), projDir, rels = std::move(rels)]() -> std::function<void()> {
+    CollabSimpleResult cr = CollabCreateCloudProject(baseUrl, token, localId, name, snapshot);
+    if (!cr.ok) {
+      return [this, msg = cr.message] { toast(msg); };
+    }
+    std::string cloudPid = cr.stringValue;
+    for (const std::string& rel : rels) {
+      std::wstring wrel = Widen(rel);
+      std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
+      CollabUploadAsset(baseUrl, token, cloudPid, rel, projDir + L"\\" + wrel);
+    }
+    return [this, localId, cloudPid, rev = cr.numValue, snapshot]() {
+      activeCloudLink_ = {cloudPid, "owner", true, rev > 0 ? rev : 1};
+      hasActiveCloudLink_ = true;
+      lastSyncedJson_ = snapshot;
+      SaveCloudLink(paths_, localId, activeCloudLink_);
+      collabWs_.joinRoom(cloudPid);
+      distributeRemotePeers();
+      toast(tx("클라우드에 프로젝트를 올렸습니다. 이제 팀원을 초대할 수 있습니다."));
+      collabDlg_.show();
+      invalidate();
+    };
+  });
+}
+
+void MainWindow::syncCloudProjectAsync(const std::string& cloudProjectId, const std::string& role, bool openAfter) {
+  if (!account_.loggedIn || cloudProjectId.empty()) return;
+  std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+  std::string token = account_.token;
+  std::wstring projectsRoot = paths_.projectsRoot;
+  std::string existingLocalId = FindLocalProjectByCloudId(paths_, cloudProjectId);
+  toast(tx("클라우드 프로젝트를 불러오는 중..."));
+
+  RunInBackground(hwnd_, [this, baseUrl, token, projectsRoot, cloudProjectId, role, existingLocalId, openAfter]() -> std::function<void()> {
+    CloudProjectDetail det = CollabFetchProject(baseUrl, token, cloudProjectId);
+    if (!det.ok || !det.projectJson.isObject()) {
+      return [this, err = det.error] { toast(err.empty() ? tx("클라우드 프로젝트를 가져오지 못했습니다.") : err); };
+    }
+    std::string localId = existingLocalId.empty() ? det.projectJson["id"].str() : existingLocalId;
+    if (localId.empty()) localId = cloudProjectId;
+    std::wstring dir = projectsRoot + L"\\" + Widen(localId);
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    WriteProjectFile(dir, det.projectJson);
+
+    for (const CloudAssetInfo& a : det.assets) {
+      std::wstring wrel = Widen(a.relPath);
+      std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
+      std::wstring dest = dir + L"\\" + wrel;
+      std::string localHash = Sha256File(dest);
+      if (localHash != a.sha256) {
+        CollabDownloadAsset(baseUrl, token, cloudProjectId, a.relPath, dest);
+      }
+    }
+
+    return [this, localId, cloudProjectId, det = std::move(det), role, openAfter]() mutable {
+      CloudLinkInfo link;
+      if (!LoadCloudLink(paths_, localId, link)) link.localSaveEnabled = true;
+      link.cloudProjectId = cloudProjectId;
+      link.role = det.project.role.empty() ? role : det.project.role;
+      link.lastRevision = det.project.revision;
+      SaveCloudLink(paths_, localId, link);
+
+      if (openAfter) {
+        projects_ = ListProjects(paths_.projectsRoot);
+        std::wstring wid = Widen(localId);
+        for (size_t i = 0; i < projects_.size(); ++i) {
+          if (projects_[i].id == wid) {
+            if (doc_.isOpen() && doc_.json()["id"].str() == localId) {
+              applyingRemoteOp_ = true;
+              doc_.json() = det.projectJson;
+              lastSyncedJson_ = det.projectJson;
+              activeCloudLink_ = link;
+              hasActiveCloudLink_ = true;
+              applyingRemoteOp_ = false;
+              graph_.documentReplaced();
+              stage_.projectChanged();
+              doctor_.projectChanged();
+              assets_.projectChanged();
+              gui_.projectChanged();
+              vars_.projectChanged();
+              chapters_.projectChanged();
+              collabWs_.joinRoom(cloudProjectId);
+              distributeRemotePeers();
+            } else {
+              openProject(static_cast<int>(i));
+            }
+            break;
+          }
+        }
+        toast(tx("클라우드 프로젝트 '{0}'을(를) 열었습니다.", {Widen(det.project.name)}));
+      } else if (doc_.isOpen() && doc_.json()["id"].str() == localId && det.project.revision > activeCloudLink_.lastRevision) {
+        applyingRemoteOp_ = true;
+        doc_.json() = det.projectJson;
+        lastSyncedJson_ = det.projectJson;
+        activeCloudLink_ = link;
+        applyingRemoteOp_ = false;
+        graph_.invalidateLayouts();
+        doctor_.refresh();
+        invalidate();
+      }
+    };
+  });
+}
+
+void MainWindow::pushCloudChanges() {
+  if (!hasActiveCloudLink_ || !doc_.isOpen() || !account_.loggedIn || applyingRemoteOp_) return;
+  Json delta;
+  if (!ComputeProjectDelta(lastSyncedJson_, doc_.json(), delta)) return;
+  lastSyncedJson_ = doc_.json();
+  std::string cloudPid = activeCloudLink_.cloudProjectId;
+
+  if (collabWs_.isConnected()) {
+    collabWs_.sendOp(cloudPid, "op_" + Base36Now() + RandomBase36(3), delta);
+  } else {
+    std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+    std::string token = account_.token;
+    Json snapshot = doc_.json();
+    int64_t rev = activeCloudLink_.lastRevision;
+    RunInBackground(hwnd_, [this, baseUrl, token, cloudPid, snapshot = std::move(snapshot), rev]() -> std::function<void()> {
+      CollabSimpleResult r = CollabPushSnapshot(baseUrl, token, cloudPid, snapshot, rev);
+      return [this, r] {
+        if (r.ok && r.numValue > 0 && hasActiveCloudLink_) {
+          activeCloudLink_.lastRevision = r.numValue;
+          if (doc_.isOpen()) SaveCloudLink(paths_, doc_.json()["id"].str(), activeCloudLink_);
+        }
+      };
+    });
+  }
+
+  std::vector<std::string> rels;
+  collectAssetRelPaths(rels);
+  if (!rels.empty()) {
+    std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+    std::string token = account_.token;
+    std::wstring projDir = doc_.dir();
+    RunInBackground(hwnd_, [baseUrl, token, cloudPid, projDir, rels = std::move(rels)]() -> std::function<void()> {
+      for (const std::string& rel : rels) {
+        std::wstring wrel = Widen(rel);
+        std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
+        CollabUploadAsset(baseUrl, token, cloudPid, rel, projDir + L"\\" + wrel);
+      }
+      return nullptr;
+    });
+  }
+}
+
+void MainWindow::handleCollabWsEvents() {
+  std::vector<CollabWsEvent> evs;
+  collabWs_.popEvents(evs);
+  if (evs.empty()) return;
+
+  bool needPeerPush = false;
+  bool needGraphRefresh = false;
+
+  for (CollabWsEvent& ev : evs) {
+    switch (ev.type) {
+      case CollabWsEvent::Type::Connected:
+        if (hasActiveCloudLink_ && !activeCloudLink_.cloudProjectId.empty()) {
+          collabWs_.joinRoom(activeCloudLink_.cloudProjectId);
+        }
+        needPeerPush = true;
+        break;
+      case CollabWsEvent::Type::Disconnected:
+        remotePeers_.clear();
+        needPeerPush = true;
+        break;
+      case CollabWsEvent::Type::Notification:
+        ++unreadNotifCount_;
+        toast(Widen(ev.notification.title) + L": " + Widen(ev.notification.body));
+        if (notifDlg_.isOpen()) notifDlg_.refresh();
+        break;
+      case CollabWsEvent::Type::RoomState:
+        remotePeers_ = std::move(ev.peers);
+        if (hasActiveCloudLink_ && ev.revision > 0) activeCloudLink_.lastRevision = ev.revision;
+        needPeerPush = true;
+        break;
+      case CollabWsEvent::Type::PeerJoined: {
+        bool found = false;
+        for (RemotePeer& p : remotePeers_) {
+          if (p.userId == ev.peer.userId) { p = ev.peer; found = true; break; }
+        }
+        if (!found) remotePeers_.push_back(ev.peer);
+        toast(tx("{0}님이 협업에 참여했습니다.", {Widen(ev.peer.username)}));
+        needPeerPush = true;
+        break;
+      }
+      case CollabWsEvent::Type::PeerLeft:
+        remotePeers_.erase(
+            std::remove_if(remotePeers_.begin(), remotePeers_.end(),
+                           [&](const RemotePeer& p) { return p.userId == ev.peer.userId; }),
+            remotePeers_.end());
+        needPeerPush = true;
+        break;
+      case CollabWsEvent::Type::Presence: {
+        bool found = false;
+        for (RemotePeer& p : remotePeers_) {
+          if (p.userId == ev.peer.userId) { p = ev.peer; found = true; break; }
+        }
+        if (!found) remotePeers_.push_back(ev.peer);
+        needPeerPush = true;
+        break;
+      }
+      case CollabWsEvent::Type::OpAck:
+        if (hasActiveCloudLink_ && ev.revision > activeCloudLink_.lastRevision) {
+          activeCloudLink_.lastRevision = ev.revision;
+          if (doc_.isOpen()) SaveCloudLink(paths_, doc_.json()["id"].str(), activeCloudLink_);
+        }
+        break;
+      case CollabWsEvent::Type::OpApplied:
+        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId) {
+          applyingRemoteOp_ = true;
+          if (ApplyProjectDelta(doc_.json(), ev.changes)) {
+            lastSyncedJson_ = doc_.json();
+            activeCloudLink_.lastRevision = ev.revision;
+            if (activeCloudLink_.localSaveEnabled) WriteProjectFile(doc_.dir(), doc_.json());
+            needGraphRefresh = true;
+          }
+          applyingRemoteOp_ = false;
+        }
+        break;
+      case CollabWsEvent::Type::DocSync:
+        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId && ev.projectJson.isObject()) {
+          applyingRemoteOp_ = true;
+          doc_.json() = ev.projectJson;
+          lastSyncedJson_ = doc_.json();
+          activeCloudLink_.lastRevision = ev.revision;
+          if (activeCloudLink_.localSaveEnabled) WriteProjectFile(doc_.dir(), doc_.json());
+          applyingRemoteOp_ = false;
+          needGraphRefresh = true;
+        }
+        break;
+      case CollabWsEvent::Type::AssetUpdated:
+        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId &&
+            ev.senderUserId != account_.userId && !ev.relPath.empty()) {
+          std::wstring baseUrl = ResolveApiBaseUrl(paths_);
+          std::string token = account_.token;
+          std::string pid = ev.projectId;
+          std::string rel = ev.relPath;
+          std::wstring wrel = Widen(rel);
+          std::replace(wrel.begin(), wrel.end(), L'/', L'\\');
+          std::wstring dest = doc_.dir() + L"\\" + wrel;
+          RunInBackground(hwnd_, [this, baseUrl, token, pid, rel, dest]() -> std::function<void()> {
+            CollabSimpleResult dl = CollabDownloadAsset(baseUrl, token, pid, rel, dest);
+            return [this, dl] {
+              if (dl.ok) {
+                graph_.invalidateLayouts();
+                invalidate();
+              }
+            };
+          });
+        }
+        break;
+      case CollabWsEvent::Type::Kicked:
+        if (doc_.isOpen() && hasActiveCloudLink_ && ev.projectId == activeCloudLink_.cloudProjectId) {
+          RemoveCloudLink(paths_, doc_.json()["id"].str());
+          hasActiveCloudLink_ = false;
+          remotePeers_.clear();
+          needPeerPush = true;
+          toast(tx("클라우드 프로젝트에서 나갔거나 제외되었습니다."));
+        }
+        break;
+      case CollabWsEvent::Type::Error:
+        if (!ev.errorText.empty()) toast(ev.errorText);
+        break;
+    }
+  }
+
+  if (needPeerPush) distributeRemotePeers();
+  if (needGraphRefresh) {
+    graph_.invalidateLayouts();
+    doctor_.refresh();
+  }
+  invalidate();
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -377,6 +808,16 @@ void MainWindow::openProject(int index, const std::string& scriptId) {
   doc_ = std::move(next);
   current_ = index;
   saveFailed_ = false;
+  collabWs_.leaveRoom();
+  remotePeers_.clear();
+  lastSyncedJson_ = doc_.json();
+  std::string localId = doc_.json()["id"].str();
+  hasActiveCloudLink_ = LoadCloudLink(paths_, localId, activeCloudLink_);
+  if (hasActiveCloudLink_ && account_.loggedIn) {
+    collabWs_.joinRoom(activeCloudLink_.cloudProjectId);
+    syncCloudProjectAsync(activeCloudLink_.cloudProjectId, activeCloudLink_.role, false);
+  }
+  distributeRemotePeers();
   // Studio-made projects draw Ren'Py's tutorial GUI images (copied from the SDK once).
   if (doc_.json()["settings"]["studioUi"].asBool()) EnsureGuiAssets(paths_, doc_.dir());
   SyncAllPluginGuiLayers(doc_.json());
@@ -563,15 +1004,23 @@ void MainWindow::deleteCurrentProject() {
 bool MainWindow::saveNow() {
   KillTimer(hwnd_, kSaveTimer);
   if (!doc_.isOpen()) return false;
-  bool ok = doc_.save();
+  bool ok = true;
+  if (!hasActiveCloudLink_ || activeCloudLink_.localSaveEnabled) {
+    ok = doc_.save();
+  } else {
+    doc_.json().set("updatedAt", Json::String(NowIso()));
+    doc_.clearDirty();
+  }
   saveFailed_ = !ok;
   if (!ok) toast(tx("저장하지 못했습니다. 디스크 공간과 폴더 권한을 확인하세요."));
   else if (current_ >= 0) projects_[static_cast<size_t>(current_)].updatedAt = doc_.json()["updatedAt"].str();
+  if (hasActiveCloudLink_ && !applyingRemoteOp_) pushCloudChanges();
   invalidate();
   return ok;
 }
 
 void MainWindow::scheduleSave() {
+  if (applyingRemoteOp_) return;
   if (doc_.isOpen()) doctor_.refresh();
   SetTimer(hwnd_, kSaveTimer, kSaveDelayMs, nullptr);
   invalidate();
@@ -642,16 +1091,26 @@ void MainWindow::layout() {
   const float iconExportW = 38.0f;
   const float fullSaveW = gfx_.measure(tx("저장 실패"), {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f;
   const float iconSaveW = 32.0f;
+  std::wstring accLabel = account_.loggedIn
+                              ? (Widen(account_.username) + L" · " +
+                                 (account_.planCode == "creator" ? L"Creator" : account_.planCode == "pro" ? L"Pro" : L"Free"))
+                              : tx("로그인");
+  const float fullAccountW = std::clamp(gfx_.measure(accLabel, {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f, 76.0f, 172.0f);
+  const float iconAccountW = 34.0f;
 
   hdrCompactBrand_ = false;
   hdrIconSave_ = false;
   hdrIconExport_ = false;
   hdrIconTabs_ = false;
 
+  const float extraCollabW = 84.0f;  // collabButton_(34) + 8 + notifButton_(34) + 8
   const float minPickerCluster = (renaming_ ? 220.0f : 104.0f) + (doc_.isOpen() && !renaming_ ? 92.0f : 32.0f);
   auto fits = [&](bool cBrand, bool iSave, bool iExport, bool iTabs) {
     float leftW = (cBrand ? compactBrandRight : fullBrandRight) + 10.0f + minPickerCluster;
-    float rightW = doc_.isOpen() ? (12.0f + (iExport ? iconExportW : fullExportW) + 8.0f + 34.0f + 8.0f + (iSave ? iconSaveW : fullSaveW)) : 0.0f;
+    float aw = iExport ? iconAccountW : fullAccountW;
+    float rightW = doc_.isOpen()
+                       ? (12.0f + (iExport ? iconExportW : fullExportW) + 8.0f + 34.0f + 8.0f + aw + extraCollabW + 8.0f + (iSave ? iconSaveW : fullSaveW))
+                       : (12.0f + aw + extraCollabW);
     float tabsW = iTabs ? iconTabsW : fullTabsW;
     return leftW + 14.0f + tabsW + 14.0f + rightW <= capMin_.x;
   };
@@ -663,12 +1122,17 @@ void MainWindow::layout() {
 
   // Right cluster anchored to caption buttons
   float ew = hdrIconExport_ ? iconExportW : fullExportW;
+  float aw = hdrIconExport_ ? iconAccountW : fullAccountW;
   exportButton_ = {capMin_.x - 12.0f - ew, (hh - 34.0f) / 2.0f, ew, 34.0f};
   settingsButton_ = {exportButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
+  accountButton_ = doc_.isOpen() ? RectF{settingsButton_.x - 8.0f - aw, (hh - 34.0f) / 2.0f, aw, 34.0f}
+                                 : RectF{capMin_.x - 12.0f - aw, (hh - 34.0f) / 2.0f, aw, 34.0f};
+  notifButton_ = {accountButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
+  collabButton_ = {notifButton_.x - 8.0f - 34.0f, (hh - 34.0f) / 2.0f, 34.0f, 34.0f};
   std::wstring saveLabel = saveFailed_ ? tx("저장 실패") : doc_.dirty() ? tx("저장") : tx("저장됨");
   float sw = hdrIconSave_ ? iconSaveW : (gfx_.measure(saveLabel, {13.0f, DWRITE_FONT_WEIGHT_MEDIUM}) + 38.0f);
-  saveButton_ = {settingsButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
-  float rightBound = doc_.isOpen() ? (saveButton_.x - 12.0f) : (capMin_.x - 12.0f);
+  saveButton_ = {collabButton_.x - 8.0f - sw, (hh - 30.0f) / 2.0f, sw, 30.0f};
+  float rightBound = doc_.isOpen() ? (saveButton_.x - 12.0f) : (collabButton_.x - 12.0f);
 
   // Left cluster (brand + project picker + rename + delete + new)
   float pickerX = (hdrCompactBrand_ ? compactBrandRight : fullBrandRight) + 10.0f;
@@ -757,8 +1221,9 @@ LRESULT MainWindow::hitTest(POINT screen) {
     }
     for (const RectF& r : tabRects_)
       if (r.contains(x, y)) return HTCLIENT;
-    if (projectPicker_.contains(x, y) || renameButton_.contains(x, y) || deleteButton_.contains(x, y) || newButton_.contains(x, y) || saveButton_.contains(x, y) || exportButton_.contains(x, y) || settingsButton_.contains(x, y) ||
-        popup_.contains(x, y) || modal())
+    if (projectPicker_.contains(x, y) || renameButton_.contains(x, y) || deleteButton_.contains(x, y) || newButton_.contains(x, y) ||
+        saveButton_.contains(x, y) || collabButton_.contains(x, y) || notifButton_.contains(x, y) || accountButton_.contains(x, y) ||
+        exportButton_.contains(x, y) || settingsButton_.contains(x, y) || popup_.contains(x, y) || modal())
       return HTCLIENT;
     return HTCAPTION;
   }
@@ -1183,6 +1648,9 @@ LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
       FinishBackgroundTask(lp);
       invalidate();
       return 0;
+    case kCollabEventMessage:
+      handleCollabWsEvents();
+      return 0;
     case TextEditor::kEndMessage:
       if (editor_.endMessage(wp)) invalidate();
       return 0;
@@ -1238,6 +1706,7 @@ LRESULT MainWindow::handle(UINT msg, WPARAM wp, LPARAM lp) {
       DestroyWindow(hwnd_);
       return 0;
     case WM_DESTROY:
+      collabWs_.stop();
       stage_.stopMedia();
       assets_.stopMedia();
       audio_.shutdown();
@@ -1441,6 +1910,76 @@ void MainWindow::paintHeader() {
       g.text(el, {ex + 20, exportButton_.y, tw + 2, exportButton_.h}, {14.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD}, theme::accentInk);
     }
     addButton(exportButton_, [this] { exportDlg_.show(); });
+  }
+
+  // Cloud & Realtime Collaboration button
+  {
+    bool ch = collabButton_.contains(mouseX_, mouseY_);
+    bool activeRoom = hasActiveCloudLink_ && collabWs_.isConnected();
+    uint32_t cBg = ch ? theme::paper4 : theme::paper3;
+    uint32_t cBd = activeRoom ? theme::accent : (ch ? theme::ruleStrong : theme::rule);
+    g.fillRound(collabButton_, theme::radiusInner, cBg);
+    g.strokeRound({collabButton_.x + 0.5f, collabButton_.y + 0.5f, collabButton_.w - 1, collabButton_.h - 1}, theme::radiusInner, cBd);
+    DrawGlyph(g, Glyph::Sparkles, collabButton_.x + 17, collabButton_.y + 17, 15,
+              activeRoom ? theme::accent : (ch ? theme::ink : theme::ink2));
+    if (activeRoom) {
+      g.fillRound({collabButton_.right() - 9, collabButton_.y + 4, 7, 7}, 3.5f, 0xFF68B684);
+    }
+    if (ch) {
+      setHoverTip(collabButton_, hasActiveCloudLink_
+                                     ? tx("클라우드 협업 (접속 {0}명)", {std::to_wstring(1 + remotePeers_.size())})
+                                     : tx("클라우드 및 실시간 협업"));
+    }
+    addButton(collabButton_, [this] {
+      collabDlg_.setContext(collabWs_.isConnected(), hasActiveCloudLink_, activeCloudLink_, remotePeers_);
+      collabDlg_.show();
+    });
+  }
+
+  // Notification Bell button (team collaboration invites & status updates)
+  {
+    bool nfh = notifButton_.contains(mouseX_, mouseY_);
+    bool hasUnread = unreadNotifCount_ > 0;
+    uint32_t nBg = nfh ? theme::paper4 : theme::paper3;
+    uint32_t nBd = hasUnread ? theme::rose : (nfh ? theme::ruleStrong : theme::rule);
+    g.fillRound(notifButton_, theme::radiusInner, nBg);
+    g.strokeRound({notifButton_.x + 0.5f, notifButton_.y + 0.5f, notifButton_.w - 1, notifButton_.h - 1}, theme::radiusInner, nBd);
+    DrawGlyph(g, Glyph::Bell, notifButton_.x + 17, notifButton_.y + 17, 15,
+              hasUnread ? theme::rose : (nfh ? theme::ink : theme::ink2));
+    if (hasUnread) {
+      std::wstring nb = unreadNotifCount_ > 9 ? L"9+" : std::to_wstring(unreadNotifCount_);
+      RectF badge{notifButton_.right() - 16, notifButton_.y + 2, 14, 14};
+      g.fillRound(badge, 7.0f, theme::rose);
+      g.text(nb, badge, {9.5f, DWRITE_FONT_WEIGHT_BOLD}, 0xFFFFFFFF, TextAlign::Center);
+    }
+    if (nfh) {
+      setHoverTip(notifButton_, hasUnread ? tx("알림 ({0}건)", {std::to_wstring(unreadNotifCount_)}) : tx("알림"));
+    }
+    addButton(notifButton_, [this] { notifDlg_.show(); });
+  }
+
+  // Account button (always accessible whether a project is open or not)
+  {
+    bool ah = accountButton_.contains(mouseX_, mouseY_);
+    bool paid = account_.hasPaidLicense();
+    uint32_t bg = ah ? theme::paper4 : theme::paper3;
+    uint32_t bd = paid ? theme::accent : (ah ? theme::ruleStrong : theme::rule);
+    g.fillRound(accountButton_, theme::radiusInner, bg);
+    g.strokeRound({accountButton_.x + 0.5f, accountButton_.y + 0.5f, accountButton_.w - 1, accountButton_.h - 1}, theme::radiusInner, bd);
+    std::wstring al = account_.loggedIn
+                          ? (Widen(account_.username) + L" · " +
+                             (account_.planCode == "creator" ? L"Creator" : account_.planCode == "pro" ? L"Pro" : L"Free"))
+                          : tx("로그인");
+    if (hdrIconExport_) {
+      DrawGlyph(g, Glyph::User, accountButton_.x + accountButton_.w / 2, accountButton_.y + accountButton_.h / 2, 15,
+                paid ? theme::accent : (ah ? theme::ink : theme::ink2));
+      if (ah) setHoverTip(accountButton_, al);
+    } else {
+      DrawGlyph(g, Glyph::User, accountButton_.x + 15, accountButton_.y + 17, 14, paid ? theme::accent : (ah ? theme::ink : theme::ink2));
+      g.text(al, {accountButton_.x + 28, accountButton_.y, accountButton_.w - 34, accountButton_.h},
+             {12.5f, DWRITE_FONT_WEIGHT_MEDIUM}, paid ? theme::accent : (ah ? theme::ink : theme::ink2));
+    }
+    addButton(accountButton_, [this] { accountDlg_.show(); });
   }
 
   paintCaptionButton(Caption::Min, capMin_);

@@ -775,6 +775,13 @@ void GuiPresetView::paintScreenBar(const RectF& r) {
     bool active = t.id == screen_, hover = tr.contains(mouseX_, mouseY_) && tabsClip.contains(mouseX_, mouseY_);
     g.text(label, tr, smallLabel, active ? theme::ink : hover ? theme::ink2 : theme::muted, TextAlign::Center);
     if (active) g.fillRect({tr.x + 6, tr.bottom() - 2, tr.w - 12, 2}, theme::accent);
+    // Peer Soft Lock dot on screen tabs when a collaborator is working on that screen
+    for (const RemotePeer& rp : remotePeers_) {
+      if (rp.tab == "gui" && rp.guiPresetId == presetId_ && rp.guiScreen == t.id) {
+        g.fillRound({tr.right() - 9.0f, tr.y + 8.0f, 6.0f, 6.0f}, 3.0f, ParsePeerColorArgb(rp.color, 0xFF));
+        break;
+      }
+    }
     std::string id = t.id;
     addHit(tr, [this, id] {
       screen_ = id;
@@ -1000,6 +1007,39 @@ void GuiPresetView::paintStageOverlay() {
       g.strokeRound({hr.x + 0.5f, hr.y + 0.5f, hr.w - 1, hr.h - 1}, 2, theme::accentInk);
     }
   }
+  // Teammate Soft Lock highlights & live cursors on GUI stage
+  for (const RemotePeer& rp : remotePeers_) {
+    if (rp.tab != "gui" || rp.guiPresetId != presetId_ || rp.guiScreen != screen_) continue;
+    uint32_t col = ParsePeerColorArgb(rp.color, 0xFF);
+    if (!rp.guiSelectedId.empty()) {
+      if (const ScreenItem* rit = itemById(rp.guiSelectedId)) {
+        RectF rr = screenRect(rit->rect);
+        g.strokeRect(outset(rr, 3.5f), col, 2.0f, false);
+        std::wstring tag = Widen(rp.username) + L" " + tx("편집 중");
+        TextStyle st{10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
+        float tw = g.measure(tag, st) + 12.0f;
+        RectF pill{rr.right() - tw, rr.y - 20.0f, tw, 17.0f};
+        g.fillRound(pill, 4.0f, col);
+        g.text(tag, pill, st, 0xFFFFFFFF, TextAlign::Center);
+      }
+    }
+    if (rp.hasCursor && scale_ > 0.0f) {
+      float sx = stage_.x + rp.cursorX * scale_;
+      float sy = stage_.y + rp.cursorY * scale_;
+      if (canvas_.contains(sx, sy)) {
+        g.line(sx, sy, sx + 4.0f, sy + 14.0f, col, 2.2f);
+        g.line(sx, sy, sx + 12.0f, sy + 8.0f, col, 2.2f);
+        g.line(sx + 4.0f, sy + 14.0f, sx + 12.0f, sy + 8.0f, col, 1.8f);
+        g.fillRound({sx - 2.5f, sy - 2.5f, 5.0f, 5.0f}, 2.5f, col);
+        std::wstring nick = Widen(rp.username);
+        TextStyle nst{11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD};
+        float nw = g.measure(nick, nst) + 12.0f;
+        RectF badge{sx + 10.0f, sy + 12.0f, nw, 19.0f};
+        g.fillRound(badge, 5.0f, col);
+        g.text(nick, badge, nst, 0xFFFFFFFF, TextAlign::Center);
+      }
+    }
+  }
   // guides above everything
   if (!p) return;
   for (const Json& gd : GuidesOf(*p, screen_).items()) {
@@ -1149,6 +1189,18 @@ void GuiPresetView::applyDrag(float x, float y, bool shift) {
 }
 
 bool GuiPresetView::mouseMove(float x, float y, bool shift) {
+  if (onLocalPresence && scale_ > 0.0f) {
+    unsigned long long now = GetTickCount64();
+    std::vector<std::string> live = liveSel();
+    std::string curSel = live.empty() ? "" : live.back();
+    if (now - lastPresenceTick_ >= 80 || curSel != lastSentSel_) {
+      lastPresenceTick_ = now;
+      lastSentSel_ = curSel;
+      float gx = (x - stage_.x) / scale_;
+      float gy = (y - stage_.y) / scale_;
+      onLocalPresence(presetId_, screen_, curSel, gx, gy, canvas_.contains(x, y));
+    }
+  }
   if (Form::capturing()) return formMouseMove(x, y);
   formMouseMove(x, y);
   switch (drag_) {

@@ -142,10 +142,17 @@ int wmain() {
   check(fullRep.countStego >= 5, "Whitespace stego embedded across multiple scripts");
   check(fullRep.countPng >= 1, "PNG rnFd chunk embedded in exported PNG");
 
-  // Verify no plain-text 'Made with RenNode' literal inside visible hooks
-  std::string transText;
+  // Verify no plain-text 'Made with RenNode' literal inside visible hooks,
+  // and verify pre-title one-time splashscreen is emitted instead of permanent gameplay overlay_screens.
+  std::string transText, guiSupText;
   ReadFileUtf8((fs::path(er.gameDir) / L"rennode_transforms.rpy").wstring(), transText);
+  if (!ReadFileUtf8((fs::path(er.gameDir) / L"rennode_guisupport.rpy").wstring(), guiSupText)) {
+    ReadFileUtf8((fs::path(er.gameDir) / L"rennode_metrics.rpy").wstring(), guiSupText);
+  }
   check(transText.find("Made with RenNode") == std::string::npos, "No plain-text watermark literal in rennode_transforms.rpy");
+  check(guiSupText.find("screen _rn_layout_guide():") != std::string::npos, "Splash watermark screen defined");
+  check(guiSupText.find("label splashscreen:") != std::string::npos, "One-time pre-title splashscreen label defined");
+  check(guiSupText.find("config.overlay_screens.append") == std::string::npos, "No permanent overlay_screens watermark during gameplay");
 
   // 2b. Single-file forensic inspections
   WatermarkReport oneScript = InspectWatermarkPath((fs::path(er.gameDir) / L"script.rpy").wstring());

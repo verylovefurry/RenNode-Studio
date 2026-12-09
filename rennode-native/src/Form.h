@@ -67,6 +67,8 @@ class Form {
   // ---- controls
   void textInput(const std::string& key, const RectF& box, const std::wstring& value, std::function<void(const std::wstring&)> onChange,
                  bool mono = false, const std::vector<std::string>* suggestions = nullptr, const std::wstring& placeholder = L"");
+  void passwordInput(const std::string& key, const RectF& box, const std::wstring& value, std::function<void(const std::wstring&)> onChange,
+                     const std::wstring& placeholder = L"");
   void textArea(const std::string& key, const RectF& box, const std::wstring& value, std::function<void(const std::wstring&)> onChange,
                 bool mono, bool code, float fontSize, float lineHeight, const std::wstring& placeholder = L"");
   void numberInput(const std::string& key, const RectF& box, double value, std::function<void(double)> onChange);

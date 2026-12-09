@@ -19,6 +19,7 @@ class ProjectDoc {
   // Writes project.json (updatedAt = now). Returns false when the file could not be written.
   bool save();
   void markDirty() { dirty_ = true; }
+  void clearDirty() { dirty_ = false; }
   bool dirty() const { return dirty_; }
 
   // Graph history (nodes, edges, scripts). Edits sharing a coalesce key within a short window merge.

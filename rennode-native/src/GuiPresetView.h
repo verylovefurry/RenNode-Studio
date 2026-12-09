@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "CollabClient.h"
 #include "Form.h"
 #include "GameScreens.h"
 #include "GuiModel.h"
@@ -49,6 +50,9 @@ class GuiPresetView : public Form {
   bool keyUp(UINT vk);
   bool capturing() const { return drag_ != Drag::None || Form::capturing(); }
   LPCWSTR cursor(float x, float y) const;
+  void setRemotePeers(std::vector<RemotePeer> peers) { remotePeers_ = std::move(peers); }
+  std::function<void(const std::string& presetId, const std::string& screen, const std::string& selectedId,
+                     float gx, float gy, bool hasCursor)> onLocalPresence;
 
  private:
   enum class Drag { None, Move, Resize, Guide, ScrollX, ScrollY };
@@ -181,4 +185,7 @@ class GuiPresetView : public Form {
   std::map<std::string, GuiBox> dragStartBoxes_;
   bool dragGroup_ = false;
   bool firstSection_ = true;
+  std::vector<RemotePeer> remotePeers_;
+  unsigned long long lastPresenceTick_ = 0;
+  std::string lastSentSel_;
 };

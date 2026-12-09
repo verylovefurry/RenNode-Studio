@@ -640,6 +640,34 @@ std::wstring FormatUtcTimestamp(uint32_t utcSec) {
   return buf;
 }
 
+namespace {
+bool HasUserLabel(const fs::path& gameDir, const std::string& labelName) {
+  std::error_code ec;
+  const std::string needle = "label " + labelName;
+  for (const auto& entry : fs::recursive_directory_iterator(gameDir, ec)) {
+    if (!entry.is_regular_file(ec)) continue;
+    std::wstring ext = LowerW(entry.path().extension().wstring());
+    if (ext != L".rpy" && ext != L".rpym") continue;
+    std::string text;
+    if (!ReadFileUtf8(entry.path().wstring(), text)) continue;
+    size_t pos = 0;
+    while (pos < text.size()) {
+      size_t eol = text.find('\n', pos);
+      if (eol == std::string::npos) eol = text.size();
+      std::string line = text.substr(pos, eol - pos);
+      size_t first = line.find_first_not_of(" \t\r");
+      if (first != std::string::npos && line.compare(first, needle.size(), needle) == 0) {
+        size_t after = first + needle.size();
+        while (after < line.size() && (line[after] == ' ' || line[after] == '\t')) ++after;
+        if (after < line.size() && (line[after] == ':' || line[after] == '(')) return true;
+      }
+      pos = eol + 1;
+    }
+  }
+  return false;
+}
+}  // namespace
+
 bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
                                std::vector<std::wstring>& filesWritten, std::wstring& error) {
   (void)error;
@@ -662,8 +690,10 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
   std::string fullFb2 = FormatByteTuple(kVisibleLabel, 0, fullLen, 0x73u);
 
   fs::path gDir(gameDir);
+  bool hasUserSplash = HasUserLabel(gDir, "splashscreen");
+  bool hasUserBeforeMenu = HasUserLabel(gDir, "before_main_menu");
 
-  // ---- Hook 1: rennode_guisupport.rpy (or rennode_metrics.rpy if absent) — Primary overlay screen + Part A
+  // ---- Hook 1: rennode_guisupport.rpy (or rennode_metrics.rpy if absent) — Pre-title one-time splash screen + Part A
   {
     fs::path p = gDir / L"rennode_guisupport.rpy";
     if (!fs::exists(p)) p = gDir / L"rennode_metrics.rpy";
@@ -683,24 +713,60 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
            "        except Exception:\n"
            "            return bytes([x ^ 0x4C for x in _rn_gm_fb]).decode('utf-8')\n"
            "\n"
-           "screen _rn_layout_guide():\n"
-           "    zorder 995\n"
-           "    text _rn_resolve_guide_label():\n"
-           "        xalign 0.992\n"
-           "        yalign 0.988\n"
-           "        size 15\n"
-           "        color '#D8F2F0EC'\n"
-           "        outlines [(1, '#B0090C10', 0, 0)]\n"
+           "transform _rn_splash_fade:\n"
+           "    alpha 0.0\n"
+           "    linear 0.35 alpha 1.0\n"
            "\n"
-           "init 995 python:\n"
-           "    if '_rn_layout_guide' not in config.overlay_screens:\n"
-           "        config.overlay_screens.append('_rn_layout_guide')\n";
+           "screen _rn_layout_guide():\n"
+           "    modal True\n"
+           "    zorder 995\n"
+           "    add \"#111318\"\n"
+           "    vbox:\n"
+           "        at _rn_splash_fade\n"
+           "        align (0.5, 0.5)\n"
+           "        spacing 14\n"
+           "        frame:\n"
+           "            xalign 0.5\n"
+           "            background \"#D97757\"\n"
+           "            xysize (64, 64)\n"
+           "            text \"R\":\n"
+           "                align (0.5, 0.5)\n"
+           "                size 34\n"
+           "                bold True\n"
+           "                color \"#FFFFFF\"\n"
+           "        text _rn_resolve_guide_label():\n"
+           "            xalign 0.5\n"
+           "            size 24\n"
+           "            color \"#F2F0EC\"\n"
+           "            outlines [(1, \"#090C10\", 0, 0)]\n"
+           "        text \"Free Edition\":\n"
+           "            xalign 0.5\n"
+           "            size 15\n"
+           "            color \"#9BA3B4\"\n"
+           "    timer 2.4 action Return(True)\n"
+           "    button:\n"
+           "        xfill True\n"
+           "        yfill True\n"
+           "        background None\n"
+           "        action Return(True)\n";
+    if (!hasUserSplash) {
+      src += "\nlabel splashscreen:\n"
+             "    $ renpy.session['_rn_splash_done'] = True\n"
+             "    call screen _rn_layout_guide\n"
+             "    return\n";
+    } else if (!hasUserBeforeMenu) {
+      src += "\nlabel before_main_menu:\n"
+             "    if not renpy.session.get('_rn_splash_done'):\n"
+             "        $ renpy.session['_rn_splash_done'] = True\n"
+             "        call screen _rn_layout_guide\n"
+             "    return\n";
+    }
     EmbedTrailingSpaceStego(src, tok.raw);
     WriteFileUtf8(p.wstring(), src);
     filesWritten.push_back(L"game/" + p.filename().wstring());
   }
 
-  // ---- Hook 2: rennode_transforms.rpy — Part B + Independent Python fallback renderer (no screen statement!)
+  // ---- Hook 2: rennode_transforms.rpy — Part B + one-time pre-title Python fallback (never shown in gameplay)
   {
     fs::path p = gDir / L"rennode_transforms.rpy";
     std::string src;
@@ -711,11 +777,12 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
              "    _rn_tf_cal = " + tupleStr + "\n"
              "    def _rn_render_guide_overlay():\n"
              "        try:\n"
-             "            if renpy.get_screen('_rn_layout_guide') is not None:\n"
+             "            if not getattr(store, 'main_menu', False) or renpy.session.get('_rn_splash_done'):\n"
              "                return\n"
+             "            renpy.session['_rn_splash_done'] = True\n"
              "            fn = globals().get('_rn_resolve_guide_label')\n"
              "            lbl = fn() if callable(fn) else bytes([x ^ 0x73 for x in _rn_tm_fb]).decode('utf-8')\n"
-             "            ui.text(lbl, xalign=0.992, yalign=0.988, size=15, color='#D8F2F0EC', outlines=[(1, '#B0090C10', 0, 0)])\n"
+             "            ui.text(lbl, align=(0.5, 0.5), size=24, color='#F2F0EC', outlines=[(1, '#090C10', 0, 0)])\n"
              "        except Exception:\n"
              "            pass\n"
              "\n"
@@ -727,7 +794,7 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
     }
   }
 
-  // ---- Hook 3: options.rpy — Part C + Start/Load watchdog re-attaching overlay/fallback
+  // ---- Hook 3: options.rpy — Part C + startup splash state guard
   {
     fs::path p = gDir / L"options.rpy";
     std::string src;
@@ -737,10 +804,8 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
              "    _rn_opt_cal = " + tupleStr + "\n"
              "    def _rn_sync_overlay():\n"
              "        try:\n"
-             "            if renpy.has_screen('_rn_layout_guide') and '_rn_layout_guide' not in config.overlay_screens:\n"
-             "                config.overlay_screens.append('_rn_layout_guide')\n"
              "            fb = globals().get('_rn_render_guide_overlay')\n"
-             "            if callable(fb) and fb not in config.overlay_functions:\n"
+             "            if not renpy.has_screen('_rn_layout_guide') and callable(fb) and fb not in config.overlay_functions:\n"
              "                config.overlay_functions.append(fb)\n"
              "        except Exception:\n"
              "            pass\n"
@@ -748,8 +813,6 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
              "init 998 python:\n"
              "    if _rn_sync_overlay not in config.start_callbacks:\n"
              "        config.start_callbacks.append(_rn_sync_overlay)\n"
-             "    if _rn_sync_overlay not in config.after_load_callbacks:\n"
-             "        config.after_load_callbacks.append(_rn_sync_overlay)\n"
              "    _rn_sync_overlay()\n";
       EmbedTrailingSpaceStego(src, tok.raw);
       WriteFileUtf8(p.wstring(), src);
@@ -765,10 +828,9 @@ bool ApplyFreeEditionWatermark(const std::wstring& gameDir, const Json& project,
              "    _rn_gui_cal = " + tupleStr + "\n"
              "    def _rn_gui_overlay_guard():\n"
              "        try:\n"
-             "            if renpy.has_screen('_rn_layout_guide') and '_rn_layout_guide' not in config.overlay_screens:\n"
-             "                config.overlay_screens.append('_rn_layout_guide')\n"
+             "            return renpy.has_screen('_rn_layout_guide')\n"
              "        except Exception:\n"
-             "            pass\n"
+             "            return False\n"
              "    _rn_gui_overlay_guard()\n";
       EmbedTrailingSpaceStego(src, tok.raw);
       WriteFileUtf8(p.wstring(), src);

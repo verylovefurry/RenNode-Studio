@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "Account.h"
 #include "App.h"
 #include "Form.h"
 #include "Project.h"
@@ -21,6 +22,7 @@ struct DialogHost {
   Popup* popup = nullptr;
   ProjectDoc* doc = nullptr;
   const AppPaths* paths = nullptr;
+  AccountState* account = nullptr;
   HWND window = nullptr;
   std::function<void()> invalidate;
   std::function<void()> changed;  // project data edited: schedule a save

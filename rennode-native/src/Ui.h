@@ -19,6 +19,7 @@ class TextEditor {
     bool multiline = false;
     bool mono = false;
     bool code = false;  // multiline without wrapping; Tab inserts four spaces
+    bool password = false;
     float fontSize = 14.0f;
     std::function<void(const std::wstring&)> onChange;
     // Editing ended; `enter` is true when it ended with Enter (single-line fields).

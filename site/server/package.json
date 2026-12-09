@@ -1,0 +1,24 @@
+{
+  "name": "rennode-studio-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RenNode Studio backend API (Auth, Brevo email, PostgreSQL licenses, static site host)",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/server.test.mjs"
+  },
+  "dependencies": {
+    "compression": "^1.8.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.14.1",
+    "ws": "^8.18.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
